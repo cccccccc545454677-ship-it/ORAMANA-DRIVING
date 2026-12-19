@@ -3755,6 +3755,8 @@ func _process_traffic_lights(delta: float) -> void:
             active_lamp = 2
         elif phase >= 16.0:
             active_lamp = 1
+        var state_names := ["red", "yellow", "green"]
+        signal_root.set_meta("light_state", state_names[active_lamp])
         var lamp_names := ["TrafficLampRed", "TrafficLampYellow", "TrafficLampGreen"]
         for lamp_index in range(lamp_names.size()):
             var lamp := signal_root.get_node_or_null(lamp_names[lamp_index]) as MeshInstance3D
