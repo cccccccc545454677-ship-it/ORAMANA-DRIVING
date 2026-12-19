@@ -319,9 +319,15 @@ func _build_car_body() -> void:
     add_child(collision)
     _build_lights()
     _build_exterior_details(body_material, glass_material, tire_material, trim_material)
-    _build_pride_sedan_details(body_material, glass_material, trim_material)
-    _build_peugeot_206_details(body_material, glass_material, trim_material)
-    _build_samand_sedan_details(body_material, glass_material, trim_material)
+    match vehicle_model_name:
+        "پیکان وانت":
+            _build_peykan_pickup_details(body_material, glass_material, trim_material)
+        "پژو ۲۰۶", "پژو 206", "۲۰۶", "206":
+            _build_peugeot_206_details(body_material, glass_material, trim_material)
+        "سمند":
+            _build_samand_sedan_details(body_material, glass_material, trim_material)
+        _:
+            _build_pride_sedan_details(body_material, glass_material, trim_material)
 
 func _build_exterior_details(body_material: Material, glass_material: Material, tire_material: Material, trim_material: Material) -> void:
     var dark_trim := _material(Color(0.055, 0.06, 0.065))
@@ -507,6 +513,45 @@ func _build_samand_sedan_details(body_material: Material, glass_material: Materi
     _add_box("Samand_TrunkBadge", Vector3(0.22, 0.08, 0.025), Vector3(0.0, 1.00, 1.92), chrome)
     _add_box("Samand_RearWindowWiper", Vector3(0.42, 0.025, 0.03), Vector3(0.0, 1.69, 0.94), black)
     _add_box("Samand_ExhaustTip", Vector3(0.13, 0.08, 0.18), Vector3(-0.68, 0.38, 1.94), chrome)
+
+func _build_peykan_pickup_details(body_material: Material, glass_material: Material, trim_material: Material) -> void:
+    var black := _material(Color(0.025, 0.028, 0.03))
+    var dark_glass := _material(Color(0.055, 0.085, 0.10))
+    var silver := _material(Color(0.68, 0.70, 0.69))
+    var red := _material(Color(0.48, 0.018, 0.012))
+    var amber := _material(Color(1.0, 0.32, 0.02))
+
+    # Compact single-cab pickup: upright cabin and open rear cargo bed.
+    _add_box("PeykanPickup_CabRoof", Vector3(1.48, 0.14, 1.12), Vector3(0.0, 1.78, -0.57), body_material)
+    _add_box("PeykanPickup_Windshield", Vector3(1.34, 0.48, 0.045), Vector3(0.0, 1.43, -1.18), dark_glass)
+    _add_box("PeykanPickup_RearCabWindow", Vector3(1.12, 0.34, 0.045), Vector3(0.0, 1.43, 0.12), dark_glass)
+    _add_box("PeykanPickup_CabRearWall", Vector3(1.48, 0.60, 0.09), Vector3(0.0, 1.37, 0.19), body_material)
+    for side in [-1.0, 1.0]:
+        _add_box("PeykanPickup_A_Pillar", Vector3(0.075, 0.68, 0.09), Vector3(side * 0.70, 1.48, -1.02), body_material)
+        _add_box("PeykanPickup_DoorWindow", Vector3(0.035, 0.40, 0.76), Vector3(side * 0.76, 1.49, -0.50), dark_glass)
+        _add_box("PeykanPickup_B_Pillar", Vector3(0.07, 0.62, 0.09), Vector3(side * 0.76, 1.46, -0.06), body_material)
+        _add_box("PeykanPickup_Mirror", Vector3(0.16, 0.13, 0.20), Vector3(side * 0.94, 1.30, -0.91), black)
+        _add_box("PeykanPickup_DoorHandle", Vector3(0.035, 0.045, 0.16), Vector3(side * 0.91, 1.02, -0.43), silver)
+
+    # Cargo floor, raised side panels, wheel-side guards and tailgate.
+    _add_box("PeykanPickup_BedFloor", Vector3(1.54, 0.10, 1.45), Vector3(0.0, 0.91, 1.13), black)
+    _add_box("PeykanPickup_BedFrontPanel", Vector3(1.54, 0.50, 0.10), Vector3(0.0, 1.17, 0.39), body_material)
+    _add_box("PeykanPickup_Tailgate", Vector3(1.58, 0.48, 0.10), Vector3(0.0, 1.16, 1.88), body_material)
+    for side in [-1.0, 1.0]:
+        _add_box("PeykanPickup_BedSide", Vector3(0.10, 0.48, 1.48), Vector3(side * 0.82, 1.16, 1.13), body_material)
+        _add_box("PeykanPickup_BedRail", Vector3(0.12, 0.055, 1.50), Vector3(side * 0.82, 1.42, 1.13), silver)
+        _add_box("PeykanPickup_FrontFenderTrim", Vector3(0.055, 0.16, 0.72), Vector3(side * 0.94, 0.68, -1.15), black)
+        _add_box("PeykanPickup_RearFenderTrim", Vector3(0.055, 0.16, 0.72), Vector3(side * 0.94, 0.68, 1.20), black)
+
+    # Classic front fascia, rectangular lamps and simple rear lights.
+    _add_box("PeykanPickup_Grille", Vector3(0.78, 0.22, 0.055), Vector3(0.0, 0.82, -1.91), black)
+    for side in [-1.0, 1.0]:
+        _add_box("PeykanPickup_Headlamp", Vector3(0.38, 0.22, 0.07), Vector3(side * 0.66, 0.91, -1.89), silver)
+        _add_box("PeykanPickup_Indicator", Vector3(0.11, 0.12, 0.04), Vector3(side * 0.88, 0.82, -1.90), amber)
+        _add_box("PeykanPickup_TailLamp", Vector3(0.16, 0.27, 0.07), Vector3(side * 0.72, 0.93, 1.93), red)
+    _add_box("PeykanPickup_FrontBumper", Vector3(1.82, 0.14, 0.12), Vector3(0.0, 0.48, -1.88), silver)
+    _add_box("PeykanPickup_RearBumper", Vector3(1.72, 0.13, 0.12), Vector3(0.0, 0.49, 1.91), silver)
+    _add_box("PeykanPickup_Exhaust", Vector3(0.12, 0.08, 0.18), Vector3(-0.68, 0.36, 1.92), silver)
 
 func _add_box(node_name: String, size: Vector3, local_position: Vector3, material: Material) -> void:
     var part := MeshInstance3D.new()
