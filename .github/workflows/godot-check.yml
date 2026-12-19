@@ -22,7 +22,13 @@ jobs:
           include-templates: false
 
       - name: بررسی خطاهای پروژه و اسکریپت‌ها
-        run: godot --headless --path . --editor --quit
+        run: |
+          set -o pipefail
+          godot --headless --path . --editor --quit 2>&1 | tee /tmp/godot-editor.log
+          if grep -E 'SCRIPT ERROR:|ERROR: Failed to load script' /tmp/godot-editor.log; then exit 1; fi
 
       - name: اجرای آزمایشی صحنه اصلی
-        run: godot --headless --path . --quit-after 3
+        run: |
+          set -o pipefail
+          godot --headless --path . --quit-after 3 2>&1 | tee /tmp/godot-runtime.log
+          if grep -E 'SCRIPT ERROR:|ERROR: Failed to load script' /tmp/godot-runtime.log; then exit 1; fi
