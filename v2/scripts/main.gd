@@ -18,6 +18,7 @@ func _ready() -> void:
     _build_traffic_lights()
     _spawn_regional_traffic()
     _spawn_regional_pedestrians()
+    _build_regional_fuel_stations()
     _build_mountain_scenery()
     _spawn_player_car()
     _show_main_menu()
@@ -1404,3 +1405,118 @@ func _spawn_regional_pedestrians() -> void:
             pedestrian.set("walk_speed", 1.0 + float(person_index) * 0.12)
             pedestrian.set("clothing_color", clothing_colors[(route_index + person_index) % clothing_colors.size()])
             add_child(pedestrian)
+
+
+# Basic regional fuel stations with pumps, canopy, shop and Persian signs.
+func _build_regional_fuel_stations() -> void:
+    var stations := [
+        {"name": "جوانرود - پمپ بنزین", "position": Vector3(38.0, 0.0, 18.0)},
+        {"name": "پاوه - جایگاه سوخت", "position": Vector3(-285.0, 0.0, -175.0)},
+        {"name": "روانسر - پمپ بنزین", "position": Vector3(330.0, 0.0, 250.0)},
+        {"name": "ثلاث باباجانی - جایگاه سوخت", "position": Vector3(-395.0, 0.0, 235.0)}
+    ]
+    for station in stations:
+        _add_fuel_station(station["name"], station["position"])
+
+
+func _add_fuel_station(station_name: String, world_position: Vector3) -> void:
+    var root := Node3D.new()
+    root.name = "RegionalFuelStation"
+    root.position = world_position
+
+    var concrete := _city_material(Color(0.48, 0.49, 0.47))
+    var canopy_mat := _city_material(Color(0.86, 0.86, 0.82))
+    var red := _city_material(Color(0.82, 0.10, 0.07))
+    var white := _city_material(Color(0.92, 0.92, 0.88))
+    var dark := _city_material(Color(0.16, 0.18, 0.19))
+
+    var forecourt := MeshInstance3D.new()
+    var forecourt_mesh := BoxMesh.new()
+    forecourt_mesh.size = Vector3(25.0, 0.18, 19.0)
+    forecourt.mesh = forecourt_mesh
+    forecourt.position = Vector3(0.0, 0.09, 0.0)
+    forecourt.material_override = concrete
+    root.add_child(forecourt)
+
+    var canopy := MeshInstance3D.new()
+    var canopy_mesh := BoxMesh.new()
+    canopy_mesh.size = Vector3(18.0, 0.55, 10.0)
+    canopy.mesh = canopy_mesh
+    canopy.position = Vector3(0.0, 4.1, -1.0)
+    canopy.material_override = canopy_mat
+    root.add_child(canopy)
+
+    for x in [-7.5, 7.5]:
+        for z in [-4.5, 2.5]:
+            var column := MeshInstance3D.new()
+            var column_mesh := BoxMesh.new()
+            column_mesh.size = Vector3(0.45, 4.0, 0.45)
+            column.mesh = column_mesh
+            column.position = Vector3(x, 2.0, z)
+            column.material_override = red
+            root.add_child(column)
+
+    for pump_index in range(3):
+        var pump_root := Node3D.new()
+        pump_root.position = Vector3(-5.0 + float(pump_index) * 5.0, 0.0, -1.0)
+        root.add_child(pump_root)
+
+        var base := MeshInstance3D.new()
+        var base_mesh := BoxMesh.new()
+        base_mesh.size = Vector3(1.0, 1.55, 0.8)
+        base.mesh = base_mesh
+        base.position.y = 0.95
+        base.material_override = white
+        pump_root.add_child(base)
+
+        var display := MeshInstance3D.new()
+        var display_mesh := BoxMesh.new()
+        display_mesh.size = Vector3(0.68, 0.38, 0.08)
+        display.mesh = display_mesh
+        display.position = Vector3(0.0, 1.25, -0.44)
+        display.material_override = dark
+        pump_root.add_child(display)
+
+        var hose := MeshInstance3D.new()
+        var hose_mesh := CylinderMesh.new()
+        hose_mesh.top_radius = 0.035
+        hose_mesh.bottom_radius = 0.035
+        hose_mesh.height = 0.9
+        hose.mesh = hose_mesh
+        hose.position = Vector3(0.48, 0.95, 0.0)
+        hose.material_override = dark
+        pump_root.add_child(hose)
+
+        var nozzle := MeshInstance3D.new()
+        var nozzle_mesh := BoxMesh.new()
+        nozzle_mesh.size = Vector3(0.12, 0.32, 0.12)
+        nozzle.mesh = nozzle_mesh
+        nozzle.position = Vector3(0.48, 1.48, -0.08)
+        nozzle.material_override = dark
+        pump_root.add_child(nozzle)
+
+    var shop := MeshInstance3D.new()
+    var shop_mesh := BoxMesh.new()
+    shop_mesh.size = Vector3(6.0, 3.2, 4.0)
+    shop.mesh = shop_mesh
+    shop.position = Vector3(0.0, 1.6, -7.0)
+    shop.material_override = _city_material(Color(0.77, 0.72, 0.60))
+    root.add_child(shop)
+
+    var shop_window := MeshInstance3D.new()
+    var window_mesh := BoxMesh.new()
+    window_mesh.size = Vector3(2.2, 1.1, 0.08)
+    shop_window.mesh = window_mesh
+    shop_window.position = Vector3(0.0, 1.9, -4.94)
+    shop_window.material_override = _city_material(Color(0.22, 0.48, 0.62))
+    root.add_child(shop_window)
+
+    var sign := Label3D.new()
+    sign.text = station_name
+    sign.font_size = 30
+    sign.position = Vector3(0.0, 5.0, -6.0)
+    sign.modulate = Color(0.9, 0.12, 0.08)
+    sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    root.add_child(sign)
+
+    add_child(root)
