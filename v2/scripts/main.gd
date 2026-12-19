@@ -9,6 +9,7 @@ func _ready() -> void:
     _build_regional_roads()
     _build_mountain_scenery()
     _spawn_player_car()
+    _show_main_menu()
 
 func _setup_daylight() -> void:
     var world := WorldEnvironment.new()
@@ -228,3 +229,9 @@ func _spawn_player_car() -> void:
     dashboard.set_script(dashboard_script)
     dashboard.car = car
     add_child(dashboard)
+
+func _show_main_menu() -> void:
+    var menu := CanvasLayer.new()
+    menu.name = "MainMenu"
+    menu.set_script(load("res://scripts/main_menu.gd"))
+    add_child(menu)
