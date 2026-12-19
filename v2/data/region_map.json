@@ -1,0 +1,37 @@
+{
+  "map_name": "رانندگی اورامانات",
+  "version": 1,
+  "environment": {
+    "time_of_day": "day",
+    "weather": "clear",
+    "sky": "blue"
+  },
+  "settlements": [
+    {"id":"javanrud","name":"جوانرود","type":"city","position":[0,0,0]},
+    {"id":"paveh","name":"پاوه","type":"city","position":[-180,0,-260]},
+    {"id":"ravansar","name":"روانسر","type":"city","position":[260,0,260]},
+    {"id":"salas","name":"ثلاث باباجانی","type":"city","position":[-300,0,160]},
+    {"id":"nowsud","name":"نوسود","type":"town","position":[-330,0,-390]},
+    {"id":"shaykh_salleh","name":"شیخ‌صله","type":"town","position":[-510,0,90]},
+    {"id":"byara","name":"بیاره","type":"village","position":[-440,0,-520]},
+    {"id":"zhevar","name":"ژاورود","type":"village","position":[-70,0,-430]},
+    {"id":"nowdesheh","name":"نودشه","type":"town","position":[-270,0,-560]},
+    {"id":"shahu","name":"شاهو","type":"town","position":[90,0,-170]},
+    {"id":"khanaghah","name":"خانقاه","type":"village","position":[-130,0,-320]},
+    {"id":"darayan","name":"داریان","type":"village","position":[-230,0,-180]}
+  ],
+  "roads": [
+    {"from":"javanrud","to":"paveh","class":"mountain"},
+    {"from":"javanrud","to":"ravansar","class":"main"},
+    {"from":"javanrud","to":"salas","class":"mountain"},
+    {"from":"paveh","to":"nowsud","class":"mountain"},
+    {"from":"nowsud","to":"byara","class":"local"},
+    {"from":"paveh","to":"nowdesheh","class":"mountain"},
+    {"from":"paveh","to":"zhevar","class":"local"},
+    {"from":"paveh","to":"khanaghah","class":"local"},
+    {"from":"paveh","to":"darayan","class":"local"},
+    {"from":"javanrud","to":"shahu","class":"mountain"},
+    {"from":"salas","to":"shaykh_salleh","class":"local"}
+  ],
+  "notes": "Initial expandable regional layout. Coordinates and village coverage are placeholders, not surveyed geographic data; add verified settlements and road geometry in later stages."
+}
