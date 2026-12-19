@@ -58,6 +58,9 @@ var crash_cooldown := 0.0
 var last_crash_intensity := 0.0
 var collision_count := 0
 var mission_coins := 0
+var total_coins_earned := 0
+var total_coins_spent := 0
+var economy_transaction_count := 0
 var fuel_liters := 35.0
 const FUEL_CAPACITY := 45.0
 var _fuel_warning_clock := 0.0
@@ -1197,7 +1200,31 @@ func _update_damage_visuals() -> void:
 
 
 func add_mission_reward(amount: int) -> void:
-    mission_coins += maxi(amount, 0)
+    var reward := maxi(amount, 0)
+    if reward <= 0:
+        return
+    mission_coins += reward
+    total_coins_earned += reward
+    economy_transaction_count += 1
+
+func can_afford_coins(amount: int) -> bool:
+    return amount >= 0 and mission_coins >= amount
+
+func spend_coins(amount: int) -> bool:
+    if amount <= 0 or not can_afford_coins(amount):
+        return false
+    mission_coins -= amount
+    total_coins_spent += amount
+    economy_transaction_count += 1
+    return true
+
+func get_wallet_data() -> Dictionary:
+    return {
+        "balance": mission_coins,
+        "earned_total": total_coins_earned,
+        "spent_total": total_coins_spent,
+        "transactions": economy_transaction_count
+    }
 
 
 func _setup_engine_audio() -> void:
@@ -1320,6 +1347,9 @@ func get_save_data() -> Dictionary:
         "fuel_liters": fuel_liters,
         "vehicle_health": vehicle_health,
         "mission_coins": mission_coins,
+        "total_coins_earned": total_coins_earned,
+        "total_coins_spent": total_coins_spent,
+        "economy_transaction_count": economy_transaction_count,
         "position_x": global_position.x,
         "position_y": global_position.y,
         "position_z": global_position.z,
@@ -1329,7 +1359,10 @@ func get_save_data() -> Dictionary:
 func load_save_data(data: Dictionary) -> void:
     fuel_liters = clampf(float(data.get("fuel_liters", fuel_liters)), 0.0, FUEL_CAPACITY)
     vehicle_health = clampf(float(data.get("vehicle_health", vehicle_health)), 0.0, 100.0)
-    mission_coins = int(data.get("mission_coins", mission_coins))
+    mission_coins = maxi(0, int(data.get("mission_coins", mission_coins)))
+    total_coins_earned = maxi(0, int(data.get("total_coins_earned", total_coins_earned)))
+    total_coins_spent = maxi(0, int(data.get("total_coins_spent", total_coins_spent)))
+    economy_transaction_count = maxi(0, int(data.get("economy_transaction_count", economy_transaction_count)))
     global_position = Vector3(
         float(data.get("position_x", global_position.x)),
         float(data.get("position_y", global_position.y)),
