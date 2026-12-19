@@ -7,6 +7,9 @@ var walk_points: Array[Vector3] = []
 var point_index := 0
 var _step_clock := 0.0
 var _legs: Array[MeshInstance3D] = []
+var _arms: Array[MeshInstance3D] = []
+var _walk_blend := 0.0
+var pedestrian_state := "راه رفتن"
 
 func _ready() -> void:
     add_to_group("pedestrians")
@@ -21,20 +24,61 @@ func _physics_process(delta: float) -> void:
         point_index = (point_index + 1) % walk_points.size()
         target = walk_points[point_index]
         offset = Vector3(target.x - global_position.x, 0.0, target.z - global_position.z)
+
+    var desired_speed := walk_speed
+    var nearby_vehicle := _get_vehicle_safety_factor()
+    if nearby_vehicle <= 0.0:
+        desired_speed = 0.0
+        pedestrian_state = "توقف برای خودرو"
+    elif nearby_vehicle < 1.0:
+        desired_speed *= nearby_vehicle
+        pedestrian_state = "احتیاط"
+    else:
+        pedestrian_state = "راه رفتن"
+
     if offset.length() > 0.05:
         var direction := offset.normalized()
-        rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), 5.0 * delta)
-        velocity.x = direction.x * walk_speed
-        velocity.z = direction.z * walk_speed
-        _step_clock += delta * 7.0
-        if _legs.size() == 2:
-            _legs[0].rotation.x = sin(_step_clock) * 0.32
-            _legs[1].rotation.x = -sin(_step_clock) * 0.32
+        rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), minf(5.0 * delta, 1.0))
+        _walk_blend = move_toward(_walk_blend, desired_speed / maxf(walk_speed, 0.1), delta * 3.5)
+        velocity.x = direction.x * desired_speed
+        velocity.z = direction.z * desired_speed
     else:
-        velocity.x = 0.0
-        velocity.z = 0.0
+        _walk_blend = move_toward(_walk_blend, 0.0, delta * 3.5)
+        velocity.x = move_toward(velocity.x, 0.0, walk_speed * delta * 3.0)
+        velocity.z = move_toward(velocity.z, 0.0, walk_speed * delta * 3.0)
+
+    _step_clock += delta * (7.0 * _walk_blend)
+    if _legs.size() == 2:
+        _legs[0].rotation.x = sin(_step_clock) * 0.32 * _walk_blend
+        _legs[1].rotation.x = -sin(_step_clock) * 0.32 * _walk_blend
+    if _arms.size() == 2:
+        _arms[0].rotation.x = -sin(_step_clock) * 0.22 * _walk_blend
+        _arms[1].rotation.x = sin(_step_clock) * 0.22 * _walk_blend
+
     velocity.y -= 24.0 * delta
     move_and_slide()
+
+func _get_vehicle_safety_factor() -> float:
+    var vehicles := get_tree().get_nodes_in_group("traffic_vehicles")
+    vehicles.append_array(get_tree().get_nodes_in_group("player_vehicle"))
+    var safety_factor := 1.0
+    for vehicle in vehicles:
+        if not is_instance_valid(vehicle) or not vehicle is Node3D:
+            continue
+        var offset: Vector3 = vehicle.global_position - global_position
+        offset.y = 0.0
+        var distance := offset.length()
+        if distance > 7.0 or distance < 0.1:
+            continue
+        var vehicle_velocity := Vector3.ZERO
+        if "velocity" in vehicle:
+            vehicle_velocity = vehicle.velocity
+        var approaching := vehicle_velocity.length() < 0.2 or vehicle_velocity.normalized().dot(-offset.normalized()) > 0.25
+        if approaching:
+            if distance < 2.8:
+                return 0.0
+            safety_factor = minf(safety_factor, clampf((distance - 2.8) / 3.8, 0.0, 1.0))
+    return safety_factor
 
 func _build_person() -> void:
     var skin := _material(Color(0.72, 0.53, 0.39))
@@ -69,6 +113,19 @@ func _build_person() -> void:
         leg.material_override = dark
         add_child(leg)
         _legs.append(leg)
+
+    for side in [-0.36, 0.36]:
+        var arm := MeshInstance3D.new()
+        var arm_mesh := CylinderMesh.new()
+        arm_mesh.top_radius = 0.065
+        arm_mesh.bottom_radius = 0.075
+        arm_mesh.height = 0.58
+        arm.mesh = arm_mesh
+        arm.position = Vector3(side, 1.16, 0.0)
+        arm.rotation.z = side * 0.55
+        arm.material_override = clothes
+        add_child(arm)
+        _arms.append(arm)
 
     var collision := CollisionShape3D.new()
     var capsule := CapsuleShape3D.new()
