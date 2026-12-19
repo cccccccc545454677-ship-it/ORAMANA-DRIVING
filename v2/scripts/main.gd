@@ -1423,6 +1423,7 @@ func _build_regional_fuel_stations() -> void:
 func _add_fuel_station(station_name: String, world_position: Vector3) -> void:
     var root := Node3D.new()
     root.name = "RegionalFuelStation"
+    root.add_to_group("fuel_stations")
     root.position = world_position
 
     var concrete := _city_material(Color(0.48, 0.49, 0.47))
