@@ -3,7 +3,53 @@ extends Node3D
 # Regional road prototype: clear daytime only.
 const MAP_DATA_PATH := "res://data/region_map.json"
 
+
+var camera_mode_index := 0
+var camera_modes := ["تعقیب", "نزدیک", "کابین"]
+var camera_mode_label: Label
+var camera_target_offset := Vector3(0.0, 3.2, 7.5)
+var camera_current_offset := Vector3(0.0, 3.2, 7.5)
+
+func _create_camera_mode_button() -> void:
+    var ui := get_node_or_null("UI")
+    if not is_instance_valid(ui):
+        return
+    var button := Button.new()
+    button.name = "CameraModeButton"
+    button.text = "دوربین: تعقیب"
+    button.position = Vector2(18, 175)
+    button.size = Vector2(170, 52)
+    ui.add_child(button)
+    button.pressed.connect(_cycle_camera_mode)
+
+func _cycle_camera_mode() -> void:
+    camera_mode_index = (camera_mode_index + 1) % camera_modes.size()
+    match camera_mode_index:
+        0:
+            camera_target_offset = Vector3(0.0, 3.2, 7.5)
+        1:
+            camera_target_offset = Vector3(0.0, 1.8, 4.0)
+        2:
+            camera_target_offset = Vector3(0.0, 1.45, 0.15)
+    var button := get_node_or_null("UI/CameraModeButton") as Button
+    if is_instance_valid(button):
+        button.text = "دوربین: " + camera_modes[camera_mode_index]
+
+func _update_camera_modes(delta: float) -> void:
+    var cam := get_viewport().get_camera_3d()
+    if not is_instance_valid(cam) or not is_instance_valid(PlayerCar):
+        return
+    camera_current_offset = camera_current_offset.lerp(camera_target_offset, minf(delta * 4.5, 1.0))
+    if camera_mode_index == 2:
+        cam.position = PlayerCar.global_position + PlayerCar.global_transform.basis * camera_current_offset
+        cam.global_rotation = PlayerCar.global_rotation
+    else:
+        var desired := PlayerCar.global_position + PlayerCar.global_transform.basis * camera_current_offset
+        cam.global_position = cam.global_position.lerp(desired, minf(delta * 5.0, 1.0))
+        cam.look_at(PlayerCar.global_position + Vector3.UP * 1.1, Vector3.UP)
+
 func _ready() -> void:
+    _create_camera_mode_button()
     _setup_daylight()
     _build_terrain_floor()
     _build_regional_roads()
