@@ -855,7 +855,6 @@ func _build_javanrud_city() -> void:
     _add_realistic_city_alley(Vector3(48.0, 0.0, -22.0), Vector3(78.0, 0.0, -60.0), 3.8, alley_surface)
     _add_realistic_city_alley(Vector3(-25.0, 0.0, 65.0), Vector3(18.0, 0.0, 92.0), 4.0, alley_surface)
     _add_city_park(Vector3(38.0, 0.0, 35.0), Vector2(30.0, 22.0), "پارک جوانرود")
-    _add_civic_building(Vector3(-115.0, 0.0, 115.0), "مدرسه جوانرود", false, Color(0.72, 0.66, 0.53))
     _add_civic_building(Vector3(115.0, 0.0, 115.0), "بیمارستان جوانرود", true, Color(0.78, 0.78, 0.72))
     # A small central public square and a readable town sign.
     _add_city_strip(Vector3(0.0, 0.02, 48.0), Vector3(0.0, 0.02, 8.0), 24.0, _city_material(Color(0.48, 0.50, 0.45)))
@@ -1094,7 +1093,6 @@ func _build_paveh_city() -> void:
     _add_realistic_city_alley(Vector3(-230.0, 6.0, -365.0), Vector3(-190.0, 7.0, -410.0), 3.6, street_material)
     _add_realistic_city_alley(Vector3(-135.0, 9.0, -345.0), Vector3(-100.0, 10.0, -385.0), 3.6, street_material)
     _add_city_park(Vector3(-210.0, 6.0, -385.0), Vector2(22.0, 18.0), "پارک پاوه")
-    _add_civic_building(Vector3(-425.0, 8.0, -430.0), "مدرسه پاوه", false, Color(0.70, 0.65, 0.54))
     _add_civic_building(Vector3(-65.0, 10.0, -440.0), "بیمارستان پاوه", true, Color(0.78, 0.78, 0.72))
     var town_label := Label3D.new()
     town_label.text = "پاوه"
@@ -1327,7 +1325,6 @@ func _build_ravansar_city() -> void:
     _add_realistic_city_alley(Vector3(315.0, 0.0, -180.0), Vector3(350.0, 0.0, -220.0), 3.8, road_material)
     _add_realistic_city_alley(Vector3(270.0, 0.0, -330.0), Vector3(300.0, 0.0, -360.0), 3.8, road_material)
     _add_city_park(Vector3(320.0, 0.0, -345.0), Vector2(30.0, 23.0), "پارک روانسر")
-    _add_civic_building(Vector3(185.0, 0.0, -390.0), "مدرسه روانسر", false, Color(0.72, 0.66, 0.53))
     _add_civic_building(Vector3(390.0, 0.0, -390.0), "بیمارستان روانسر", true, Color(0.78, 0.78, 0.72))
     var town_label := Label3D.new()
     town_label.text = "روانسر"
@@ -1567,7 +1564,6 @@ func _build_salas_city() -> void:
     _add_realistic_city_alley(Vector3(535.0, 0.0, -120.0), Vector3(570.0, 0.0, -155.0), 3.8, road_material)
     _add_realistic_city_alley(Vector3(510.0, 0.0, -260.0), Vector3(545.0, 0.0, -295.0), 3.8, road_material)
     _add_city_park(Vector3(555.0, 0.0, -270.0), Vector2(25.0, 20.0), "پارک ثلاث باباجانی")
-    _add_civic_building(Vector3(415.0, 0.0, -315.0), "مدرسه ثلاث باباجانی", false, Color(0.72, 0.66, 0.53))
     _add_civic_building(Vector3(625.0, 0.0, -315.0), "بیمارستان ثلاث باباجانی", true, Color(0.78, 0.78, 0.72))
     var town_label := Label3D.new()
     town_label.text = "ثلاث باباجانی"
