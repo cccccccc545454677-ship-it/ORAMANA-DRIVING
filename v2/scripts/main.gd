@@ -206,7 +206,15 @@ func _apply_mobile_quality_settings() -> void:
         viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
         viewport.use_taa = false
 
+
+func _apply_audio_policy() -> void:
+    # No background music. Keep vehicle and environmental sound effects available.
+    var music_bus := AudioServer.get_bus_index("Music")
+    if music_bus >= 0:
+        AudioServer.set_bus_mute(music_bus, true)
+
 func _ready() -> void:
+    _apply_audio_policy()
     _apply_mobile_quality_settings()
     call_deferred("_load_game_progress")
     _build_minimap()
