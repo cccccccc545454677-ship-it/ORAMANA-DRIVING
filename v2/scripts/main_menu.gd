@@ -2,7 +2,7 @@ extends CanvasLayer
 
 var root_control: Control
 var page_panel: PanelContainer
-var selected_color := Color(0.72, 0.08, 0.06)
+var selected_color := Color(0.72, 0.08, 0.06)\nvar selected_vehicle := "پراید"\nconst VEHICLE_PROFILES := {\n    "پراید": {"power": 20.0, "speed": 42.0, "steering": 1.65, "paint": Color(0.72, 0.08, 0.06)},\n    "پژو ۲۰۶": {"power": 23.0, "speed": 48.0, "steering": 1.85, "paint": Color(0.12, 0.30, 0.72)},\n    "سمند": {"power": 25.0, "speed": 50.0, "steering": 1.45, "paint": Color(0.78, 0.78, 0.74)},\n    "پیکان وانت": {"power": 17.0, "speed": 36.0, "steering": 1.35, "paint": Color(0.12, 0.42, 0.20)}\n}
 var settings := {"volume": 0.8, "shadows": true, "steering": 1.65}
 const SAVE_PATH := "user://oramanat_settings.cfg"
 
@@ -69,7 +69,7 @@ func _show_parking() -> void:
     _add_button(layout, "تأیید خودرو و شروع", _start_game, true)
     _add_button(layout, "بازگشت به منو", _build_menu)
 
-func _add_color_button(parent: VBoxContainer, caption: String, paint: Color) -> void:
+func _select_vehicle(model_name: String) -> void:\n    selected_vehicle = model_name\n    var profile: Dictionary = VEHICLE_PROFILES[model_name]\n    selected_color = profile["paint"]\n    var car := get_parent().get_node_or_null("PlayerCar")\n    if car:\n        car.apply_vehicle_profile(model_name, profile["power"], profile["speed"], profile["steering"])\n        _paint_car(car)\n    _show_parking()\n\nfunc _paint_car(car: Node) -> void:\n    for part_name in ["LowerBody", "Cabin", "HoodPanel", "TrunkPanel", "WindowPillar"]:\n        var part := car.get_node_or_null(part_name) as MeshInstance3D\n        if part:\n            var material := StandardMaterial3D.new()\n            material.albedo_color = selected_color\n            material.roughness = 0.72\n            part.material_override = material\n\nfunc _add_color_button(parent: VBoxContainer, caption: String, paint: Color) -> void:
     var button := Button.new()
     button.text = caption
     button.custom_minimum_size = Vector2(0, 46)
