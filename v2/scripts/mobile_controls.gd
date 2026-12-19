@@ -14,6 +14,7 @@ func _ready() -> void:
     _make_button("کلاچ", Vector2(-326, -120), Vector2(96, 76), "clutch")
     _make_button("دنده +", Vector2(-110, -210), Vector2(96, 68), "up")
     _make_button("دنده -", Vector2(-218, -210), Vector2(96, 68), "down")
+    _make_button("ترمز دستی", Vector2(-326, -210), Vector2(96, 68), "handbrake")
 
 func _process(_delta: float) -> void:
     if is_instance_valid(car):
@@ -44,6 +45,8 @@ func _press(action: String) -> void:
         "gas": throttle = 1.0
         "brake": braking = true
         "clutch": clutch = 1.0
+        "handbrake":
+            if is_instance_valid(car): car.set_handbrake(true)
         "up":
             if is_instance_valid(car): car.shift_up()
         "down":
@@ -61,3 +64,5 @@ func _release(action: String) -> void:
             braking = false
         "clutch":
             clutch = 0.0
+        "handbrake":
+            if is_instance_valid(car): car.set_handbrake(false)
