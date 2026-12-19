@@ -90,10 +90,49 @@ func _ready() -> void:
     _setup_effect_audio()
     floor_snap_length = 0.35
 
+
+var lateral_velocity := 0.0
+var traction_factor := 1.0
+var suspension_bounce := 0.0
+var previous_vertical_speed := 0.0
+
+func _apply_driving_physics(delta: float) -> void:
+    var forward := -global_transform.basis.z
+    var right := global_transform.basis.x
+    var forward_speed := velocity.dot(forward)
+    var lateral_speed := velocity.dot(right)
+    var speed_ratio := clampf(absf(forward_speed) / maxf(max_speed, 1.0), 0.0, 1.0)
+
+    # Tire grip reduces sideways sliding, with a little drift at high speed.
+    var grip := lerpf(8.5, 3.8, speed_ratio)
+    if handbrake_input:
+        grip *= 0.22
+    lateral_speed = move_toward(lateral_speed, 0.0, grip * delta)
+    velocity += right * (lateral_speed - velocity.dot(right))
+
+    # Steering becomes less aggressive as speed rises.
+    var steering_scale := lerpf(1.0, 0.42, speed_ratio)
+    var steering_amount := steering_input * steering_scale
+    if absf(forward_speed) > 0.25:
+        var direction_sign := signf(forward_speed)
+        var turn_rate := steering_amount * steering_speed * clampf(absf(forward_speed) / 5.0, 0.0, 1.0)
+        rotate_y(-turn_rate * direction_sign * delta)
+
+    # Gradual drag and stronger braking instead of abrupt speed changes.
+    var drag := 0.18 + speed_ratio * 0.55
+    velocity.x = move_toward(velocity.x, 0.0, drag * delta)
+    velocity.z = move_toward(velocity.z, 0.0, drag * delta)
+
+    # Small visual body response to acceleration and braking.
+    var vertical_impact := absf(previous_vertical_speed - velocity.y)
+    suspension_bounce = move_toward(suspension_bounce, minf(vertical_impact * 0.012, 0.08), delta * 0.6)
+    previous_vertical_speed = velocity.y
+
 func _physics_process(delta: float) -> void:
     _update_engine_audio(delta)
     _update_tire_effects(delta)
     _animate_cabin_controls(delta)
+    _apply_driving_physics(delta)
     var clutch_engaged := clutch_input > 0.5
     var gear_limit := 0.0
     if gear > 0:
