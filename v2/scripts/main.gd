@@ -3687,6 +3687,11 @@ var race_label: Label
 var race_ui: CanvasLayer
 var race_start_position := Vector3.ZERO
 var race_finish_position_world := Vector3(0.0, 0.0, -180.0)
+var race_countdown := 0.0
+var race_time_limit := 120.0
+var race_player_finished := false
+var race_opponent_finished := false
+var race_event_index := 0
 
 func _setup_race_system() -> void:
     race_ui = CanvasLayer.new()
@@ -3705,11 +3710,24 @@ func start_race_event() -> bool:
     var player := get_node_or_null("PlayerCar") as Node3D
     if not is_instance_valid(player):
         return false
+
+    var race_events := [
+        {"name": "مسابقه کوتاه جوانرود", "distance": 180.0, "limit": 120.0, "reward": 1200},
+        {"name": "مسابقه جاده کوهستانی", "distance": 260.0, "limit": 165.0, "reward": 1800},
+        {"name": "مسابقه سرعت منطقه‌ای", "distance": 340.0, "limit": 210.0, "reward": 2500}
+    ]
+    var event: Dictionary = race_events[race_event_index % race_events.size()]
+    race_event_index += 1
     race_start_position = player.global_position
-    race_finish_position_world = race_start_position + Vector3(0.0, 0.0, -180.0)
-    player.global_position = race_start_position
+    race_finish_position_world = race_start_position + Vector3(0.0, 0.0, -float(event["distance"]))
+    race_time_limit = float(event["limit"])
     race_time = 0.0
+    race_countdown = 3.0
+    race_player_finished = false
+    race_opponent_finished = false
+    race_finish_position = 0
     race_active = true
+
     if is_instance_valid(race_opponent):
         race_opponent.queue_free()
     race_opponent = CharacterBody3D.new()
@@ -3717,29 +3735,66 @@ func start_race_event() -> bool:
     race_opponent.name = "RaceOpponent"
     race_opponent.position = race_start_position + Vector3(3.5, 0.5, 5.0)
     race_opponent.set("route_points", [race_opponent.position, race_finish_position_world + Vector3(3.5, 0.5, 0.0)])
-    race_opponent.set("cruise_speed", 11.0)
+    race_opponent.set("cruise_speed", 0.0)
     race_opponent.set("paint_color", Color(0.85, 0.12, 0.08))
     add_child(race_opponent)
     if is_instance_valid(race_label):
-        race_label.text = "مسابقه شروع شد! به خط پایان برو"
+        race_label.text = "%s | آماده شو!" % str(event["name"])
     return true
+
+func _finish_race(player: Node3D, player_won: bool, timed_out: bool = false) -> void:
+    race_active = false
+    if is_instance_valid(race_opponent):
+        race_opponent.set("cruise_speed", 0.0)
+    if player_won:
+        race_finish_position = 1
+        if is_instance_valid(race_label):
+            race_label.text = "اول شدی! زمان: %.1f ثانیه | جایزه: %d سکه" % [race_time, 1500]
+        if player.has_method("add_mission_reward"):
+            player.add_mission_reward(1500)
+    elif race_opponent_finished:
+        race_finish_position = 2
+        if is_instance_valid(race_label):
+            race_label.text = "حریف زودتر رسید! دوباره تلاش کن"
+    elif timed_out:
+        if is_instance_valid(race_label):
+            race_label.text = "زمان مسابقه تمام شد؛ دوباره تلاش کن"
 
 func _process_race(delta: float) -> void:
     if not race_active:
         return
-    race_time += delta
     var player := get_node_or_null("PlayerCar") as Node3D
     if not is_instance_valid(player):
         race_active = false
         return
-    var distance_left := Vector2(player.global_position.x - race_finish_position_world.x, player.global_position.z - race_finish_position_world.z).length()
-    if distance_left < 9.0:
-        race_active = false
-        var result_text := "مسابقه تمام شد! زمان: %.1f ثانیه" % race_time
+
+    if race_countdown > 0.0:
+        race_countdown = maxf(0.0, race_countdown - delta)
         if is_instance_valid(race_label):
-            race_label.text = result_text
-        if player.has_method("add_mission_reward"):
-            player.add_mission_reward(1000)
+            race_label.text = "شروع مسابقه: %.1f" % race_countdown
+        if race_countdown <= 0.0 and is_instance_valid(race_opponent):
+            race_opponent.set("cruise_speed", 11.0)
+        return
+
+    race_time += delta
+    var player_distance := Vector2(player.global_position.x - race_finish_position_world.x, player.global_position.z - race_finish_position_world.z).length()
+    if player_distance < 9.0 and not race_player_finished:
+        race_player_finished = true
+        _finish_race(player, not race_opponent_finished)
+        return
+
+    if is_instance_valid(race_opponent):
+        var opponent_distance := Vector2(race_opponent.global_position.x - (race_finish_position_world.x + 3.5), race_opponent.global_position.z - race_finish_position_world.z).length()
+        if opponent_distance < 9.0:
+            race_opponent_finished = true
+            _finish_race(player, false)
+            return
+
+    if race_time >= race_time_limit:
+        _finish_race(player, false, true)
+        return
+    if is_instance_valid(race_label):
+        race_label.text = "مسابقه | زمان: %.1f / %.0f ثانیه | تا پایان: %.0f متر" % [race_time, race_time_limit, player_distance]
 
 
 func _build_garage_building() -> void:
