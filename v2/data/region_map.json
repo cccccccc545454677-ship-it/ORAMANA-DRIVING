@@ -137,7 +137,11 @@
         0
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_002",
@@ -149,7 +153,11 @@
         388
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_003",
@@ -161,7 +169,11 @@
         -648
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "verified_source_coordinate",
+      "source": "IranGaah village directory",
+      "latitude": 34.71333958,
+      "longitude": 46.35841778,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_004",
@@ -173,7 +185,11 @@
         575
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_005",
@@ -185,7 +201,11 @@
         -139
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_006",
@@ -197,7 +217,11 @@
         -470
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "verified_source_coordinate",
+      "source": "IranGaah village directory",
+      "latitude": 34.773,
+      "longitude": 46.3571,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_007",
@@ -209,7 +233,11 @@
         483
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "verified_source_coordinate",
+      "source": "IranGaah village directory",
+      "latitude": 34.73847,
+      "longitude": 46.36452,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_008",
@@ -221,7 +249,11 @@
         -510
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_009",
@@ -233,7 +265,11 @@
         223
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_010",
@@ -245,7 +281,11 @@
         277
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_011",
@@ -257,7 +297,11 @@
         -725
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_012",
@@ -269,7 +313,11 @@
         835
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_013",
@@ -281,7 +329,11 @@
         -251
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_014",
@@ -293,7 +345,11 @@
         -123
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_015",
@@ -305,7 +361,11 @@
         532
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_016",
@@ -317,7 +377,11 @@
         -719
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_017",
@@ -329,7 +393,11 @@
         516
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "verified_source_coordinate",
+      "source": "IranGaah village directory",
+      "latitude": 34.76281,
+      "longitude": 46.50513,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_018",
@@ -341,7 +409,11 @@
         36
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_019",
@@ -353,7 +425,11 @@
         -353
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_020",
@@ -365,7 +441,11 @@
         574
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_021",
@@ -377,7 +457,11 @@
         -499
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_022",
@@ -389,7 +473,11 @@
         97
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "verified_source_coordinate",
+      "source": "IranGaah village directory",
+      "latitude": 34.73983,
+      "longitude": 46.47635,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_023",
@@ -401,7 +489,11 @@
         457
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_024",
@@ -413,7 +505,11 @@
         -854
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_025",
@@ -425,7 +521,11 @@
         434
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_026",
@@ -437,7 +537,11 @@
         -175
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_027",
@@ -449,7 +553,11 @@
         -273
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_028",
@@ -461,7 +569,11 @@
         669
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_029",
@@ -473,7 +585,11 @@
         -753
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "verified_source_coordinate",
+      "source": "IranGaah village directory",
+      "latitude": 34.7329,
+      "longitude": 46.36842,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_030",
@@ -485,7 +601,11 @@
         407
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_031",
@@ -497,7 +617,11 @@
         127
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_032",
@@ -509,7 +633,11 @@
         -484
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "verified_source_coordinate",
+      "source": "IranGaah village directory",
+      "latitude": 34.84027187,
+      "longitude": 46.41134424,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_033",
@@ -521,7 +649,11 @@
         641
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_034",
@@ -533,7 +665,11 @@
         -444
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_035",
@@ -545,7 +681,11 @@
         -66
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_036",
@@ -557,7 +697,11 @@
         642
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_037",
@@ -569,7 +713,11 @@
         -500
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_038",
@@ -581,7 +729,11 @@
         426
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_039",
@@ -593,7 +745,11 @@
         -60
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_040",
@@ -605,7 +761,11 @@
         -438
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_041",
@@ -617,7 +777,11 @@
         787
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_042",
@@ -629,7 +793,11 @@
         -741
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_043",
@@ -641,7 +809,11 @@
         132
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_044",
@@ -653,7 +825,11 @@
         263
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_045",
@@ -665,7 +841,11 @@
         -609
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_046",
@@ -677,7 +857,11 @@
         671
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_047",
@@ -689,7 +873,11 @@
         -343
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_048",
@@ -701,7 +889,11 @@
         -258
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_049",
@@ -713,7 +905,11 @@
         431
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_050",
@@ -725,7 +921,11 @@
         -562
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_051",
@@ -737,7 +937,11 @@
         376
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_052",
@@ -749,7 +953,11 @@
         90
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_053",
@@ -761,7 +969,11 @@
         -609
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_054",
@@ -773,7 +985,11 @@
         874
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_055",
@@ -785,7 +1001,11 @@
         -356
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_056",
@@ -797,7 +1017,11 @@
         29
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_057",
@@ -809,7 +1033,11 @@
         414
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_058",
@@ -821,7 +1049,11 @@
         -718
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_059",
@@ -833,7 +1065,11 @@
         659
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_060",
@@ -845,7 +1081,11 @@
         -196
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_061",
@@ -857,7 +1097,11 @@
         -246
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_062",
@@ -869,7 +1113,11 @@
         547
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_063",
@@ -881,7 +1129,11 @@
         -591
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "verified_source_coordinate",
+      "source": "IranGaah village directory",
+      "latitude": 34.75964682,
+      "longitude": 46.46957202,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_064",
@@ -893,7 +1145,11 @@
         283
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_065",
@@ -905,7 +1161,11 @@
         267
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_066",
@@ -917,7 +1177,11 @@
         -773
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_067",
@@ -929,7 +1193,11 @@
         484
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_068",
@@ -941,7 +1209,11 @@
         -313
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_069",
@@ -953,7 +1225,11 @@
         -107
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_070",
@@ -965,7 +1241,11 @@
         571
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_071",
@@ -977,7 +1257,11 @@
         -798
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_072",
@@ -989,7 +1273,11 @@
         597
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_073",
@@ -1001,7 +1289,11 @@
         -5
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_074",
@@ -1013,7 +1305,11 @@
         -384
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_075",
@@ -1025,7 +1321,11 @@
         647
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_076",
@@ -1037,7 +1337,11 @@
         -580
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_077",
@@ -1049,7 +1353,11 @@
         147
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_078",
@@ -1061,7 +1369,11 @@
         462
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_079",
@@ -1073,7 +1385,11 @@
         -482
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_080",
@@ -1085,7 +1401,11 @@
         513
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_081",
@@ -1097,7 +1417,11 @@
         -229
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_082",
@@ -1109,7 +1433,11 @@
         -270
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_083",
@@ -1121,7 +1449,11 @@
         721
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_084",
@@ -1133,7 +1465,11 @@
         -837
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_085",
@@ -1145,7 +1481,11 @@
         255
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_086",
@@ -1157,7 +1497,11 @@
         118
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_087",
@@ -1169,7 +1513,11 @@
         -528
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_088",
@@ -1181,7 +1529,11 @@
         720
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_089",
@@ -1193,7 +1545,11 @@
         -522
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_090",
@@ -1205,7 +1561,11 @@
         -28
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_091",
@@ -1217,7 +1577,11 @@
         349
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_092",
@@ -1229,7 +1593,11 @@
         -574
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_093",
@@ -1241,7 +1609,11 @@
         503
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_094",
@@ -1253,7 +1625,11 @@
         -104
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_095",
@@ -1265,7 +1641,11 @@
         -450
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_096",
@@ -1277,7 +1657,11 @@
         852
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_097",
@@ -1289,7 +1673,11 @@
         -436
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_098",
@@ -1301,7 +1689,11 @@
         180
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_099",
@@ -1313,7 +1705,11 @@
         267
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_100",
@@ -1325,7 +1721,11 @@
         -666
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_101",
@@ -1337,7 +1737,11 @@
         755
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_102",
@@ -1349,7 +1753,11 @@
         -415
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_103",
@@ -1361,7 +1769,11 @@
         -123
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "verified_source_coordinate",
+      "source": "IranGaah village directory",
+      "latitude": 34.79949905,
+      "longitude": 46.51223319,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_104",
@@ -1373,7 +1785,11 @@
         481
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "verified_source_coordinate",
+      "source": "IranGaah village directory",
+      "latitude": 34.77927,
+      "longitude": 46.4861,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_105",
@@ -1385,7 +1801,11 @@
         -642
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_106",
@@ -1397,7 +1817,11 @@
         449
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_107",
@@ -1409,7 +1833,11 @@
         58
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_108",
@@ -1421,7 +1849,11 @@
         -636
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_109",
@@ -1433,7 +1865,11 @@
         500
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_110",
@@ -1445,7 +1881,11 @@
         -430
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "verified_source_coordinate",
+      "source": "IranGaah village directory",
+      "latitude": 34.81197852,
+      "longitude": 46.53574932,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_111",
@@ -1457,7 +1897,11 @@
         66
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_112",
@@ -1469,7 +1913,11 @@
         433
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_113",
@@ -1481,7 +1929,11 @@
         -786
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_114",
@@ -1493,7 +1945,11 @@
         745
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_115",
@@ -1505,7 +1961,11 @@
         -137
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     },
     {
       "id": "javanrud_village_116",
@@ -1517,7 +1977,11 @@
         -258
       ],
       "county": "جوانرود",
-      "location_accuracy": "approximate"
+      "location_accuracy": "unverified",
+      "source": "IranGaah village directory",
+      "latitude": null,
+      "longitude": null,
+      "local_position_accuracy": "placeholder_not_geographic"
     }
   ],
   "roads": [
@@ -1579,8 +2043,10 @@
   ],
   "notes": "Initial expandable regional layout. Coordinates and village coverage are placeholders, not surveyed geographic data; add verified settlements and road geometry in later stages.",
   "metadata": {
-    "javanrud_village_source": "IranGaah list of 116 villages, accessed 2026-12-20",
+    "javanrud_village_source": "IranGaah directory https://irangaah.ir/villages/javanrud (116 entries)",
     "javanrud_village_count": 116,
-    "note": "Village coordinates are provisional placeholders and must be replaced with verified geographic coordinates."
+    "note": "Village coordinates are provisional placeholders and must be replaced with verified geographic coordinates.",
+    "verified_javanrud_coordinates": 11,
+    "coordinate_note": "Only latitude/longitude values explicitly found in village source pages are populated. Other coordinates remain null; local game positions are placeholders and must not be treated as geographic coordinates."
   }
 }
