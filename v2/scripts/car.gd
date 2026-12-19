@@ -324,6 +324,12 @@ func _build_car_body() -> void:
             _build_peykan_pickup_details(body_material, glass_material, trim_material)
         "پژو ۲۰۶", "پژو 206", "۲۰۶", "206":
             _build_peugeot_206_details(body_material, glass_material, trim_material)
+        "پژو ۴۰۵", "پژو 405", "۴۰۵", "405":
+            _build_peugeot_405_details(body_material, glass_material, trim_material)
+        "تیبا", "تیبا ۱":
+            _build_tiba_sedan_details(body_material, glass_material, trim_material)
+        "دنا", "دنا پلاس":
+            _build_denaplus_details(body_material, glass_material, trim_material)
         "سمند":
             _build_samand_sedan_details(body_material, glass_material, trim_material)
         _:
@@ -552,6 +558,90 @@ func _build_peykan_pickup_details(body_material: Material, glass_material: Mater
     _add_box("PeykanPickup_FrontBumper", Vector3(1.82, 0.14, 0.12), Vector3(0.0, 0.48, -1.88), silver)
     _add_box("PeykanPickup_RearBumper", Vector3(1.72, 0.13, 0.12), Vector3(0.0, 0.49, 1.91), silver)
     _add_box("PeykanPickup_Exhaust", Vector3(0.12, 0.08, 0.18), Vector3(-0.68, 0.36, 1.92), silver)
+
+func _build_peugeot_405_details(body_material: Material, glass_material: Material, trim_material: Material) -> void:
+    var black := _material(Color(0.025, 0.03, 0.035))
+    var glass := _material(Color(0.06, 0.10, 0.13))
+    var chrome := _material(Color(0.70, 0.72, 0.73))
+    var red := _material(Color(0.48, 0.018, 0.012))
+    var amber := _material(Color(1.0, 0.34, 0.02))
+    _add_box("P405_Roof", Vector3(1.50, 0.13, 1.58), Vector3(0.0, 1.81, -0.02), body_material)
+    _add_box("P405_Hood", Vector3(1.62, 0.10, 0.82), Vector3(0.0, 1.12, -1.42), body_material)
+    _add_box("P405_Trunk", Vector3(1.62, 0.12, 0.68), Vector3(0.0, 1.12, 1.43), body_material)
+    for side in [-1.0, 1.0]:
+        _add_box("P405_A_Pillar", Vector3(0.08, 0.64, 0.10), Vector3(side * 0.72, 1.51, -1.02), body_material)
+        _add_box("P405_B_Pillar", Vector3(0.07, 0.62, 0.10), Vector3(side * 0.79, 1.51, -0.12), body_material)
+        _add_box("P405_C_Pillar", Vector3(0.08, 0.62, 0.10), Vector3(side * 0.72, 1.51, 0.83), body_material)
+        _add_box("P405_FrontGlass", Vector3(0.035, 0.37, 0.72), Vector3(side * 0.79, 1.52, -0.56), glass)
+        _add_box("P405_RearGlass", Vector3(0.035, 0.35, 0.68), Vector3(side * 0.79, 1.51, 0.39), glass)
+        _add_box("P405_Mirror", Vector3(0.16, 0.13, 0.20), Vector3(side * 0.96, 1.32, -0.88), black)
+        _add_box("P405_HandleFront", Vector3(0.035, 0.045, 0.16), Vector3(side * 0.95, 1.04, -0.47), chrome)
+        _add_box("P405_HandleRear", Vector3(0.035, 0.045, 0.16), Vector3(side * 0.95, 1.04, 0.53), chrome)
+        _add_box("P405_SideMolding", Vector3(0.035, 0.06, 1.60), Vector3(side * 0.94, 0.75, 0.02), black)
+    _add_box("P405_Grille", Vector3(0.80, 0.22, 0.05), Vector3(0.0, 0.83, -1.92), black)
+    for side in [-1.0, 1.0]:
+        _add_box("P405_Headlamp", Vector3(0.42, 0.20, 0.07), Vector3(side * 0.67, 0.94, -1.91), chrome)
+        _add_box("P405_Indicator", Vector3(0.11, 0.12, 0.04), Vector3(side * 0.86, 0.83, -1.92), amber)
+        _add_box("P405_TailLamp", Vector3(0.30, 0.29, 0.07), Vector3(side * 0.70, 0.91, 1.93), red)
+    _add_box("P405_FrontBumper", Vector3(1.82, 0.14, 0.10), Vector3(0.0, 0.48, -1.89), black)
+    _add_box("P405_RearBumper", Vector3(1.82, 0.14, 0.10), Vector3(0.0, 0.48, 1.89), black)
+    _add_box("P405_Exhaust", Vector3(0.12, 0.08, 0.17), Vector3(-0.68, 0.37, 1.94), chrome)
+
+
+func _build_tiba_sedan_details(body_material: Material, glass_material: Material, trim_material: Material) -> void:
+    var black := _material(Color(0.025, 0.03, 0.035))
+    var glass := _material(Color(0.055, 0.09, 0.12))
+    var silver := _material(Color(0.72, 0.74, 0.75))
+    var red := _material(Color(0.50, 0.02, 0.015))
+    var amber := _material(Color(1.0, 0.34, 0.02))
+    _add_box("Tiba_Roof", Vector3(1.44, 0.12, 1.42), Vector3(0.0, 1.80, -0.05), body_material)
+    _add_box("Tiba_Hood", Vector3(1.60, 0.09, 0.82), Vector3(0.0, 1.10, -1.42), body_material)
+    _add_box("Tiba_Trunk", Vector3(1.58, 0.11, 0.62), Vector3(0.0, 1.10, 1.43), body_material)
+    for side in [-1.0, 1.0]:
+        _add_box("Tiba_A_Pillar", Vector3(0.075, 0.62, 0.09), Vector3(side * 0.70, 1.49, -1.00), body_material)
+        _add_box("Tiba_B_Pillar", Vector3(0.07, 0.60, 0.09), Vector3(side * 0.77, 1.49, -0.10), body_material)
+        _add_box("Tiba_C_Pillar", Vector3(0.075, 0.60, 0.09), Vector3(side * 0.70, 1.49, 0.78), body_material)
+        _add_box("Tiba_FrontWindow", Vector3(0.035, 0.35, 0.70), Vector3(side * 0.76, 1.50, -0.55), glass)
+        _add_box("Tiba_RearWindow", Vector3(0.035, 0.34, 0.66), Vector3(side * 0.76, 1.49, 0.35), glass)
+        _add_box("Tiba_Mirror", Vector3(0.15, 0.13, 0.19), Vector3(side * 0.93, 1.30, -0.87), black)
+        _add_box("Tiba_DoorHandleFront", Vector3(0.035, 0.04, 0.15), Vector3(side * 0.93, 1.02, -0.45), silver)
+        _add_box("Tiba_DoorHandleRear", Vector3(0.035, 0.04, 0.15), Vector3(side * 0.93, 1.02, 0.48), silver)
+    _add_box("Tiba_Grille", Vector3(0.72, 0.20, 0.05), Vector3(0.0, 0.82, -1.91), black)
+    _add_box("Tiba_GrilleBar", Vector3(0.64, 0.025, 0.02), Vector3(0.0, 0.84, -1.94), silver)
+    for side in [-1.0, 1.0]:
+        _add_box("Tiba_Headlamp", Vector3(0.43, 0.19, 0.07), Vector3(side * 0.66, 0.93, -1.90), silver)
+        _add_box("Tiba_Indicator", Vector3(0.10, 0.10, 0.035), Vector3(side * 0.86, 0.84, -1.92), amber)
+        _add_box("Tiba_TailLamp", Vector3(0.27, 0.29, 0.07), Vector3(side * 0.70, 0.91, 1.92), red)
+    _add_box("Tiba_FrontBumper", Vector3(1.78, 0.14, 0.10), Vector3(0.0, 0.48, -1.88), black)
+    _add_box("Tiba_RearBumper", Vector3(1.78, 0.14, 0.10), Vector3(0.0, 0.48, 1.88), black)
+
+
+func _build_denaplus_details(body_material: Material, glass_material: Material, trim_material: Material) -> void:
+    var black := _material(Color(0.02, 0.025, 0.03))
+    var glass := _material(Color(0.045, 0.08, 0.11))
+    var chrome := _material(Color(0.72, 0.74, 0.75))
+    var red := _material(Color(0.48, 0.015, 0.012))
+    var amber := _material(Color(1.0, 0.32, 0.02))
+    _add_box("DenaPlus_Roof", Vector3(1.48, 0.13, 1.48), Vector3(0.0, 1.83, -0.03), body_material)
+    _add_box("DenaPlus_Hood", Vector3(1.64, 0.10, 0.84), Vector3(0.0, 1.12, -1.42), body_material)
+    _add_box("DenaPlus_Trunk", Vector3(1.62, 0.12, 0.68), Vector3(0.0, 1.12, 1.43), body_material)
+    for side in [-1.0, 1.0]:
+        _add_box("DenaPlus_A_Pillar", Vector3(0.08, 0.65, 0.10), Vector3(side * 0.72, 1.53, -1.02), body_material)
+        _add_box("DenaPlus_B_Pillar", Vector3(0.07, 0.62, 0.10), Vector3(side * 0.79, 1.52, -0.12), body_material)
+        _add_box("DenaPlus_C_Pillar", Vector3(0.08, 0.63, 0.10), Vector3(side * 0.72, 1.52, 0.82), body_material)
+        _add_box("DenaPlus_FrontGlass", Vector3(0.035, 0.37, 0.73), Vector3(side * 0.79, 1.53, -0.56), glass)
+        _add_box("DenaPlus_RearGlass", Vector3(0.035, 0.35, 0.69), Vector3(side * 0.79, 1.52, 0.39), glass)
+        _add_box("DenaPlus_Mirror", Vector3(0.16, 0.13, 0.20), Vector3(side * 0.96, 1.34, -0.88), black)
+        _add_box("DenaPlus_ChromeSill", Vector3(0.035, 0.045, 1.62), Vector3(side * 0.94, 0.64, 0.03), chrome)
+    _add_box("DenaPlus_GrilleFrame", Vector3(0.90, 0.27, 0.06), Vector3(0.0, 0.83, -1.92), chrome)
+    _add_box("DenaPlus_Grille", Vector3(0.78, 0.17, 0.025), Vector3(0.0, 0.83, -1.96), black)
+    for side in [-1.0, 1.0]:
+        _add_box("DenaPlus_Headlamp", Vector3(0.46, 0.20, 0.07), Vector3(side * 0.68, 0.95, -1.92), chrome)
+        _add_box("DenaPlus_Indicator", Vector3(0.10, 0.10, 0.035), Vector3(side * 0.87, 0.86, -1.93), amber)
+        _add_box("DenaPlus_TailLamp", Vector3(0.28, 0.32, 0.07), Vector3(side * 0.70, 0.92, 1.93), red)
+    _add_box("DenaPlus_FrontBumper", Vector3(1.84, 0.15, 0.10), Vector3(0.0, 0.48, -1.89), black)
+    _add_box("DenaPlus_RearBumper", Vector3(1.84, 0.15, 0.10), Vector3(0.0, 0.48, 1.89), black)
+
 
 func _add_box(node_name: String, size: Vector3, local_position: Vector3, material: Material) -> void:
     var part := MeshInstance3D.new()
