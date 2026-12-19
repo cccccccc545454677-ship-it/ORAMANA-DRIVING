@@ -41,12 +41,19 @@ func _update_camera_modes(delta: float) -> void:
         return
     camera_current_offset = camera_current_offset.lerp(camera_target_offset, minf(delta * 4.5, 1.0))
     if camera_mode_index == 2:
-        cam.position = PlayerCar.global_position + PlayerCar.global_transform.basis * camera_current_offset
-        cam.global_rotation = PlayerCar.global_rotation
+        # Cockpit camera is a child of the car, so use local coordinates.
+        var cockpit_target := Vector3(0.0, 1.45, 0.15)
+        cam.position = cam.position.lerp(cockpit_target, minf(delta * 7.0, 1.0))
+        var steering_look := 0.0
+        if "steering_input" in PlayerCar:
+            steering_look = PlayerCar.steering_input * 0.075
+        cam.rotation = cam.rotation.lerp(Vector3(-0.025, -steering_look, 0.0), minf(delta * 5.0, 1.0))
+        cam.fov = lerpf(cam.fov, 72.0 + clampf(absf(PlayerCar.velocity.length()) * 0.12, 0.0, 7.0), minf(delta * 2.5, 1.0))
     else:
         var desired := PlayerCar.global_position + PlayerCar.global_transform.basis * camera_current_offset
         cam.global_position = cam.global_position.lerp(desired, minf(delta * 5.0, 1.0))
         cam.look_at(PlayerCar.global_position + Vector3.UP * 1.1, Vector3.UP)
+        cam.fov = lerpf(cam.fov, 70.0, minf(delta * 2.5, 1.0))
 
 
 var hud_speed_label: Label
