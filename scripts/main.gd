@@ -126,6 +126,19 @@ func _make_world() -> void:
         add_child(opposite_car)
         traffic_cars.append(opposite_car)
 
+    # Prototype Javanrud intersection with traffic lights and crosswalk markings.
+    _box("Javanrud cross street", Vector3(0, -0.13, -112.0), Vector3(48, 0.28, 12), Color(0.16, 0.17, 0.18), true)
+    for i in range(7):
+        _box("Crosswalk stripe", Vector3(-3.0 + float(i) * 1.0, 0.035, -104.8), Vector3(0.55, 0.05, 2.2), Color(0.92, 0.92, 0.88), false)
+        _box("Crosswalk stripe", Vector3(-3.0 + float(i) * 1.0, 0.035, -119.2), Vector3(0.55, 0.05, 2.2), Color(0.92, 0.92, 0.88), false)
+
+    for x in [-8.0, 8.0]:
+        _box("Traffic signal pole", Vector3(x, 3.0, -106.0), Vector3(0.18, 6.0, 0.18), Color(0.2, 0.21, 0.22), true)
+        _box("Traffic signal housing", Vector3(x, 5.4, -106.0), Vector3(0.72, 1.8, 0.48), Color(0.08, 0.08, 0.08), false)
+        _box("Traffic light red", Vector3(x, 5.95, -105.72), Vector3(0.34, 0.34, 0.08), Color(0.9, 0.04, 0.03), false)
+        _box("Traffic light yellow", Vector3(x, 5.4, -105.72), Vector3(0.34, 0.34, 0.08), Color(1.0, 0.68, 0.02), false)
+        _box("Traffic light green", Vector3(x, 4.85, -105.72), Vector3(0.34, 0.34, 0.08), Color(0.04, 0.78, 0.16), false)
+
     # More varied low-rise buildings along the road.
     for i in range(6):
         var zpos := -35.0 - float(i) * 31.0
