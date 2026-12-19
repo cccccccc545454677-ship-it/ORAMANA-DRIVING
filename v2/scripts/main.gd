@@ -805,6 +805,7 @@ func _add_market_shop(center: Vector3, shop_name: String, shop_color: Color) -> 
     body.mesh = body_mesh
     body.material_override = _city_material(shop_color)
     shop.add_child(body)
+    _add_facade_surface_details(shop, Vector3(10.0, 5.0, 8.0), shop_color)
 
     var collision := CollisionShape3D.new()
     var collision_shape := BoxShape3D.new()
@@ -1090,6 +1091,54 @@ func _build_javanrud_city() -> void:
     add_child(sign)
 
 
+func _add_facade_surface_details(parent: Node3D, dimensions: Vector3, facade_color: Color, detail_seed: int = 0) -> void:
+    # Lightweight geometry accents add readable plaster, stone courses and facade framing.
+    var light_material := _city_material(facade_color.lightened(0.13))
+    var dark_material := _city_material(facade_color.darkened(0.16))
+    var front_z := -dimensions.z * 0.5 - 0.105
+    var belt := MeshInstance3D.new()
+    belt.name = "FacadeUpperStoneCourse"
+    var belt_mesh := BoxMesh.new()
+    belt_mesh.size = Vector3(dimensions.x + 0.16, 0.12, 0.18)
+    belt.mesh = belt_mesh
+    belt.position = Vector3(0.0, minf(dimensions.y * 0.22, 1.15), front_z)
+    belt.material_override = light_material
+    parent.add_child(belt)
+
+    for side in [-1.0, 1.0]:
+        var pilaster := MeshInstance3D.new()
+        pilaster.name = "FacadeCornerTrim"
+        var pilaster_mesh := BoxMesh.new()
+        pilaster_mesh.size = Vector3(0.16, maxf(1.0, dimensions.y * 0.82), 0.18)
+        pilaster.mesh = pilaster_mesh
+        pilaster.position = Vector3(side * (dimensions.x * 0.5 - 0.12), 0.0, front_z)
+        pilaster.material_override = light_material
+        parent.add_child(pilaster)
+
+    var lower_course := MeshInstance3D.new()
+    lower_course.name = "FacadeLowerStoneBand"
+    var lower_mesh := BoxMesh.new()
+    lower_mesh.size = Vector3(dimensions.x + 0.12, 0.20, 0.20)
+    lower_course.mesh = lower_mesh
+    lower_course.position = Vector3(0.0, -dimensions.y * 0.5 + 0.28, front_z)
+    lower_course.material_override = dark_material
+    parent.add_child(lower_course)
+
+    for block_index in range(3):
+        var block := MeshInstance3D.new()
+        block.name = "FacadeStoneBlock"
+        var block_mesh := BoxMesh.new()
+        block_mesh.size = Vector3(maxf(0.35, dimensions.x * 0.13), 0.24, 0.13)
+        block.mesh = block_mesh
+        block.position = Vector3(
+            -dimensions.x * 0.30 + float(block_index) * dimensions.x * 0.30,
+            -dimensions.y * 0.5 + 0.62 + float((block_index + detail_seed) % 2) * 0.10,
+            front_z - 0.045
+        )
+        block.material_override = light_material if block_index % 2 == 0 else dark_material
+        parent.add_child(block)
+
+
 func _city_material(color: Color) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
     material.albedo_color = color
@@ -1118,6 +1167,7 @@ func _make_javanrud_building(center: Vector3, dimensions: Vector3, facade: Color
     var wall_material := _city_material(facade)
     body.material_override = wall_material
     building.add_child(body)
+    _add_facade_surface_details(building, dimensions, facade, index)
 
     var collision := CollisionShape3D.new()
     var collision_box := BoxShape3D.new()
@@ -2879,6 +2929,7 @@ func _make_village_house(center: Vector3, dimensions: Vector3, facade: Color, se
     body.mesh = body_mesh
     body.material_override = _city_material(facade)
     house.add_child(body)
+    _add_facade_surface_details(house, dimensions, facade, index)
 
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
