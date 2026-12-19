@@ -136,45 +136,90 @@ func _build_minimap() -> void:
     minimap_panel.position = Vector2(-190, 18)
     minimap_panel.anchor_left = 1.0
     minimap_panel.anchor_right = 1.0
-    minimap_panel.size = Vector2(172, 172)
+    minimap_panel.size = Vector2(172, 190)
     ui.add_child(minimap_panel)
     var panel_style := StyleBoxFlat.new()
-    panel_style.bg_color = Color(0.025, 0.035, 0.05, 0.86)
-    panel_style.set_corner_radius_all(12)
+    panel_style.bg_color = Color(0.025, 0.035, 0.05, 0.9)
+    panel_style.set_corner_radius_all(14)
     panel_style.set_border_width_all(2)
     panel_style.border_color = Color(0.25, 0.65, 0.9, 0.9)
+    panel_style.content_margin_left = 5
+    panel_style.content_margin_right = 5
+    panel_style.content_margin_top = 5
+    panel_style.content_margin_bottom = 5
     minimap_panel.add_theme_stylebox_override("panel", panel_style)
+    var layout := VBoxContainer.new()
+    layout.add_theme_constant_override("separation", 2)
+    minimap_panel.add_child(layout)
+    var title := Label.new()
+    title.text = "نقشه مسیر"
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 13)
+    layout.add_child(title)
     minimap_draw = Control.new()
     minimap_draw.name = "MiniMapDrawing"
-    minimap_draw.custom_minimum_size = Vector2(160, 160)
+    minimap_draw.custom_minimum_size = Vector2(154, 142)
+    minimap_draw.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     minimap_draw.draw.connect(_draw_minimap)
-    minimap_panel.add_child(minimap_draw)
+    layout.add_child(minimap_draw)
+    var footer := Label.new()
+    footer.name = "MiniMapFooter"
+    footer.text = "جوانرود و اورامانات"
+    footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    footer.add_theme_font_size_override("font_size", 10)
+    layout.add_child(footer)
 
 func _draw_minimap() -> void:
     if not is_instance_valid(minimap_draw):
         return
     var rect := minimap_draw.size
     var center := rect * 0.5
-    minimap_draw.draw_circle(center, 68.0, Color(0.08, 0.12, 0.15, 0.95))
-    minimap_draw.draw_arc(center, 68.0, 0.0, TAU, 64, Color(0.3, 0.65, 0.82), 2.0)
-    # Schematic road grid, not a surveyed map.
-    for offset in [-42.0, 0.0, 42.0]:
-        minimap_draw.draw_line(Vector2(10, center.y + offset * 0.35), Vector2(rect.x - 10, center.y + offset * 0.35), Color(0.48, 0.5, 0.52), 3.0)
-        minimap_draw.draw_line(Vector2(center.x + offset * 0.35, 10), Vector2(center.x + offset * 0.35, rect.y - 10), Color(0.48, 0.5, 0.52), 3.0)
+    var radius := minf(rect.x, rect.y) * 0.43
+    minimap_draw.draw_circle(center, radius, Color(0.045, 0.075, 0.09, 0.98))
+    minimap_draw.draw_arc(center, radius, 0.0, TAU, 72, Color(0.3, 0.65, 0.82), 2.0)
+    for tick in range(16):
+        var angle := TAU * float(tick) / 16.0
+        var outer := center + Vector2(cos(angle), sin(angle)) * (radius - 2.0)
+        var inner := center + Vector2(cos(angle), sin(angle)) * (radius - (8.0 if tick % 4 == 0 else 4.0))
+        minimap_draw.draw_line(inner, outer, Color(0.45, 0.62, 0.68, 0.8), 1.0)
+    var heading_angle := 0.0
+    var player_position := Vector3.ZERO
     if is_instance_valid(PlayerCar):
-        var heading := -PlayerCar.global_transform.basis.z
-        var angle := atan2(heading.x, heading.z)
-        var points := PackedVector2Array([
-            center + Vector2(sin(angle), -cos(angle)) * 11.0,
-            center + Vector2(sin(angle + 2.5), -cos(angle + 2.5)) * 9.0,
-            center + Vector2(sin(angle - 2.5), -cos(angle - 2.5)) * 9.0
-        ])
-        minimap_draw.draw_colored_polygon(points, Color(0.25, 0.85, 0.45))
-    minimap_draw.draw_string(ThemeDB.fallback_font, Vector2(12, 18), "نقشه", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
+        var forward := -PlayerCar.global_transform.basis.z
+        heading_angle = atan2(forward.x, forward.z)
+        player_position = PlayerCar.global_position
+    # Rotating schematic streets follow the player's heading; this is not surveyed GPS data.
+    for offset in [-1.0, 0.0, 1.0]:
+        var road_points := PackedVector2Array()
+        for step in range(9):
+            var along := (float(step) - 4.0) * radius * 0.22
+            var side := offset * radius * 0.38 + sin(float(step) * 0.8 + offset) * radius * 0.055
+            var local_point := Vector2(side, along).rotated(-heading_angle)
+            road_points.append(center + local_point)
+        for point_index in range(road_points.size() - 1):
+            minimap_draw.draw_line(road_points[point_index], road_points[point_index + 1], Color(0.48, 0.53, 0.56), 3.0)
+    var local_x := int(round(player_position.x))
+    var local_z := int(round(player_position.z))
+    minimap_draw.draw_string(ThemeDB.fallback_font, Vector2(5, rect.y - 3), "X:%d  Z:%d" % [local_x, local_z], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.72, 0.82, 0.86))
+    minimap_draw.draw_string(ThemeDB.fallback_font, Vector2(center.x - 4.0, 12), "N", HORIZONTAL_ALIGNMENT_CENTER, -1, 10, Color(0.75, 0.9, 1.0))
+    var points := PackedVector2Array([
+        center + Vector2(0.0, -11.0),
+        center + Vector2(-8.0, 8.0),
+        center + Vector2(0.0, 4.0),
+        center + Vector2(8.0, 8.0)
+    ])
+    var rotated_points := PackedVector2Array()
+    for point in points:
+        rotated_points.append(center + (point - center).rotated(-heading_angle))
+    minimap_draw.draw_colored_polygon(rotated_points, Color(0.25, 0.95, 0.48))
+    minimap_draw.draw_arc(center, 3.0, 0.0, TAU, 20, Color.WHITE, 1.0)
 
 func _refresh_minimap() -> void:
     if is_instance_valid(minimap_draw):
         minimap_draw.queue_redraw()
+    var footer := get_node_or_null("UI/MiniMapPanel/VBoxContainer/MiniMapFooter") as Label
+    if is_instance_valid(footer) and is_instance_valid(PlayerCar):
+        footer.text = "سرعت: %d" % roundi(absf(float(PlayerCar.speed)))
 
 
 const SAVE_PATH := "user://oramanat_progress.save"
