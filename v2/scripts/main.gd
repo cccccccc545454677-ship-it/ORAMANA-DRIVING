@@ -19,6 +19,7 @@ func _ready() -> void:
     _spawn_regional_traffic()
     _spawn_regional_pedestrians()
     _build_regional_fuel_stations()
+    _build_regional_repair_shops()
     _build_mountain_scenery()
     _spawn_player_car()
     _show_main_menu()
@@ -1516,6 +1517,105 @@ func _add_fuel_station(station_name: String, world_position: Vector3) -> void:
     sign.font_size = 30
     sign.position = Vector3(0.0, 5.0, -6.0)
     sign.modulate = Color(0.9, 0.12, 0.08)
+    sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    root.add_child(sign)
+
+    add_child(root)
+
+
+# Basic regional vehicle repair garages.
+func _build_regional_repair_shops() -> void:
+    var garages := [
+        {"name": "تعمیرگاه خودرو جوانرود", "position": Vector3(58.0, 0.0, 34.0)},
+        {"name": "تعمیرگاه پاوه", "position": Vector3(-305.0, 0.0, -155.0)},
+        {"name": "تعمیرگاه روانسر", "position": Vector3(350.0, 0.0, 275.0)},
+        {"name": "تعمیرگاه ثلاث باباجانی", "position": Vector3(-415.0, 0.0, 255.0)}
+    ]
+    for garage in garages:
+        _add_repair_garage(garage["name"], garage["position"])
+
+
+func _add_repair_garage(garage_name: String, world_position: Vector3) -> void:
+    var root := Node3D.new()
+    root.name = "RegionalRepairGarage"
+    root.position = world_position
+
+    var wall_mat := _city_material(Color(0.66, 0.68, 0.67))
+    var roof_mat := _city_material(Color(0.20, 0.24, 0.27))
+    var trim_mat := _city_material(Color(0.88, 0.16, 0.08))
+    var floor_mat := _city_material(Color(0.38, 0.40, 0.40))
+
+    var floor := MeshInstance3D.new()
+    var floor_mesh := BoxMesh.new()
+    floor_mesh.size = Vector3(16.0, 0.18, 13.0)
+    floor.mesh = floor_mesh
+    floor.position.y = 0.09
+    floor.material_override = floor_mat
+    root.add_child(floor)
+
+    var back_wall := MeshInstance3D.new()
+    var back_mesh := BoxMesh.new()
+    back_mesh.size = Vector3(15.0, 5.0, 0.45)
+    back_wall.mesh = back_mesh
+    back_wall.position = Vector3(0.0, 2.5, -5.7)
+    back_wall.material_override = wall_mat
+    root.add_child(back_wall)
+
+    for x in [-7.3, 7.3]:
+        var side_wall := MeshInstance3D.new()
+        var side_mesh := BoxMesh.new()
+        side_mesh.size = Vector3(0.45, 5.0, 11.0)
+        side_wall.mesh = side_mesh
+        side_wall.position = Vector3(x, 2.5, -0.2)
+        side_wall.material_override = wall_mat
+        root.add_child(side_wall)
+
+    var roof := MeshInstance3D.new()
+    var roof_mesh := BoxMesh.new()
+    roof_mesh.size = Vector3(16.0, 0.45, 13.0)
+    roof.mesh = roof_mesh
+    roof.position = Vector3(0.0, 5.1, 0.0)
+    roof.material_override = roof_mat
+    root.add_child(roof)
+
+    var fascia := MeshInstance3D.new()
+    var fascia_mesh := BoxMesh.new()
+    fascia_mesh.size = Vector3(16.0, 0.55, 0.35)
+    fascia.mesh = fascia_mesh
+    fascia.position = Vector3(0.0, 4.65, 6.35)
+    fascia.material_override = trim_mat
+    root.add_child(fascia)
+
+    for x in [-5.0, 5.0]:
+        var lift_post := MeshInstance3D.new()
+        var post_mesh := BoxMesh.new()
+        post_mesh.size = Vector3(0.18, 1.8, 0.18)
+        lift_post.mesh = post_mesh
+        lift_post.position = Vector3(x, 0.9, 0.0)
+        lift_post.material_override = trim_mat
+        root.add_child(lift_post)
+
+    var lift_beam := MeshInstance3D.new()
+    var beam_mesh := BoxMesh.new()
+    beam_mesh.size = Vector3(10.2, 0.18, 0.2)
+    lift_beam.mesh = beam_mesh
+    lift_beam.position = Vector3(0.0, 1.75, 0.0)
+    lift_beam.material_override = trim_mat
+    root.add_child(lift_beam)
+
+    var workbench := MeshInstance3D.new()
+    var bench_mesh := BoxMesh.new()
+    bench_mesh.size = Vector3(3.0, 0.9, 0.8)
+    workbench.mesh = bench_mesh
+    workbench.position = Vector3(-5.4, 0.55, -4.6)
+    workbench.material_override = _city_material(Color(0.25, 0.27, 0.28))
+    root.add_child(workbench)
+
+    var sign := Label3D.new()
+    sign.text = garage_name
+    sign.font_size = 28
+    sign.position = Vector3(0.0, 5.7, 6.5)
+    sign.modulate = Color(1.0, 1.0, 1.0)
     sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     root.add_child(sign)
 
