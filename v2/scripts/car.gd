@@ -320,6 +320,7 @@ func _build_car_body() -> void:
     _build_lights()
     _build_exterior_details(body_material, glass_material, tire_material, trim_material)
     _build_pride_sedan_details(body_material, glass_material, trim_material)
+    _build_peugeot_206_details(body_material, glass_material, trim_material)
 
 func _build_exterior_details(body_material: Material, glass_material: Material, tire_material: Material, trim_material: Material) -> void:
     var dark_trim := _material(Color(0.055, 0.06, 0.065))
@@ -426,6 +427,43 @@ func _build_pride_sedan_details(body_material: Material, glass_material: Materia
     _add_box("ExhaustTip", Vector3(0.12, 0.09, 0.22), Vector3(-0.68, 0.39, 1.94), chrome)
     _add_box("RadioAntennaBase", Vector3(0.08, 0.04, 0.08), Vector3(0.48, 1.91, 0.62), black)
     _add_box("RadioAntenna", Vector3(0.025, 0.30, 0.025), Vector3(0.48, 2.08, 0.62), black)
+
+func _build_peugeot_206_details(body_material: Material, glass_material: Material, trim_material: Material) -> void:
+    var black := _material(Color(0.025, 0.03, 0.035))
+    var dark_glass := _material(Color(0.055, 0.095, 0.12))
+    var silver := _material(Color(0.70, 0.73, 0.75))
+    var red := _material(Color(0.55, 0.018, 0.012))
+    var amber := _material(Color(1.0, 0.32, 0.02))
+
+    # Compact hatchback silhouette: shorter rear, rounded roof and sloped glass.
+    _add_box("P206_Roof", Vector3(1.42, 0.12, 1.18), Vector3(0.0, 1.82, -0.02), body_material)
+    _add_box("P206_RearHatch", Vector3(1.38, 0.56, 0.10), Vector3(0.0, 1.38, 1.48), body_material)
+    _add_box("P206_RearGlass", Vector3(1.20, 0.40, 0.035), Vector3(0.0, 1.55, 1.55), dark_glass)
+    for side in [-1.0, 1.0]:
+        _add_box("P206_A_Pillar", Vector3(0.075, 0.62, 0.10), Vector3(side * 0.70, 1.53, -0.93), body_material)
+        _add_box("P206_C_Pillar", Vector3(0.09, 0.62, 0.12), Vector3(side * 0.70, 1.52, 0.68), body_material)
+        _add_box("P206_WindowBelt", Vector3(0.035, 0.07, 1.42), Vector3(side * 0.79, 1.28, -0.05), black)
+        _add_box("P206_SideWindowFront", Vector3(0.035, 0.37, 0.80), Vector3(side * 0.79, 1.53, -0.43), dark_glass)
+        _add_box("P206_SideWindowRear", Vector3(0.035, 0.34, 0.42), Vector3(side * 0.79, 1.52, 0.36), dark_glass)
+        _add_box("P206_DoorHandle", Vector3(0.035, 0.045, 0.16), Vector3(side * 0.95, 1.04, -0.20), silver)
+        _add_box("P206_Mirror", Vector3(0.16, 0.14, 0.22), Vector3(side * 0.96, 1.36, -0.83), black)
+        _add_box("P206_SideMolding", Vector3(0.035, 0.065, 1.40), Vector3(side * 0.94, 0.76, 0.0), black)
+
+    # Distinctive front fascia and swept headlamp housings.
+    _add_box("P206_FrontGrille", Vector3(0.78, 0.16, 0.045), Vector3(0.0, 0.79, -1.91), black)
+    _add_box("P206_LowerAirIntake", Vector3(1.12, 0.14, 0.05), Vector3(0.0, 0.59, -1.92), black)
+    _add_box("P206_FrontBadge", Vector3(0.12, 0.12, 0.035), Vector3(0.0, 0.88, -1.95), silver)
+    for side in [-1.0, 1.0]:
+        _add_box("P206_HeadlampHousing", Vector3(0.48, 0.20, 0.09), Vector3(side * 0.66, 0.96, -1.87), black)
+        _add_box("P206_HeadlampLens", Vector3(0.40, 0.13, 0.035), Vector3(side * 0.66, 0.97, -1.93), silver)
+        _add_box("P206_FrontIndicator", Vector3(0.10, 0.10, 0.035), Vector3(side * 0.83, 0.91, -1.94), amber)
+        _add_box("P206_TailLampHousing", Vector3(0.30, 0.36, 0.08), Vector3(side * 0.72, 0.94, 1.88), black)
+        _add_box("P206_TailLampLens", Vector3(0.23, 0.29, 0.035), Vector3(side * 0.72, 0.95, 1.93), red)
+    _add_box("P206_RearBumperTrim", Vector3(1.65, 0.16, 0.10), Vector3(0.0, 0.52, 1.88), black)
+    _add_box("P206_FrontBumperLip", Vector3(1.60, 0.10, 0.09), Vector3(0.0, 0.46, -1.88), black)
+    _add_box("P206_RearWiper", Vector3(0.42, 0.025, 0.035), Vector3(0.0, 1.72, 1.61), black)
+    _add_box("P206_RoofAntenna", Vector3(0.025, 0.22, 0.025), Vector3(0.42, 1.99, 0.48), black)
+    _add_box("P206_Exhaust", Vector3(0.12, 0.08, 0.18), Vector3(-0.66, 0.38, 1.94), silver)
 
 func _add_box(node_name: String, size: Vector3, local_position: Vector3, material: Material) -> void:
     var part := MeshInstance3D.new()
