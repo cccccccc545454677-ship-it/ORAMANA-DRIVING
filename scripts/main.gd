@@ -84,6 +84,11 @@ func _make_world() -> void:
         _box("Village house", Vector3(-13, 1.3, zpos), Vector3(5, 2.6, 6), Color(0.72, 0.63, 0.48), true)
         _box("Village house", Vector3(14, 1.5, zpos - 14), Vector3(6, 3, 7), Color(0.78, 0.72, 0.6), true)
 
+    # Javanrud city entrance sign.
+    _box("Javanrud welcome sign board", Vector3(0, 4.2, -18.0), Vector3(8.0, 1.5, 0.22), Color(0.08, 0.34, 0.18), true)
+    _box("Javanrud sign support left", Vector3(-3.2, 2.7, -18.0), Vector3(0.18, 3.0, 0.18), Color(0.35, 0.35, 0.32), true)
+    _box("Javanrud sign support right", Vector3(3.2, 2.7, -18.0), Vector3(0.18, 3.0, 0.18), Color(0.35, 0.35, 0.32), true)
+
     # Roadside details for the first Javanrud-inspired town block.
     for i in range(8):
         var zpos := -12.0 - float(i) * 26.0
