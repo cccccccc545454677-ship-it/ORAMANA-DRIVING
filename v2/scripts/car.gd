@@ -16,6 +16,9 @@ var abs_active := false
 var brake_temperature := 0.0
 var brake_clock := 0.0
 var handbrake_input := false
+var handbrake_amount := 0.0
+var rear_wheel_spin := 0.0
+var handbrake_lever_mesh: MeshInstance3D
 var clutch_input := 0.0
 var clutch_engagement := 1.0
 var clutch_wear := 0.0
@@ -144,7 +147,7 @@ func _apply_driving_physics(delta: float) -> void:
     # Tire grip reduces sideways sliding, with a little drift at high speed.
     var grip := lerpf(8.5, 3.8, speed_ratio)
     if handbrake_input:
-        grip *= 0.22
+        grip *= lerpf(1.0, 0.30, handbrake_amount)
     elif abs_active:
         grip *= 0.78
     lateral_speed = move_toward(lateral_speed, 0.0, grip * delta)
@@ -220,10 +223,17 @@ func _physics_process(delta: float) -> void:
     var requested_brake := clampf(brake_pressure if brake_input else 0.0, 0.0, 1.0)
     # ABS pulses under hard braking at speed to reduce sustained wheel lock.
     abs_active = abs_enabled and requested_brake > 0.82 and absf(speed) > 5.0 and fposmod(brake_clock, 0.12) < 0.035
-    if handbrake_input:
-        # Handbrake acts more gently on the rear axle than the service brake.
-        speed = move_toward(speed, 0.0, brake_strength * 0.72 * delta)
-    elif requested_brake > 0.01:
+    handbrake_amount = move_toward(handbrake_amount, 1.0 if handbrake_input else 0.0, delta * (5.0 if handbrake_input else 7.0))
+    if handbrake_amount > 0.01:
+        # Rear-axle handbrake: stronger lock effect, reduced lateral grip and controlled rotation.
+        var rear_brake_force := brake_strength * 0.95 * handbrake_amount
+        speed = move_toward(speed, 0.0, rear_brake_force * delta)
+        if absf(speed) > 3.0:
+            rotation.y -= steering_input * handbrake_amount * 0.32 * delta * signf(speed)
+        rear_wheel_spin = move_toward(rear_wheel_spin, 1.0, delta * 8.0)
+    else:
+        rear_wheel_spin = move_toward(rear_wheel_spin, 0.0, delta * 5.0)
+    if handbrake_amount <= 0.01 and requested_brake > 0.01:
         var abs_factor := 0.62 if abs_active else 1.0
         var braking_force := brake_strength * requested_brake * abs_factor
         speed = move_toward(speed, 0.0, braking_force * delta)
@@ -251,6 +261,8 @@ func _physics_process(delta: float) -> void:
         gear_lever_mesh.position = gear_lever_mesh.position.lerp(Vector3(0.0, 1.10, 0.12) + lever_target, 12.0 * delta)
     for front_wheel in front_wheels:
         front_wheel.rotation.y = -steering_input * 0.38
+    if is_instance_valid(handbrake_lever_mesh):
+        handbrake_lever_mesh.rotation.x = lerpf(handbrake_lever_mesh.rotation.x, -handbrake_amount * 0.62, minf(delta * 10.0, 1.0))
     var forward := -global_transform.basis.z
     velocity.x = forward.x * speed
     velocity.z = forward.z * speed
@@ -407,7 +419,7 @@ func _build_detailed_cabin() -> void:
         _add_cabin_detail(cabin, "ConsoleButton" + str(button_index), button, Vector3(-0.105 + float(button_index) * 0.07, 0.57, -0.29), trim_mat)
     var handbrake_mesh := BoxMesh.new()
     handbrake_mesh.size = Vector3(0.055, 0.20, 0.28)
-    _add_cabin_detail(cabin, "HandbrakeLever", handbrake_mesh, Vector3(0.23, 0.42, 0.22), dark_mat)
+    handbrake_lever_mesh = _add_cabin_detail(cabin, "HandbrakeLever", handbrake_mesh, Vector3(0.23, 0.42, 0.22), dark_mat)
     var glovebox_mesh := BoxMesh.new()
     glovebox_mesh.size = Vector3(0.48, 0.17, 0.035)
     _add_cabin_detail(cabin, "Glovebox", glovebox_mesh, Vector3(0.49, 0.63, -0.48), trim_mat)
