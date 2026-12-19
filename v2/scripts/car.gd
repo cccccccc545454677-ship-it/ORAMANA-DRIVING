@@ -88,6 +88,18 @@ func _build_car_body() -> void:
     _add_box("Cabin", Vector3(1.55, 0.68, 1.85), Vector3(0.0, 1.36, -0.18), body_material)
     _add_box("FrontWindshield", Vector3(1.43, 0.48, 0.06), Vector3(0.0, 1.43, -1.12), glass_material)
     _add_box("RearWindow", Vector3(1.40, 0.44, 0.06), Vector3(0.0, 1.43, 0.78), glass_material)
+
+    # Basic visible cabin layout prototype: dashboard, steering wheel and seats.
+    var dashboard_material := _material(Color(0.075, 0.085, 0.09))
+    var seat_material := _material(Color(0.12, 0.13, 0.14))
+    var wheel_material := _material(Color(0.025, 0.025, 0.028))
+    _add_box("Dashboard", Vector3(1.42, 0.22, 0.42), Vector3(0.0, 1.08, -1.02), dashboard_material)
+    _add_box("InstrumentCluster", Vector3(0.58, 0.16, 0.10), Vector3(-0.38, 1.23, -0.91), wheel_material)
+    _add_box("CenterConsole", Vector3(0.30, 0.42, 0.62), Vector3(0.0, 0.92, -0.05), dashboard_material)
+    for x in [-0.48, 0.48]:
+        _add_box("FrontSeatBase", Vector3(0.58, 0.18, 0.62), Vector3(x, 0.94, 0.30), seat_material)
+        _add_box("FrontSeatBack", Vector3(0.58, 0.72, 0.18), Vector3(x, 1.34, 0.58), seat_material)
+    _add_steering_wheel(wheel_material)
     _add_box("FrontBumper", Vector3(1.92, 0.18, 0.16), Vector3(0.0, 0.52, -1.86), trim_material)
     _add_box("RearBumper", Vector3(1.92, 0.18, 0.16), Vector3(0.0, 0.52, 1.86), trim_material)
 
@@ -127,3 +139,26 @@ func _material(color: Color) -> StandardMaterial3D:
     material.albedo_color = color
     material.roughness = 0.72
     return material
+
+func _add_steering_wheel(material: Material) -> void:
+    var wheel := MeshInstance3D.new()
+    wheel.name = "SteeringWheel"
+    var torus := TorusMesh.new()
+    torus.inner_radius = 0.27
+    torus.outer_radius = 0.34
+    wheel.mesh = torus
+    wheel.position = Vector3(-0.43, 1.27, -0.72)
+    wheel.rotation.x = deg_to_rad(68.0)
+    wheel.material_override = material
+    add_child(wheel)
+    var hub := MeshInstance3D.new()
+    var hub_mesh := CylinderMesh.new()
+    hub_mesh.top_radius = 0.10
+    hub_mesh.bottom_radius = 0.10
+    hub_mesh.height = 0.10
+    hub.mesh = hub_mesh
+    hub.position = Vector3(-0.43, 1.27, -0.72)
+    hub.rotation.x = deg_to_rad(68.0)
+    hub.material_override = material
+    add_child(hub)
+
