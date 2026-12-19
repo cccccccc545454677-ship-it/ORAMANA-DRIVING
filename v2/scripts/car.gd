@@ -34,6 +34,9 @@ var mission_coins := 0
 var fuel_liters := 35.0
 const FUEL_CAPACITY := 45.0
 var _fuel_warning_clock := 0.0
+var engine_audio_player: AudioStreamPlayer3D
+var engine_audio_generator: AudioStreamGeneratorPlayback
+var engine_audio_phase := 0.0
 
 func apply_vehicle_profile(model_name: String, power: float, speed_limit: float, steering: float) -> void:
     vehicle_model_name = model_name
@@ -45,9 +48,11 @@ const GEAR_LIMITS := [0.0, 12.0, 22.0, 32.0, 42.0, 52.0]
 
 func _ready() -> void:
     _build_car_body()
+    _setup_engine_audio()
     floor_snap_length = 0.35
 
 func _physics_process(delta: float) -> void:
+    _update_engine_audio(delta)
     var clutch_engaged := clutch_input > 0.5
     var gear_limit := 0.0
     if gear > 0:
@@ -388,3 +393,40 @@ func apply_vehicle_damage(amount: float) -> void:
 
 func add_mission_reward(amount: int) -> void:
     mission_coins += maxi(amount, 0)
+
+
+func _setup_engine_audio() -> void:
+    engine_audio_player = AudioStreamPlayer3D.new()
+    engine_audio_player.name = "EngineAudio"
+    engine_audio_player.max_distance = 55.0
+    engine_audio_player.unit_size = 8.0
+    var generator := AudioStreamGenerator.new()
+    generator.mix_rate = 22050.0
+    generator.buffer_length = 0.18
+    engine_audio_player.stream = generator
+    add_child(engine_audio_player)
+    engine_audio_player.play()
+    engine_audio_generator = engine_audio_player.get_stream_playback() as AudioStreamGeneratorPlayback
+
+func _update_engine_audio(delta: float) -> void:
+    if not is_instance_valid(engine_audio_generator):
+        return
+    var sample_rate := 22050.0
+    var target_fill := int(sample_rate * 0.12)
+    var rpm_ratio := clampf(engine_rpm / 6000.0, 0.12, 1.0)
+    var frequency := 42.0 + rpm_ratio * 105.0
+    var amplitude := 0.035 + rpm_ratio * 0.075
+    if vehicle_health <= 0.0 or fuel_liters <= 0.0:
+        amplitude *= 0.12
+    while engine_audio_generator.get_frames_available() > 0 and engine_audio_generator.get_skips() < 0:
+        break
+    var frames_to_push := mini(engine_audio_generator.get_frames_available(), target_fill)
+    for i in range(frames_to_push):
+        engine_audio_phase += TAU * frequency / sample_rate
+        if engine_audio_phase > TAU:
+            engine_audio_phase -= TAU
+        var fundamental := sin(engine_audio_phase)
+        var harmonic := sin(engine_audio_phase * 2.0) * 0.28
+        var pulse := sin(engine_audio_phase * 0.5) * 0.12
+        var sample := (fundamental + harmonic + pulse) * amplitude
+        engine_audio_generator.push_frame(Vector2(sample, sample))
