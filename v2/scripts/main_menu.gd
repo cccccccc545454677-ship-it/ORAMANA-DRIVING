@@ -4,6 +4,8 @@ var root_control: Control
 var selected_color := Color(0.72, 0.08, 0.06)
 var selected_vehicle := "پراید"
 var coins := 25000
+var owned_vehicles := {"پراید": true, "پژو ۲۰۶": false, "سمند": false, "پیکان وانت": false}
+const VEHICLE_PRICES := {"پراید": 0, "پژو ۲۰۶": 18000, "سمند": 30000, "پیکان وانت": 22000}
 var upgrades := {"engine": 0, "tires": 0, "suspension": 0}
 var settings := {"volume": 0.8, "shadows": true, "steering": 1.65}
 const SAVE_PATH := "user://oramanat_settings.cfg"
@@ -66,9 +68,13 @@ func _build_menu() -> void:
 
 func _show_parking() -> void:
     var layout := _make_base("پارکینگ خودرو")
+    _add_label(layout, "موجودی: " + str(coins) + " سکه")
     _add_label(layout, "خودروی انتخاب‌شده: " + selected_vehicle)
     for model_name in VEHICLE_PROFILES.keys():
-        _add_button(layout, model_name, _select_vehicle.bind(model_name))
+        if bool(owned_vehicles.get(model_name, false)):
+            _add_button(layout, "انتخاب " + model_name, _select_vehicle.bind(model_name))
+        else:
+            _add_button(layout, "خرید " + model_name + " — " + str(VEHICLE_PRICES[model_name]) + " سکه", _buy_vehicle.bind(model_name))
     _add_label(layout, "رنگ بدنه")
     _add_color_button(layout, "قرمز", Color(0.72, 0.08, 0.06))
     _add_color_button(layout, "سفید", Color(0.88, 0.88, 0.84))
@@ -77,7 +83,22 @@ func _show_parking() -> void:
     _add_button(layout, "تأیید خودرو و شروع", _start_game, true)
     _add_button(layout, "بازگشت به منو", _build_menu)
 
+func _buy_vehicle(model_name: String) -> void:
+    if not VEHICLE_PRICES.has(model_name) or bool(owned_vehicles.get(model_name, false)):
+        return
+    var price: int = VEHICLE_PRICES[model_name]
+    if coins < price:
+        _show_parking()
+        return
+    coins -= price
+    owned_vehicles[model_name] = true
+    selected_vehicle = model_name
+    _save_settings()
+    _show_parking()
+
 func _select_vehicle(model_name: String) -> void:
+    if not bool(owned_vehicles.get(model_name, false)):
+        return
     selected_vehicle = model_name
     selected_color = VEHICLE_PROFILES[model_name]["paint"]
     _apply_vehicle_to_player()
@@ -201,6 +222,7 @@ func _set_steering(value: float) -> void:
 func _save_settings() -> void:
     var config := ConfigFile.new()
     config.set_value("player", "coins", coins)
+    config.set_value("player", "owned_vehicles", owned_vehicles)
     config.set_value("player", "upgrades", upgrades)
     config.set_value("player", "vehicle", selected_vehicle)
     for key in settings:
@@ -211,6 +233,8 @@ func _load_settings() -> void:
     var config := ConfigFile.new()
     if config.load(SAVE_PATH) == OK:
         coins = int(config.get_value("player", "coins", coins))
+        coins = int(config.get_value("player", "coins", coins))
+        owned_vehicles = config.get_value("player", "owned_vehicles", owned_vehicles)
         upgrades = config.get_value("player", "upgrades", upgrades)
         selected_vehicle = str(config.get_value("player", "vehicle", selected_vehicle))
         for key in settings:
