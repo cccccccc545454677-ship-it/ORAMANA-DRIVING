@@ -6,6 +6,7 @@ const MAP_DATA_PATH := "res://data/region_map.json"
 func _ready() -> void:
     _setup_daylight()
     _build_regional_roads()
+    _build_mountain_scenery()
 
 func _setup_daylight() -> void:
     var world := WorldEnvironment.new()
@@ -78,7 +79,6 @@ func _create_curved_road(start: Vector3, finish: Vector3, road_class: String, se
     var control := (start + finish) * 0.5 + bend
     var previous := start
 
-    # Short segments approximate a smooth mountain-road curve.
     for step in range(1, 25):
         var t := float(step) / 24.0
         var point := start.lerp(control, t).lerp(control.lerp(finish, t), t)
@@ -104,3 +104,65 @@ func _add_road_segment(a: Vector3, b: Vector3, width: float, road_class: String)
     material.roughness = 0.98
     road.material_override = material
     add_child(road)
+
+func _build_mountain_scenery() -> void:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 24681357
+
+    var rock_material := StandardMaterial3D.new()
+    rock_material.albedo_color = Color(0.34, 0.38, 0.34)
+    rock_material.roughness = 1.0
+
+    var tree_material := StandardMaterial3D.new()
+    tree_material.albedo_color = Color(0.16, 0.34, 0.19)
+    tree_material.roughness = 1.0
+
+    var trunk_material := StandardMaterial3D.new()
+    trunk_material.albedo_color = Color(0.28, 0.19, 0.12)
+
+    # Low-poly mountain forms placed around the settlement corridor.
+    for i in range(34):
+        var hill := MeshInstance3D.new()
+        hill.name = "DistantMountain"
+        var hill_mesh := SphereMesh.new()
+        hill_mesh.radial_segments = 8
+        hill_mesh.rings = 4
+        hill.mesh = hill_mesh
+        var scale_x := rng.randf_range(24.0, 55.0)
+        var scale_y := rng.randf_range(18.0, 42.0)
+        var scale_z := rng.randf_range(24.0, 55.0)
+        hill.scale = Vector3(scale_x, scale_y, scale_z)
+        hill.position = Vector3(
+            rng.randf_range(-620.0, 420.0),
+            scale_y * 0.55 - 3.0,
+            rng.randf_range(-700.0, 440.0)
+        )
+        hill.material_override = rock_material
+        add_child(hill)
+
+    # Small roadside tree groups; visual prototypes without collision yet.
+    for i in range(90):
+        var x := rng.randf_range(-560.0, 360.0)
+        var z := rng.randf_range(-620.0, 360.0)
+        var trunk_height := rng.randf_range(2.2, 4.0)
+
+        var trunk := MeshInstance3D.new()
+        var trunk_mesh := CylinderMesh.new()
+        trunk_mesh.top_radius = 0.18
+        trunk_mesh.bottom_radius = 0.28
+        trunk_mesh.height = trunk_height
+        trunk.mesh = trunk_mesh
+        trunk.position = Vector3(x, trunk_height * 0.5, z)
+        trunk.material_override = trunk_material
+        add_child(trunk)
+
+        var crown := MeshInstance3D.new()
+        var crown_mesh := SphereMesh.new()
+        crown_mesh.radial_segments = 7
+        crown_mesh.rings = 4
+        crown.mesh = crown_mesh
+        var crown_size := rng.randf_range(1.7, 2.8)
+        crown.scale = Vector3(crown_size, crown_size * 1.25, crown_size)
+        crown.position = Vector3(x, trunk_height + crown_size * 0.55, z)
+        crown.material_override = tree_material
+        add_child(crown)
