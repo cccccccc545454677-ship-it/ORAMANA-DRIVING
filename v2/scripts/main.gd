@@ -577,6 +577,81 @@ func _add_realistic_city_alley(start_point: Vector3, end_point: Vector3, width: 
         add_child(curb)
 
 
+func _add_city_park(center: Vector3, dimensions: Vector2, park_name: String) -> void:
+    var park_root := Node3D.new()
+    park_root.position = center
+    add_child(park_root)
+
+    var ground := MeshInstance3D.new()
+    var ground_mesh := BoxMesh.new()
+    ground_mesh.size = Vector3(dimensions.x, 0.24, dimensions.y)
+    ground.mesh = ground_mesh
+    ground.position.y = 0.12
+    ground.material_override = _city_material(Color(0.28, 0.39, 0.28))
+    park_root.add_child(ground)
+
+    var path_material := _city_material(Color(0.58, 0.55, 0.47))
+    for path_index in range(2):
+        var path := MeshInstance3D.new()
+        var path_mesh := BoxMesh.new()
+        path_mesh.size = Vector3(1.8, 0.08, dimensions.y - 2.0)
+        path.mesh = path_mesh
+        path.position = Vector3((float(path_index) - 0.5) * (dimensions.x * 0.42), 0.28, 0.0)
+        path.material_override = path_material
+        park_root.add_child(path)
+
+    for tree_index in range(6):
+        var tree_x := -dimensions.x * 0.38 + float(tree_index % 3) * dimensions.x * 0.38
+        var tree_z := -dimensions.y * 0.32 + float(tree_index / 3) * dimensions.y * 0.64
+        var trunk := MeshInstance3D.new()
+        var trunk_mesh := CylinderMesh.new()
+        trunk_mesh.top_radius = 0.16
+        trunk_mesh.bottom_radius = 0.23
+        trunk_mesh.height = 2.2
+        trunk.mesh = trunk_mesh
+        trunk.position = Vector3(tree_x, 1.35, tree_z)
+        trunk.material_override = _city_material(Color(0.34, 0.22, 0.13))
+        park_root.add_child(trunk)
+
+        var crown := MeshInstance3D.new()
+        var crown_mesh := SphereMesh.new()
+        crown_mesh.radial_segments = 7
+        crown_mesh.rings = 5
+        crown.mesh = crown_mesh
+        crown.scale = Vector3(1.25, 1.5, 1.25)
+        crown.position = Vector3(tree_x, 2.9, tree_z)
+        crown.material_override = _city_material(Color(0.20, 0.39, 0.22))
+        park_root.add_child(crown)
+
+    for bench_index in range(4):
+        var bench := MeshInstance3D.new()
+        var bench_mesh := BoxMesh.new()
+        bench_mesh.size = Vector3(2.6, 0.34, 0.62)
+        bench.mesh = bench_mesh
+        bench.position = Vector3(-dimensions.x * 0.28 + float(bench_index % 2) * dimensions.x * 0.56, 0.48, -dimensions.y * 0.2 + float(bench_index / 2) * dimensions.y * 0.4)
+        bench.material_override = _city_material(Color(0.39, 0.25, 0.15))
+        park_root.add_child(bench)
+
+    for lamp_index in range(4):
+        var lamp := MeshInstance3D.new()
+        var lamp_mesh := CylinderMesh.new()
+        lamp_mesh.top_radius = 0.045
+        lamp_mesh.bottom_radius = 0.08
+        lamp_mesh.height = 3.2
+        lamp.mesh = lamp_mesh
+        lamp.position = Vector3(-dimensions.x * 0.4 + float(lamp_index % 2) * dimensions.x * 0.8, 1.6, -dimensions.y * 0.38 + float(lamp_index / 2) * dimensions.y * 0.76)
+        lamp.material_override = _city_material(Color(0.2, 0.21, 0.21))
+        park_root.add_child(lamp)
+
+    var sign := Label3D.new()
+    sign.text = park_name
+    sign.font_size = 30
+    sign.position = Vector3(0.0, 3.2, -dimensions.y * 0.5 - 1.0)
+    sign.modulate = Color(0.95, 0.88, 0.66)
+    sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    park_root.add_child(sign)
+
+
 func _build_javanrud_city() -> void:
     var asphalt := _city_material(Color(0.13, 0.14, 0.15))
     var sidewalk := _city_material(Color(0.57, 0.57, 0.53))
@@ -715,6 +790,7 @@ func _build_javanrud_city() -> void:
     _add_realistic_city_alley(Vector3(-62.0, 0.0, -35.0), Vector3(-35.0, 0.0, -78.0), 4.2, alley_surface)
     _add_realistic_city_alley(Vector3(48.0, 0.0, -22.0), Vector3(78.0, 0.0, -60.0), 3.8, alley_surface)
     _add_realistic_city_alley(Vector3(-25.0, 0.0, 65.0), Vector3(18.0, 0.0, 92.0), 4.0, alley_surface)
+    _add_city_park(Vector3(38.0, 0.0, 35.0), Vector2(30.0, 22.0), "پارک جوانرود")
     # A small central public square and a readable town sign.
     _add_city_strip(Vector3(0.0, 0.02, 48.0), Vector3(0.0, 0.02, 8.0), 24.0, _city_material(Color(0.48, 0.50, 0.45)))
     var sign := Label3D.new()
@@ -951,6 +1027,7 @@ func _build_paveh_city() -> void:
     _add_realistic_city_alley(Vector3(-375.0, 3.0, -300.0), Vector3(-340.0, 4.0, -350.0), 3.8, street_material)
     _add_realistic_city_alley(Vector3(-230.0, 6.0, -365.0), Vector3(-190.0, 7.0, -410.0), 3.6, street_material)
     _add_realistic_city_alley(Vector3(-135.0, 9.0, -345.0), Vector3(-100.0, 10.0, -385.0), 3.6, street_material)
+    _add_city_park(Vector3(-210.0, 6.0, -385.0), Vector2(22.0, 18.0), "پارک پاوه")
     var town_label := Label3D.new()
     town_label.text = "پاوه"
     town_label.font_size = 68
@@ -1181,6 +1258,7 @@ func _build_ravansar_city() -> void:
     _add_realistic_city_alley(Vector3(210.0, 0.0, -220.0), Vector3(245.0, 0.0, -260.0), 4.0, road_material)
     _add_realistic_city_alley(Vector3(315.0, 0.0, -180.0), Vector3(350.0, 0.0, -220.0), 3.8, road_material)
     _add_realistic_city_alley(Vector3(270.0, 0.0, -330.0), Vector3(300.0, 0.0, -360.0), 3.8, road_material)
+    _add_city_park(Vector3(320.0, 0.0, -345.0), Vector2(30.0, 23.0), "پارک روانسر")
     var town_label := Label3D.new()
     town_label.text = "روانسر"
     town_label.font_size = 68
@@ -1418,6 +1496,7 @@ func _build_salas_city() -> void:
     _add_realistic_city_alley(Vector3(445.0, 0.0, -155.0), Vector3(480.0, 0.0, -190.0), 4.0, road_material)
     _add_realistic_city_alley(Vector3(535.0, 0.0, -120.0), Vector3(570.0, 0.0, -155.0), 3.8, road_material)
     _add_realistic_city_alley(Vector3(510.0, 0.0, -260.0), Vector3(545.0, 0.0, -295.0), 3.8, road_material)
+    _add_city_park(Vector3(555.0, 0.0, -270.0), Vector2(25.0, 20.0), "پارک ثلاث باباجانی")
     var town_label := Label3D.new()
     town_label.text = "ثلاث باباجانی"
     town_label.font_size = 60
