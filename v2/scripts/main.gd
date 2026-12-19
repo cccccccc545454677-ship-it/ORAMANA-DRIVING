@@ -14,6 +14,7 @@ func _ready() -> void:
     _build_regional_villages()
     _add_architecture_details()
     _build_commercial_centers()
+    _build_traffic_signs()
     _build_mountain_scenery()
     _spawn_player_car()
     _show_main_menu()
@@ -1192,3 +1193,105 @@ func _make_commercial_shop(center: Vector3, shop_name: String, town_name: String
         shop.add_child(display)
 
     add_child(shop)
+
+
+# Initial Persian road-sign set for the regional towns and mountain routes.
+func _build_traffic_signs() -> void:
+    var sign_points := [
+        [Vector3(24.0, 0.0, 12.0), "جوانرود", "۳۰"],
+        [Vector3(-232.0, 0.0, -245.0), "پاوه", "۴۰"],
+        [Vector3(280.0, 0.0, 278.0), "روانسر", "۴۰"],
+        [Vector3(-356.0, 0.0, 180.0), "ثلاث باباجانی", "۳۰"],
+        [Vector3(-80.0, 0.0, -90.0), "پاوه ←", "۶۰"],
+        [Vector3(150.0, 0.0, 150.0), "جوانرود ←", "۶۰"],
+        [Vector3(-180.0, 0.0, 110.0), "اورامانات", "۴۰"]
+    ]
+    for entry in sign_points:
+        _add_road_sign(entry[0], str(entry[1]), str(entry[2]))
+
+    _add_warning_sign(Vector3(-115.0, 0.0, -130.0), "پیچ خطرناک")
+    _add_warning_sign(Vector3(185.0, 0.0, 190.0), "شیب تند")
+
+
+func _add_road_sign(world_position: Vector3, destination: String, speed_text: String) -> void:
+    var sign_root := Node3D.new()
+    sign_root.name = "PersianRoadSign"
+    sign_root.position = world_position
+
+    var pole := MeshInstance3D.new()
+    var pole_mesh := CylinderMesh.new()
+    pole_mesh.top_radius = 0.09
+    pole_mesh.bottom_radius = 0.13
+    pole_mesh.height = 3.6
+    pole.mesh = pole_mesh
+    pole.position.y = 1.8
+    pole.material_override = _city_material(Color(0.35, 0.37, 0.39))
+    sign_root.add_child(pole)
+
+    var board := MeshInstance3D.new()
+    var board_mesh := BoxMesh.new()
+    board_mesh.size = Vector3(3.8, 1.35, 0.16)
+    board.mesh = board_mesh
+    board.position = Vector3(0.0, 3.25, 0.0)
+    board.material_override = _city_material(Color(0.08, 0.34, 0.20))
+    sign_root.add_child(board)
+
+    var label := Label3D.new()
+    label.text = destination
+    label.font_size = 30
+    label.position = Vector3(0.0, 3.25, -0.11)
+    label.modulate = Color(1.0, 1.0, 1.0)
+    label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    sign_root.add_child(label)
+
+    var speed_board := MeshInstance3D.new()
+    var speed_mesh := CylinderMesh.new()
+    speed_mesh.top_radius = 0.58
+    speed_mesh.bottom_radius = 0.58
+    speed_mesh.height = 0.12
+    speed_board.mesh = speed_mesh
+    speed_board.position = Vector3(0.0, 4.65, 0.0)
+    speed_board.material_override = _city_material(Color(0.88, 0.12, 0.10))
+    sign_root.add_child(speed_board)
+
+    var speed_label := Label3D.new()
+    speed_label.text = speed_text
+    speed_label.font_size = 22
+    speed_label.position = Vector3(0.0, 4.65, -0.09)
+    speed_label.modulate = Color(1.0, 1.0, 1.0)
+    speed_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    sign_root.add_child(speed_label)
+    add_child(sign_root)
+
+
+func _add_warning_sign(world_position: Vector3, warning_text: String) -> void:
+    var sign_root := Node3D.new()
+    sign_root.name = "MountainWarningSign"
+    sign_root.position = world_position
+
+    var pole := MeshInstance3D.new()
+    var pole_mesh := CylinderMesh.new()
+    pole_mesh.top_radius = 0.08
+    pole_mesh.bottom_radius = 0.12
+    pole_mesh.height = 2.8
+    pole.mesh = pole_mesh
+    pole.position.y = 1.4
+    pole.material_override = _city_material(Color(0.35, 0.37, 0.39))
+    sign_root.add_child(pole)
+
+    var board := MeshInstance3D.new()
+    var board_mesh := BoxMesh.new()
+    board_mesh.size = Vector3(2.8, 1.2, 0.14)
+    board.mesh = board_mesh
+    board.position.y = 2.55
+    board.material_override = _city_material(Color(0.88, 0.72, 0.08))
+    sign_root.add_child(board)
+
+    var label := Label3D.new()
+    label.text = warning_text
+    label.font_size = 24
+    label.position = Vector3(0.0, 2.55, -0.1)
+    label.modulate = Color(0.12, 0.12, 0.12)
+    label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    sign_root.add_child(label)
+    add_child(sign_root)
