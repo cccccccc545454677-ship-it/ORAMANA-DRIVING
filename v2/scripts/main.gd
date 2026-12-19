@@ -716,6 +716,77 @@ func _add_civic_building(center: Vector3, building_name: String, is_hospital: bo
         school_yard.material_override = _city_material(Color(0.48, 0.49, 0.43))
         root.add_child(school_yard)
 
+func _add_mosque_building(center: Vector3, mosque_name: String) -> void:
+    var root := Node3D.new()
+    root.position = center
+    add_child(root)
+
+    var wall_material := _city_material(Color(0.82, 0.78, 0.67))
+    var trim_material := _city_material(Color(0.27, 0.43, 0.37))
+    var dome_material := _city_material(Color(0.18, 0.48, 0.39))
+    var body := MeshInstance3D.new()
+    var body_mesh := BoxMesh.new()
+    body_mesh.size = Vector3(18.0, 7.0, 15.0)
+    body.mesh = body_mesh
+    body.position.y = 3.5
+    body.material_override = wall_material
+    root.add_child(body)
+
+    var dome := MeshInstance3D.new()
+    var dome_mesh := SphereMesh.new()
+    dome_mesh.radial_segments = 16
+    dome_mesh.rings = 8
+    dome.mesh = dome_mesh
+    dome.scale = Vector3(5.2, 3.0, 5.2)
+    dome.position = Vector3(0.0, 8.0, 0.0)
+    dome.material_override = dome_material
+    root.add_child(dome)
+
+    for side in [-1.0, 1.0]:
+        var minaret := MeshInstance3D.new()
+        var minaret_mesh := CylinderMesh.new()
+        minaret_mesh.top_radius = 0.55
+        minaret_mesh.bottom_radius = 0.85
+        minaret_mesh.height = 12.0
+        minaret.mesh = minaret_mesh
+        minaret.position = Vector3(side * 8.0, 6.0, -6.0)
+        minaret.material_override = wall_material
+        root.add_child(minaret)
+
+        var cap := MeshInstance3D.new()
+        var cap_mesh := ConeMesh.new()
+        cap_mesh.bottom_radius = 1.0
+        cap_mesh.height = 2.0
+        cap.mesh = cap_mesh
+        cap.position = Vector3(side * 8.0, 13.0, -6.0)
+        cap.material_override = trim_material
+        root.add_child(cap)
+
+    var entrance := MeshInstance3D.new()
+    var entrance_mesh := BoxMesh.new()
+    entrance_mesh.size = Vector3(2.6, 3.5, 0.3)
+    entrance.mesh = entrance_mesh
+    entrance.position = Vector3(0.0, 1.75, -7.65)
+    entrance.material_override = trim_material
+    root.add_child(entrance)
+
+    for window_x in [-5.5, 5.5]:
+        var window := MeshInstance3D.new()
+        var window_mesh := BoxMesh.new()
+        window_mesh.size = Vector3(1.7, 2.4, 0.15)
+        window.mesh = window_mesh
+        window.position = Vector3(window_x, 3.8, -7.62)
+        window.material_override = trim_material
+        root.add_child(window)
+
+    var sign := Label3D.new()
+    sign.text = mosque_name
+    sign.font_size = 32
+    sign.position = Vector3(0.0, 10.5, -8.0)
+    sign.modulate = Color(1.0, 0.95, 0.82)
+    sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    root.add_child(sign)
+
 func _build_javanrud_city() -> void:
     var asphalt := _city_material(Color(0.13, 0.14, 0.15))
     var sidewalk := _city_material(Color(0.57, 0.57, 0.53))
@@ -864,6 +935,8 @@ func _build_javanrud_city() -> void:
     sign.modulate = Color(1.0, 0.88, 0.48)
     sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(sign)
+
+    _add_mosque_building(Vector3(-145.0, 0.0, 155.0), "مسجد جوانرود")
 
 func _city_material(color: Color) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
@@ -1100,6 +1173,8 @@ func _build_paveh_city() -> void:
     town_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(town_label)
 
+    _add_mosque_building(Vector3(-410.0, 8.0, -455.0), "مسجد پاوه")
+
 func _add_paveh_road(start: Vector3, finish: Vector3, width: float, material: Material) -> void:
     var delta := finish - start
     var road := MeshInstance3D.new()
@@ -1330,6 +1405,8 @@ func _build_ravansar_city() -> void:
     town_label.modulate = Color(1.0, 0.88, 0.48)
     town_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(town_label)
+
+    _add_mosque_building(Vector3(420.0, 0.0, 420.0), "مسجد روانسر")
 
 func _add_ravansar_road(start: Vector3, finish: Vector3, width: float, material: Material) -> void:
     var delta := finish - start
@@ -1568,6 +1645,8 @@ func _build_salas_city() -> void:
     town_label.modulate = Color(1.0, 0.88, 0.48)
     town_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(town_label)
+
+    _add_mosque_building(Vector3(-420.0, 0.0, 285.0), "مسجد ثلاث باباجانی")
 
 func _add_salas_road(start: Vector3, finish: Vector3, width: float, material: Material) -> void:
     var delta := finish - start
