@@ -7,7 +7,7 @@ var coins := 25000
 var owned_vehicles := {"پراید": true, "پژو ۲۰۶": false, "سمند": false, "پیکان وانت": false}
 const VEHICLE_PRICES := {"پراید": 0, "پژو ۲۰۶": 18000, "سمند": 30000, "پیکان وانت": 22000}
 var upgrades := {"engine": 0, "tires": 0, "suspension": 0}
-var settings := {"volume": 0.8, "shadows": true, "steering": 1.65, "graphics_quality": 1}
+var settings := {"volume": 0.8, "engine_volume": 0.85, "effects_volume": 0.85, "nature_volume": 0.65, "shadows": true, "steering": 1.65, "graphics_quality": 1}
 const SAVE_PATH := "user://oramanat_settings.cfg"
 const VEHICLE_PROFILES := {
     "پراید": {"power": 20.0, "speed": 42.0, "steering": 1.65, "paint": Color(0.72, 0.08, 0.06)},
@@ -348,6 +348,9 @@ func _show_settings() -> void:
     volume_slider.value = float(settings["volume"])
     layout.add_child(volume_slider)
     volume_slider.value_changed.connect(_set_volume)
+    _add_audio_slider(layout, "صدای موتور خودرو", "engine_volume", _set_engine_volume)
+    _add_audio_slider(layout, "صدای بوق و ترمز", "effects_volume", _set_effects_volume)
+    _add_audio_slider(layout, "صدای باد و پرندگان", "nature_volume", _set_nature_volume)
     var shadow_toggle := CheckButton.new()
     shadow_toggle.text = "سایه‌های خورشید"
     shadow_toggle.button_pressed = bool(settings["shadows"])
@@ -374,6 +377,45 @@ func _set_graphics_quality(index: int) -> void:
     for node in get_parent().get_children():
         if node is DirectionalLight3D:
             node.shadow_enabled = enable_shadows
+    _save_settings()
+
+func _add_audio_slider(parent: VBoxContainer, caption: String, key: String, callback: Callable) -> void:
+    _add_label(parent, caption)
+    var slider := HSlider.new()
+    slider.min_value = 0.0
+    slider.max_value = 1.0
+    slider.step = 0.05
+    slider.value = clampf(float(settings[key]), 0.0, 1.0)
+    slider.custom_minimum_size = Vector2(0, 30)
+    parent.add_child(slider)
+    slider.value_changed.connect(callback)
+
+func _set_engine_volume(value: float) -> void:
+    settings["engine_volume"] = clampf(value, 0.0, 1.0)
+    var car := get_parent().get_node_or_null("PlayerCar")
+    if is_instance_valid(car):
+        var player := car.get_node_or_null("EngineAudio") as AudioStreamPlayer3D
+        if player:
+            player.volume_db = linear_to_db(maxf(float(settings["engine_volume"]), 0.001))
+            player.stream_paused = value <= 0.001
+    _save_settings()
+
+func _set_effects_volume(value: float) -> void:
+    settings["effects_volume"] = clampf(value, 0.0, 1.0)
+    var car := get_parent().get_node_or_null("PlayerCar")
+    if is_instance_valid(car):
+        var player := car.get_node_or_null("VehicleEffectsAudio") as AudioStreamPlayer3D
+        if player:
+            player.volume_db = linear_to_db(maxf(float(settings["effects_volume"]), 0.001))
+            player.stream_paused = value <= 0.001
+    _save_settings()
+
+func _set_nature_volume(value: float) -> void:
+    settings["nature_volume"] = clampf(value, 0.0, 1.0)
+    var player := get_parent().get_node_or_null("OutdoorNatureAmbience") as AudioStreamPlayer
+    if player:
+        player.volume_db = linear_to_db(maxf(float(settings["nature_volume"]), 0.001))
+        player.stream_paused = value <= 0.001
     _save_settings()
 
 func _set_volume(value: float) -> void:
@@ -417,7 +459,12 @@ func _load_settings() -> void:
         for key in settings:
             settings[key] = config.get_value("game", key, settings[key])
     settings["graphics_quality"] = clampi(int(settings.get("graphics_quality", 1)), 0, 2)
+    for audio_key in ["engine_volume", "effects_volume", "nature_volume"]:
+        settings[audio_key] = clampf(float(settings.get(audio_key, 0.8)), 0.0, 1.0)
     _set_volume(float(settings["volume"]))
+    _set_engine_volume(float(settings["engine_volume"]))
+    _set_effects_volume(float(settings["effects_volume"]))
+    _set_nature_volume(float(settings["nature_volume"]))
     _set_graphics_quality(int(settings["graphics_quality"]))
     _set_shadows(bool(settings["shadows"]))
 
