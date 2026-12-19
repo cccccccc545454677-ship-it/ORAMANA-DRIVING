@@ -590,6 +590,36 @@ func _add_realistic_city_alley(start_point: Vector3, end_point: Vector3, width: 
         add_child(curb)
 
 
+func _add_tree_canopy_layers(parent: Node3D, tree_position: Vector3, canopy_scale: Vector3, variant: int = 0) -> void:
+    var leaf_colors := [
+        Color(0.16, 0.34, 0.18),
+        Color(0.23, 0.42, 0.20),
+        Color(0.31, 0.45, 0.22),
+        Color(0.18, 0.38, 0.25)
+    ]
+    for clump_index in range(5):
+        var clump := MeshInstance3D.new()
+        clump.name = "LayeredTreeFoliage"
+        var clump_mesh := SphereMesh.new()
+        clump_mesh.radial_segments = 7
+        clump_mesh.rings = 4
+        clump.mesh = clump_mesh
+        var spread := 0.34 if clump_index > 0 else 0.0
+        var angle := float(clump_index - 1) * 1.256
+        clump.scale = Vector3(
+            canopy_scale.x * (0.62 if clump_index > 0 else 0.78),
+            canopy_scale.y * (0.58 if clump_index > 0 else 0.72),
+            canopy_scale.z * (0.62 if clump_index > 0 else 0.78)
+        )
+        clump.position = tree_position + Vector3(
+            cos(angle) * canopy_scale.x * spread,
+            0.12 + float(clump_index % 2) * canopy_scale.y * 0.12,
+            sin(angle) * canopy_scale.z * spread
+        )
+        clump.material_override = _city_material(leaf_colors[(variant + clump_index) % leaf_colors.size()])
+        parent.add_child(clump)
+
+
 func _add_city_park(center: Vector3, dimensions: Vector2, park_name: String) -> void:
     var park_root := Node3D.new()
     park_root.position = center
@@ -635,6 +665,7 @@ func _add_city_park(center: Vector3, dimensions: Vector2, park_name: String) -> 
         crown.position = Vector3(tree_x, 2.9, tree_z)
         crown.material_override = _city_material(Color(0.20, 0.39, 0.22))
         park_root.add_child(crown)
+        _add_tree_canopy_layers(park_root, Vector3(tree_x, 2.9, tree_z), Vector3(1.25, 1.5, 1.25), tree_index)
 
     for bench_index in range(4):
         var bench := MeshInstance3D.new()
@@ -2228,6 +2259,7 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
         crown.position = tree_pos + Vector3(0.0, 3.2, 0.0)
         crown.material_override = _city_material(Color(0.20, 0.39, 0.22))
         add_child(crown)
+        _add_tree_canopy_layers(self, tree_pos + Vector3(0.0, 3.2, 0.0), Vector3(1.7, 2.0, 1.7), tree_index)
 
     # Small terraced fruit orchards beside village dirt tracks.
     # A light scatter keeps the scene readable on mobile devices.
@@ -2338,6 +2370,7 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
                 foliage.position = tree_pos + Vector3(0.0, 3.25, 0.0)
                 foliage.material_override = _city_material(Color(0.20, 0.39, 0.19))
                 add_child(foliage)
+                _add_tree_canopy_layers(self, tree_pos + Vector3(0.0, 3.25, 0.0), Vector3(1.55, 1.35, 1.55), orchard_col + orchard_row)
 
                 for fruit_index in range(3):
                     var fruit := MeshInstance3D.new()
