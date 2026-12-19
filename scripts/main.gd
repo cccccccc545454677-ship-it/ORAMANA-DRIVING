@@ -320,6 +320,18 @@ func _make_car() -> void:
             hub.material_override = metal
             car.add_child(hub)
 
+        # Extra sedan styling: mirrors, side windows, grille, bumpers, plates and indicators.
+    _car_part(car, Vector3(-0.98, 0.78, -0.65), Vector3(0.28, 0.16, 0.42), Color(0.68, 0.07, 0.045))
+    _car_part(car, Vector3(0.98, 0.78, -0.65), Vector3(0.28, 0.16, 0.42), Color(0.68, 0.07, 0.045))
+    _car_part(car, Vector3(-0.83, 0.78, -0.38), Vector3(0.08, 0.42, 1.15), Color(0.1, 0.16, 0.2))
+    _car_part(car, Vector3(0.83, 0.78, -0.38), Vector3(0.08, 0.42, 1.15), Color(0.1, 0.16, 0.2))
+    _car_part(car, Vector3(0, 0.32, -2.12), Vector3(0.82, 0.22, 0.12), Color(0.12, 0.13, 0.14))
+    _car_part(car, Vector3(0, 0.38, -2.19), Vector3(0.72, 0.16, 0.05), Color(0.82, 0.84, 0.82))
+    _car_part(car, Vector3(-0.83, 0.36, -2.02), Vector3(0.18, 0.12, 0.08), Color(1.0, 0.55, 0.05))
+    _car_part(car, Vector3(0.83, 0.36, -2.02), Vector3(0.18, 0.12, 0.08), Color(1.0, 0.55, 0.05))
+    _car_part(car, Vector3(0, 0.32, 2.12), Vector3(0.82, 0.2, 0.12), Color(0.12, 0.13, 0.14))
+    _car_part(car, Vector3(0, 0.38, 2.19), Vector3(0.72, 0.16, 0.05), Color(0.82, 0.84, 0.82))
+
     # Headlights and rear lamps.
     _car_part(car, Vector3(-0.62, 0.34, -2.08), Vector3(0.42, 0.18, 0.08), Color(1.0, 0.92, 0.68))
     _car_part(car, Vector3(0.62, 0.34, -2.08), Vector3(0.42, 0.18, 0.08), Color(1.0, 0.92, 0.68))
