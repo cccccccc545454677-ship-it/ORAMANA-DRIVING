@@ -3607,6 +3607,10 @@ var mission_target := Vector3.ZERO
 var mission_reward := 500
 var mission_label: Label
 var mission_root: CanvasLayer
+var mission_time_left := 0.0
+var mission_time_limit := 0.0
+var mission_title := ""
+var mission_description := ""
 
 func _setup_mission_system() -> void:
     mission_root = CanvasLayer.new()
@@ -3622,34 +3626,57 @@ func _setup_mission_system() -> void:
 func start_delivery_mission() -> bool:
     if mission_active:
         return false
-    var destinations := [
-        {"name": "بازار جوانرود", "position": Vector3(24.0, 0.0, 92.0)},
-        {"name": "مرکز پاوه", "position": Vector3(-230.0, 0.0, -180.0)},
-        {"name": "بازار روانسر", "position": Vector3(280.0, 0.0, 285.0)},
-        {"name": "مرکز ثلاث باباجانی", "position": Vector3(-355.0, 0.0, 205.0)}
+    var missions := [
+        {"title": "تحویل بار", "name": "بازار جوانرود", "position": Vector3(24.0, 0.0, 92.0), "time": 210.0, "reward": 650},
+        {"title": "سفر بین‌شهری", "name": "مرکز پاوه", "position": Vector3(-230.0, 0.0, -180.0), "time": 360.0, "reward": 1100},
+        {"title": "رساندن سفارش", "name": "بازار روانسر", "position": Vector3(280.0, 0.0, 285.0), "time": 260.0, "reward": 850},
+        {"title": "رانندگی زمان‌دار", "name": "مرکز ثلاث باباجانی", "position": Vector3(-355.0, 0.0, 205.0), "time": 330.0, "reward": 1000},
+        {"title": "گشت منطقه‌ای", "name": "مقصد گشت جوانرود", "position": Vector3(-42.0, 0.0, 145.0), "time": 240.0, "reward": 750},
+        {"title": "تحویل قطعه خودرو", "name": "تعمیرگاه پاوه", "position": Vector3(-285.0, 0.0, -175.0), "time": 300.0, "reward": 900}
     ]
-    var destination: Dictionary = destinations[mission_completed % destinations.size()]
-    mission_target = destination["position"]
-    mission_reward = 500 + mission_completed * 100
+    var mission: Dictionary = missions[mission_completed % missions.size()]
+    mission_title = str(mission["title"])
+    mission_target = mission["position"]
+    mission_time_limit = float(mission["time"])
+    mission_time_left = mission_time_limit
+    mission_reward = int(mission["reward"]) + int(mission_completed / missions.size()) * 100
+    mission_description = str(mission["name"])
     mission_active = true
-    if is_instance_valid(mission_label):
-        mission_label.text = "ماموریت: برو به " + str(destination["name"])
+    _update_mission_label()
     return true
 
-func _process_missions(_delta: float) -> void:
-    _process_race(_delta)
+func _update_mission_label() -> void:
+    if not is_instance_valid(mission_label):
+        return
+    if mission_active:
+        var seconds_left := int(ceil(mission_time_left))
+        mission_label.text = "%s: %s | زمان: %02d:%02d | جایزه: %d" % [mission_title, mission_description, int(seconds_left / 60), seconds_left % 60, mission_reward]
+    else:
+        mission_label.text = "ماموریت: آماده"
+
+func _process_missions(delta: float) -> void:
+    _process_race(delta)
     if not mission_active:
         return
+    mission_time_left = maxf(0.0, mission_time_left - delta)
     var player := get_node_or_null("PlayerCar") as Node3D
     if not is_instance_valid(player):
         return
-    if Vector2(player.global_position.x - mission_target.x, player.global_position.z - mission_target.z).length() < 12.0:
+    var distance := Vector2(player.global_position.x - mission_target.x, player.global_position.z - mission_target.z).length()
+    if distance < 12.0:
         mission_active = false
         mission_completed += 1
         if is_instance_valid(mission_label):
-            mission_label.text = "ماموریت انجام شد! جایزه: %d سکه" % mission_reward
+            mission_label.text = "ماموریت موفق! جایزه: %d سکه" % mission_reward
         if player.has_method("add_mission_reward"):
             player.add_mission_reward(mission_reward)
+        return
+    if mission_time_left <= 0.0:
+        mission_active = false
+        if is_instance_valid(mission_label):
+            mission_label.text = "زمان ماموریت تمام شد؛ دوباره تلاش کن"
+        return
+    _update_mission_label()
 
 
 var race_active := false
