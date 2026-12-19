@@ -27,7 +27,7 @@ var _signal_visible := true
 var _headlamp_nodes: Array[MeshInstance3D] = []
 var _tail_lamp_nodes: Array[MeshInstance3D] = []
 var _brake_lamp_nodes: Array[MeshInstance3D] = []
-var _indicator_nodes: Array[MeshInstance3D] = []
+var _indicator_nodes: Array[MeshInstance3D] = []\nvar vehicle_model_name := "پراید"\n\nfunc apply_vehicle_profile(model_name: String, power: float, speed_limit: float, steering: float) -> void:\n    vehicle_model_name = model_name\n    acceleration = power\n    max_speed = speed_limit\n    steering_speed = steering
 
 const GEAR_LIMITS := [0.0, 12.0, 22.0, 32.0, 42.0, 52.0]
 
