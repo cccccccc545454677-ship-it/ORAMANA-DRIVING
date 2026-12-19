@@ -1139,7 +1139,7 @@ func _build_village_connection_roads(settlements: Array) -> void:
                     best_to = to_index
         if best_to < 0:
             break
-        _add_village_road(points[best_from], points[best_to], 4.5, road_material)
+        _add_mountain_road_connection(points[best_from], points[best_to], 4.5, road_material, best_from + best_to)
         used[best_to] = true
         connected.append(best_to)
 
@@ -1260,6 +1260,75 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
     sign.modulate = Color(1.0, 0.88, 0.5)
     sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(sign)
+
+
+func _add_mountain_road_connection(start: Vector3, finish: Vector3, width: float, material: Material, seed_value: int) -> void:
+    # Winding mountain connector with alternating bends, outer guardrails
+    # and reflective curve-warning boards. Route geometry is illustrative only.
+    var flat_delta := Vector3(finish.x - start.x, 0.0, finish.z - start.z)
+    var route_length := flat_delta.length()
+    if route_length < 0.1:
+        return
+
+    var forward := flat_delta.normalized()
+    var side := Vector3(-forward.z, 0.0, forward.x)
+    var bend_amount := clampf(route_length * 0.075, 5.0, 24.0)
+    var sample_count := maxi(8, int(ceil(route_length / 9.0)))
+    var road_points: Array[Vector3] = []
+
+    for sample_index in range(sample_count + 1):
+        var t := float(sample_index) / float(sample_count)
+        var wave := sin(t * PI * 2.0) * sin(t * PI)
+        var bend_sign := -1.0 if seed_value % 2 == 0 else 1.0
+        var offset := side * wave * bend_amount * bend_sign
+        var point := start.lerp(finish, t) + offset
+        road_points.append(point)
+
+    var shoulder_material := _city_material(Color(0.35, 0.34, 0.31))
+    var rail_material := _city_material(Color(0.20, 0.22, 0.23))
+    var post_material := _city_material(Color(0.68, 0.67, 0.59))
+    var warning_material := _city_material(Color(0.92, 0.66, 0.12))
+
+    for segment_index in range(sample_count):
+        var a := road_points[segment_index]
+        var b := road_points[segment_index + 1]
+        _add_village_road(a, b, width, material)
+
+        # Guardrail on the outside of alternating bends.
+        var t_mid := (float(segment_index) + 0.5) / float(sample_count)
+        var curve_side := -1.0 if sin(t_mid * PI * 2.0) * (1.0 if seed_value % 2 == 0 else -1.0) >= 0.0 else 1.0
+        var segment_direction := Vector3(b.x - a.x, 0.0, b.z - a.z).normalized()
+        var outer := Vector3(-segment_direction.z, 0.0, segment_direction.x) * curve_side
+        var rail_center := (a + b) * 0.5 + outer * (width * 0.5 + 0.85)
+        var rail_length := Vector3(b.x - a.x, 0.0, b.z - a.z).length()
+        var rail := MeshInstance3D.new()
+        var rail_mesh := BoxMesh.new()
+        rail_mesh.size = Vector3(0.16, 0.42, rail_length + 0.15)
+        rail.mesh = rail_mesh
+        rail.position = rail_center + Vector3(0.0, 0.62, 0.0)
+        rail.rotation.y = atan2(segment_direction.x, segment_direction.z)
+        rail.material_override = rail_material
+        add_child(rail)
+
+        if segment_index % 3 == 0:
+            var post := MeshInstance3D.new()
+            var post_mesh := BoxMesh.new()
+            post_mesh.size = Vector3(0.12, 0.78, 0.12)
+            post.mesh = post_mesh
+            post.position = rail_center + Vector3(0.0, 0.38, 0.0)
+            post.material_override = post_material
+            add_child(post)
+
+    # Curve warning chevrons are placed at the middle of the winding section.
+    var warning_point := road_points[int(sample_count * 0.5)]
+    var warning := MeshInstance3D.new()
+    var warning_mesh := BoxMesh.new()
+    warning_mesh.size = Vector3(1.0, 0.72, 0.10)
+    warning.mesh = warning_mesh
+    warning.position = warning_point + Vector3(0.0, 1.25, 0.0) + side * (width + 2.0)
+    warning.material_override = warning_material
+    add_child(warning)
+
 
 func _add_village_road(start: Vector3, finish: Vector3, width: float, material: Material) -> void:
     # Asphalt road built from short, aligned segments so bends look smoother
