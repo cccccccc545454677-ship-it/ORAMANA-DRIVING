@@ -39,6 +39,9 @@ var steering_wheel_node: Node3D
 var gear_lever_node: Node3D
 var gear_lever_home := Vector3.ZERO
 var steering_visual_angle := 0.0
+var door_hinges: Array[Node3D] = []
+var doors_open := false
+var door_open_angle := deg_to_rad(62.0)
 var pedal_hinges: Array[Node3D] = []
 
 func _find_cabin_controls() -> void:
@@ -147,6 +150,7 @@ func _physics_process(delta: float) -> void:
     _update_engine_audio(delta)
     _update_tire_effects(delta)
     _animate_cabin_controls(delta)
+    _animate_vehicle_doors(delta)
     _apply_driving_physics(delta)
     var clutch_engaged := clutch_input > 0.5
     var gear_limit := 0.0
@@ -405,6 +409,7 @@ func _build_car_body() -> void:
     add_child(collision)
     _build_lights()
     _build_exterior_details(body_material, glass_material, tire_material, trim_material)
+    _build_openable_doors(body_material, glass_material, trim_material)
     match vehicle_model_name:
         "پیکان وانت":
             _build_peykan_pickup_details(body_material, glass_material, trim_material)
@@ -420,6 +425,71 @@ func _build_car_body() -> void:
             _build_samand_sedan_details(body_material, glass_material, trim_material)
         _:
             _build_pride_sedan_details(body_material, glass_material, trim_material)
+
+func _build_openable_doors(body_material: Material, glass_material: Material, trim_material: Material) -> void:
+    door_hinges.clear()
+    var dark_trim := _material(Color(0.045, 0.05, 0.055))
+    for side in [-1.0, 1.0]:
+        for row in range(2):
+            var front_door := row == 0
+            var hinge := Node3D.new()
+            hinge.name = ("Left" if side < 0.0 else "Right") + ("FrontDoorHinge" if front_door else "RearDoorHinge")
+            hinge.position = Vector3(side * 0.91, 0.88, -0.91 if front_door else 0.05)
+            add_child(hinge)
+            door_hinges.append(hinge)
+
+            var panel := MeshInstance3D.new()
+            panel.name = "DoorPanel"
+            var panel_mesh := BoxMesh.new()
+            panel_mesh.size = Vector3(0.075, 0.42, 0.86)
+            panel.mesh = panel_mesh
+            panel.position = Vector3(side * 0.035, -0.01, 0.43)
+            panel.material_override = body_material
+            hinge.add_child(panel)
+
+            var window := MeshInstance3D.new()
+            window.name = "DoorWindow"
+            var window_mesh := BoxMesh.new()
+            window_mesh.size = Vector3(0.045, 0.34, 0.78)
+            window.mesh = window_mesh
+            window.position = Vector3(side * 0.035, 0.39, 0.43)
+            window.material_override = glass_material
+            hinge.add_child(window)
+
+            var sill := MeshInstance3D.new()
+            sill.name = "DoorSill"
+            var sill_mesh := BoxMesh.new()
+            sill_mesh.size = Vector3(0.09, 0.045, 0.88)
+            sill.mesh = sill_mesh
+            sill.position = Vector3(side * 0.035, 0.22, 0.43)
+            sill.material_override = dark_trim
+            hinge.add_child(sill)
+
+            var handle := MeshInstance3D.new()
+            handle.name = "DoorHandle"
+            var handle_mesh := BoxMesh.new()
+            handle_mesh.size = Vector3(0.025, 0.045, 0.16)
+            handle.mesh = handle_mesh
+            handle.position = Vector3(side * 0.08, 0.02, 0.48)
+            handle.material_override = trim_material
+            hinge.add_child(handle)
+
+func toggle_vehicle_doors() -> void:
+    doors_open = not doors_open
+
+func close_vehicle_doors() -> void:
+    doors_open = false
+
+func _animate_vehicle_doors(delta: float) -> void:
+    for i in range(door_hinges.size()):
+        var hinge := door_hinges[i]
+        if not is_instance_valid(hinge):
+            continue
+        var side_sign := -1.0 if i < 2 else 1.0
+        var target_angle := 0.0
+        if doors_open:
+            target_angle = door_open_angle * side_sign
+        hinge.rotation.y = lerpf(hinge.rotation.y, target_angle, minf(delta * 4.5, 1.0))
 
 func _build_exterior_details(body_material: Material, glass_material: Material, tire_material: Material, trim_material: Material) -> void:
     var dark_trim := _material(Color(0.055, 0.06, 0.065))
