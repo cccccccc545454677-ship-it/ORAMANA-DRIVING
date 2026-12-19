@@ -1166,6 +1166,23 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
         road_width * 0.78,
         road_material
     )
+
+    # Narrow stepped alleys branch off the village lanes on sloped terrain.
+    var alley_material := _city_material(Color(0.39, 0.37, 0.32))
+    for alley_index in range(4):
+        var alley_x := (float(alley_index) - 1.5) * (half_span * 0.34)
+        var alley_start := center + Vector3(alley_x, -0.12, -half_span * 0.62)
+        var alley_finish := center + Vector3(alley_x + (3.0 if alley_index % 2 == 0 else -3.0), -0.12, half_span * 0.62)
+        _add_village_road(alley_start, alley_finish, 2.4, alley_material)
+        for step_index in range(8):
+            var step := MeshInstance3D.new()
+            var step_mesh := BoxMesh.new()
+            step_mesh.size = Vector3(2.7, 0.16, 1.15)
+            step.mesh = step_mesh
+            var t := float(step_index + 1) / 9.0
+            step.position = alley_start.lerp(alley_finish, t) + Vector3(0.0, float(step_index) * 0.12, 0.0)
+            step.material_override = alley_material
+            add_child(step)
     _add_city_strip(
         center + Vector3(-half_span * 0.72, 0.0, -half_span * 0.5),
         center + Vector3(half_span * 0.72, 0.0, -half_span * 0.5),
