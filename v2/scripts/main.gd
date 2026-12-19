@@ -1463,6 +1463,63 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
         spring_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
         add_child(spring_label)
 
+        # A compact rural bridge crosses the stream near its middle.
+        var bridge_center := stream_points[4] + Vector3(0.0, 0.62, 0.0)
+        var bridge_body := StaticBody3D.new()
+        bridge_body.name = "RuralStoneBridge"
+        bridge_body.position = bridge_center
+
+        var deck := MeshInstance3D.new()
+        var deck_mesh := BoxMesh.new()
+        deck_mesh.size = Vector3(8.8, 0.42, 4.2)
+        deck.mesh = deck_mesh
+        deck.material_override = _city_material(Color(0.48, 0.45, 0.39))
+        bridge_body.add_child(deck)
+
+        var deck_collision := CollisionShape3D.new()
+        var deck_shape := BoxShape3D.new()
+        deck_shape.size = Vector3(8.8, 0.48, 4.2)
+        deck_collision.shape = deck_shape
+        bridge_body.add_child(deck_collision)
+
+        # Stone parapets and pale capstones on both sides of the crossing.
+        for rail_side in [-1.0, 1.0]:
+            var parapet := MeshInstance3D.new()
+            var parapet_mesh := BoxMesh.new()
+            parapet_mesh.size = Vector3(8.8, 0.82, 0.38)
+            parapet.mesh = parapet_mesh
+            parapet.position = Vector3(0.0, 0.58, rail_side * 1.92)
+            parapet.material_override = bank_material
+            bridge_body.add_child(parapet)
+
+            var capstone := MeshInstance3D.new()
+            var cap_mesh := BoxMesh.new()
+            cap_mesh.size = Vector3(8.95, 0.16, 0.48)
+            capstone.mesh = cap_mesh
+            capstone.position = Vector3(0.0, 1.07, rail_side * 1.92)
+            capstone.material_override = _city_material(Color(0.65, 0.61, 0.53))
+            bridge_body.add_child(capstone)
+
+        # Short stone abutments anchor the bridge at both stream banks.
+        for bank_side in [-1.0, 1.0]:
+            var abutment := MeshInstance3D.new()
+            var abutment_mesh := BoxMesh.new()
+            abutment_mesh.size = Vector3(1.0, 1.5, 5.0)
+            abutment.mesh = abutment_mesh
+            abutment.position = Vector3(bank_side * 4.35, -0.22, 0.0)
+            abutment.material_override = bank_material
+            bridge_body.add_child(abutment)
+
+        add_child(bridge_body)
+
+        var bridge_sign := Label3D.new()
+        bridge_sign.text = "پل روستایی"
+        bridge_sign.font_size = 20
+        bridge_sign.position = bridge_center + Vector3(0.0, 2.0, -3.2)
+        bridge_sign.modulate = Color(0.94, 0.89, 0.73)
+        bridge_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+        add_child(bridge_sign)
+
         # Low-poly rocks around the spring head and stream bends.
         for rock_index in range(12):
             var t := float(rock_index) / 11.0
