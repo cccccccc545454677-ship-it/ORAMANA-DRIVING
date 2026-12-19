@@ -787,6 +787,56 @@ func _add_mosque_building(center: Vector3, mosque_name: String) -> void:
     sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     root.add_child(sign)
 
+func _add_market_shop(center: Vector3, shop_name: String, shop_color: Color) -> void:
+    var shop := StaticBody3D.new()
+    shop.name = "MarketShop"
+    shop.position = center + Vector3(0.0, 2.5, 0.0)
+
+    var body := MeshInstance3D.new()
+    var body_mesh := BoxMesh.new()
+    body_mesh.size = Vector3(10.0, 5.0, 8.0)
+    body.mesh = body_mesh
+    body.material_override = _city_material(shop_color)
+    shop.add_child(body)
+
+    var collision := CollisionShape3D.new()
+    var collision_shape := BoxShape3D.new()
+    collision_shape.size = Vector3(10.0, 5.0, 8.0)
+    collision.shape = collision_shape
+    shop.add_child(collision)
+
+    var roof := MeshInstance3D.new()
+    var roof_mesh := BoxMesh.new()
+    roof_mesh.size = Vector3(10.6, 0.35, 8.6)
+    roof.mesh = roof_mesh
+    roof.position.y = 2.65
+    roof.material_override = _city_material(Color(0.31, 0.29, 0.26))
+    shop.add_child(roof)
+
+    var awning := MeshInstance3D.new()
+    var awning_mesh := BoxMesh.new()
+    awning_mesh.size = Vector3(8.5, 0.55, 1.8)
+    awning.mesh = awning_mesh
+    awning.position = Vector3(0.0, -0.2, -4.7)
+    awning.material_override = _city_material(Color(0.58, 0.20, 0.13))
+    shop.add_child(awning)
+
+    var door := MeshInstance3D.new()
+    var door_mesh := BoxMesh.new()
+    door_mesh.size = Vector3(1.7, 3.0, 0.16)
+    door.mesh = door_mesh
+    door.position = Vector3(0.0, -1.0, -4.08)
+    door.material_override = _city_material(Color(0.22, 0.15, 0.10))
+    shop.add_child(door)
+
+    var sign := Label3D.new()
+    sign.text = shop_name
+    sign.font_size = 24
+    sign.position = Vector3(0.0, 2.0, -4.25)
+    sign.modulate = Color(1.0, 0.94, 0.78)
+    shop.add_child(sign)
+    add_child(shop)
+
 func _build_javanrud_city() -> void:
     var asphalt := _city_material(Color(0.13, 0.14, 0.15))
     var sidewalk := _city_material(Color(0.57, 0.57, 0.53))
@@ -928,6 +978,11 @@ func _build_javanrud_city() -> void:
     _add_city_park(Vector3(38.0, 0.0, 35.0), Vector2(30.0, 22.0), "پارک جوانرود")
     # A small central public square and a readable town sign.
     _add_city_strip(Vector3(0.0, 0.02, 48.0), Vector3(0.0, 0.02, 8.0), 24.0, _city_material(Color(0.48, 0.50, 0.45)))
+    _add_market_shop(Vector3(-150.0, 0.0, -35.0), "سوپرمارکت", Color(0.78, 0.68, 0.52))
+    _add_market_shop(Vector3(-150.0, 0.0, -55.0), "میوه‌فروشی", Color(0.70, 0.73, 0.53))
+    _add_market_shop(Vector3(-150.0, 0.0, -75.0), "نانوایی", Color(0.78, 0.64, 0.45))
+    _add_market_shop(Vector3(-150.0, 0.0, -95.0), "ابزارفروشی", Color(0.63, 0.68, 0.70))
+
     var sign := Label3D.new()
     sign.text = "جوانرود"
     sign.font_size = 64
@@ -1164,6 +1219,11 @@ func _build_paveh_city() -> void:
     _add_realistic_city_alley(Vector3(-230.0, 6.0, -365.0), Vector3(-190.0, 7.0, -410.0), 3.6, street_material)
     _add_realistic_city_alley(Vector3(-135.0, 9.0, -345.0), Vector3(-100.0, 10.0, -385.0), 3.6, street_material)
     _add_city_park(Vector3(-210.0, 6.0, -385.0), Vector2(22.0, 18.0), "پارک پاوه")
+    _add_market_shop(Vector3(-430.0, 8.0, -275.0), "سوپرمارکت", Color(0.78, 0.68, 0.52))
+    _add_market_shop(Vector3(-430.0, 8.0, -295.0), "میوه‌فروشی", Color(0.70, 0.73, 0.53))
+    _add_market_shop(Vector3(-430.0, 8.0, -315.0), "نانوایی", Color(0.78, 0.64, 0.45))
+    _add_market_shop(Vector3(-430.0, 8.0, -335.0), "صنایع‌دستی", Color(0.63, 0.68, 0.70))
+
     var town_label := Label3D.new()
     town_label.text = "پاوه"
     town_label.font_size = 68
@@ -1396,6 +1456,11 @@ func _build_ravansar_city() -> void:
     _add_realistic_city_alley(Vector3(315.0, 0.0, -180.0), Vector3(350.0, 0.0, -220.0), 3.8, road_material)
     _add_realistic_city_alley(Vector3(270.0, 0.0, -330.0), Vector3(300.0, 0.0, -360.0), 3.8, road_material)
     _add_city_park(Vector3(320.0, 0.0, -345.0), Vector2(30.0, 23.0), "پارک روانسر")
+    _add_market_shop(Vector3(445.0, 0.0, 290.0), "سوپرمارکت", Color(0.78, 0.68, 0.52))
+    _add_market_shop(Vector3(445.0, 0.0, 310.0), "میوه‌فروشی", Color(0.70, 0.73, 0.53))
+    _add_market_shop(Vector3(445.0, 0.0, 330.0), "نانوایی", Color(0.78, 0.64, 0.45))
+    _add_market_shop(Vector3(445.0, 0.0, 350.0), "ابزارفروشی", Color(0.63, 0.68, 0.70))
+
     var town_label := Label3D.new()
     town_label.text = "روانسر"
     town_label.font_size = 68
@@ -1635,6 +1700,11 @@ func _build_salas_city() -> void:
     _add_realistic_city_alley(Vector3(535.0, 0.0, -120.0), Vector3(570.0, 0.0, -155.0), 3.8, road_material)
     _add_realistic_city_alley(Vector3(510.0, 0.0, -260.0), Vector3(545.0, 0.0, -295.0), 3.8, road_material)
     _add_city_park(Vector3(555.0, 0.0, -270.0), Vector2(25.0, 20.0), "پارک ثلاث باباجانی")
+    _add_market_shop(Vector3(-445.0, 0.0, 180.0), "سوپرمارکت", Color(0.78, 0.68, 0.52))
+    _add_market_shop(Vector3(-445.0, 0.0, 200.0), "میوه‌فروشی", Color(0.70, 0.73, 0.53))
+    _add_market_shop(Vector3(-445.0, 0.0, 220.0), "نانوایی", Color(0.78, 0.64, 0.45))
+    _add_market_shop(Vector3(-445.0, 0.0, 240.0), "لوازم‌یدکی", Color(0.63, 0.68, 0.70))
+
     var town_label := Label3D.new()
     town_label.text = "ثلاث باباجانی"
     town_label.font_size = 60
