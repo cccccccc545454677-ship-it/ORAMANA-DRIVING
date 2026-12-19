@@ -22,6 +22,7 @@ var current_gear := 1
 var gear_limits := [0.0, 12.0, 22.0, 32.0, 42.0, 52.0]
 var traffic_cars: Array[Node3D] = []
 var pedestrians: Array[Node3D] = []
+var player_wheels: Array[MeshInstance3D] = []
 var engine_player: AudioStreamPlayer
 var engine_playback: AudioStreamGeneratorPlayback
 var audio_phase := 0.0
@@ -76,6 +77,8 @@ func _physics_process(delta: float) -> void:
     car.velocity.x = move_toward(car.velocity.x, desired_velocity.x, lateral_grip * delta)
     car.velocity.z = move_toward(car.velocity.z, desired_velocity.z, lateral_grip * delta)
     car.move_and_slide()
+    for wheel in player_wheels:
+        wheel.rotate_object_local(Vector3.RIGHT, speed * delta / 0.38)
 
     # Move the Javanrud traffic toward the player and recycle cars beyond the road.
     for traffic_car in traffic_cars:
@@ -405,6 +408,7 @@ func _make_car() -> void:
             rubber.albedo_color = Color(0.035, 0.035, 0.04)
             wheel.material_override = rubber
             car.add_child(wheel)
+            player_wheels.append(wheel)
             var hub := MeshInstance3D.new()
             hub.position = Vector3(x * 1.13, -0.02, z)
             hub.rotation_degrees.z = 90
