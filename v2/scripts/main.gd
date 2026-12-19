@@ -1348,6 +1348,62 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
                     fruit.material_override = _city_material(fruit_colors[(fruit_index + seed_index) % fruit_colors.size()])
                     add_child(fruit)
 
+    # Small agricultural terraces on the outer edge of selected villages.
+    # Limit the number of plots to keep procedural scene complexity manageable.
+    if seed_index % 3 == 0:
+        var field_center := center + Vector3(-half_span * 1.18, -0.08, half_span * 0.92)
+        var field_ground := MeshInstance3D.new()
+        var field_ground_mesh := BoxMesh.new()
+        field_ground_mesh.size = Vector3(27.0, 0.18, 19.0)
+        field_ground.mesh = field_ground_mesh
+        field_ground.position = field_center
+        field_ground.material_override = _city_material(Color(0.42, 0.34, 0.23))
+        add_child(field_ground)
+
+        # Raised earthen borders divide the sloped plot into narrow terraces.
+        for terrace_index in range(3):
+            var terrace_edge := MeshInstance3D.new()
+            var edge_mesh := BoxMesh.new()
+            edge_mesh.size = Vector3(27.0, 0.48, 0.55)
+            terrace_edge.mesh = edge_mesh
+            terrace_edge.position = field_center + Vector3(0.0, 0.24, -6.2 + float(terrace_index) * 6.2)
+            terrace_edge.material_override = _city_material(Color(0.50, 0.40, 0.28))
+            add_child(terrace_edge)
+
+        # Parallel crop rows: green seedlings alternate with golden grain rows.
+        for crop_row in range(7):
+            var row_z := -7.5 + float(crop_row) * 2.45
+            var furrow := MeshInstance3D.new()
+            var furrow_mesh := BoxMesh.new()
+            furrow_mesh.size = Vector3(24.0, 0.07, 0.16)
+            furrow.mesh = furrow_mesh
+            furrow.position = field_center + Vector3(0.0, 0.12, row_z)
+            furrow.material_override = _city_material(Color(0.25, 0.20, 0.14))
+            add_child(furrow)
+
+            for plant_index in range(9):
+                var plant := MeshInstance3D.new()
+                var plant_mesh := BoxMesh.new()
+                plant_mesh.size = Vector3(0.16, 0.62, 0.16)
+                plant.mesh = plant_mesh
+                plant.position = field_center + Vector3(
+                    -10.5 + float(plant_index) * 2.6,
+                    0.43,
+                    row_z + (0.25 if plant_index % 2 == 0 else -0.25)
+                )
+                plant.rotation.z = -0.12 if plant_index % 2 == 0 else 0.12
+                plant.material_override = _city_material(Color(0.55, 0.62, 0.25) if crop_row % 2 == 0 else Color(0.72, 0.57, 0.25))
+                add_child(plant)
+
+        # A narrow irrigation channel follows the lower edge of the field.
+        var irrigation := MeshInstance3D.new()
+        var irrigation_mesh := BoxMesh.new()
+        irrigation_mesh.size = Vector3(26.0, 0.12, 0.42)
+        irrigation.mesh = irrigation_mesh
+        irrigation.position = field_center + Vector3(0.0, 0.08, 9.2)
+        irrigation.material_override = _city_material(Color(0.20, 0.38, 0.43))
+        add_child(irrigation)
+
     var sign := Label3D.new()
     sign.text = village_name
     sign.font_size = 38 if is_town else 32
