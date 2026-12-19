@@ -566,6 +566,7 @@ func _add_realistic_city_alley(start_point: Vector3, end_point: Vector3, width: 
         segment.look_at(Vector3(b.x, midpoint.y, b.z), Vector3.UP)
         segment.material_override = surface_material
         add_child(segment)
+        _add_stone_paving_joints(segment, width, a.distance_to(b))
 
         var body := StaticBody3D.new()
         body.position = segment.position
@@ -618,6 +619,61 @@ func _add_tree_canopy_layers(parent: Node3D, tree_position: Vector3, canopy_scal
         )
         clump.material_override = _city_material(leaf_colors[(variant + clump_index) % leaf_colors.size()])
         parent.add_child(clump)
+
+
+func _add_asphalt_surface_detail(parent: Node3D, width: float, length: float, seed_value: int = 0) -> void:
+    var patch_dark := _city_material(Color(0.105, 0.112, 0.116))
+    var patch_light := _city_material(Color(0.17, 0.18, 0.18))
+    var crack_material := _city_material(Color(0.075, 0.08, 0.08))
+    for patch_index in range(5):
+        var patch := MeshInstance3D.new()
+        patch.name = "SubtleAsphaltWear"
+        var patch_mesh := BoxMesh.new()
+        patch_mesh.size = Vector3(0.35 + float((patch_index + seed_value) % 3) * 0.22, 0.012, 0.45 + float(patch_index % 2) * 0.28)
+        patch.mesh = patch_mesh
+        var px := -width * 0.34 + float((patch_index * 3 + seed_value) % 7) * width * 0.095
+        var pz := -length * 0.42 + float((patch_index * 5 + seed_value) % 9) * length * 0.105
+        patch.position = Vector3(px, 0.091, pz)
+        patch.material_override = patch_dark if patch_index % 2 == 0 else patch_light
+        parent.add_child(patch)
+
+    if length > 7.0:
+        var repair_strip := MeshInstance3D.new()
+        repair_strip.name = "AsphaltRepairSeam"
+        var seam_mesh := BoxMesh.new()
+        seam_mesh.size = Vector3(0.055, 0.014, minf(length * 0.55, 5.0))
+        repair_strip.mesh = seam_mesh
+        repair_strip.position = Vector3(width * 0.18, 0.094, 0.0)
+        repair_strip.material_override = crack_material
+        parent.add_child(repair_strip)
+
+
+func _add_stone_paving_joints(parent: Node3D, width: float, length: float) -> void:
+    var joint_material := _city_material(Color(0.34, 0.33, 0.30))
+    var across_count := maxi(2, int(width / 1.4))
+    var along_count := maxi(2, int(length / 2.2))
+    for row in range(along_count):
+        var z := -length * 0.5 + float(row + 1) * length / float(along_count + 1)
+        var joint := MeshInstance3D.new()
+        joint.name = "StonePavingJoint"
+        var joint_mesh := BoxMesh.new()
+        joint_mesh.size = Vector3(width * 0.94, 0.012, 0.035)
+        joint.mesh = joint_mesh
+        joint.position = Vector3(0.0, 0.125, z)
+        joint.material_override = joint_material
+        parent.add_child(joint)
+    for col in range(1, across_count):
+        var x := -width * 0.5 + float(col) * width / float(across_count)
+        for row in range(along_count):
+            var z := -length * 0.5 + float(row + 0.5) * length / float(along_count)
+            var joint := MeshInstance3D.new()
+            joint.name = "StonePavingCrossJoint"
+            var joint_mesh := BoxMesh.new()
+            joint_mesh.size = Vector3(0.035, 0.014, length / float(along_count) * 0.88)
+            joint.mesh = joint_mesh
+            joint.position = Vector3(x, 0.13, z)
+            joint.material_override = joint_material
+            parent.add_child(joint)
 
 
 func _add_city_park(center: Vector3, dimensions: Vector2, park_name: String) -> void:
@@ -1428,6 +1484,7 @@ func _add_paveh_road(start: Vector3, finish: Vector3, width: float, material: Ma
     road.mesh = mesh
     road.material_override = material
     road.position = (start + finish) * 0.5 + Vector3(0.0, -0.2, 0.0)
+    _add_stone_paving_joints(road, width, delta.length())
     road.rotation.y = atan2(delta.x, delta.z)
     add_child(road)
 
@@ -2867,6 +2924,7 @@ func _add_village_road(start: Vector3, finish: Vector3, width: float, material: 
         asphalt.mesh = asphalt_mesh
         asphalt.material_override = asphalt_material
         road.add_child(asphalt)
+        _add_asphalt_surface_detail(road, width, local_length, segment_index)
 
         # Thin edge lines help the player read the road at mobile resolution.
         for side in [-1.0, 1.0]:
