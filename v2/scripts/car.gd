@@ -17,6 +17,7 @@ var speed := 0.0
 var engine_rpm := 850.0
 var steering_wheel_mesh: MeshInstance3D
 var front_wheels: Array[MeshInstance3D] = []
+var gear_lever_mesh: MeshInstance3D
 
 const GEAR_LIMITS := [0.0, 12.0, 22.0, 32.0, 42.0, 52.0]
 
@@ -59,6 +60,17 @@ func _physics_process(delta: float) -> void:
     rotation.y -= steering_input * steering_speed * delta * clampf(absf(speed) / 8.0, 0.0, 1.0)
     if is_instance_valid(steering_wheel_mesh):
         steering_wheel_mesh.rotation.z = steering_input * 0.78
+    if is_instance_valid(gear_lever_mesh):
+        var lever_target := Vector3(0.0, 0.0, 0.0)
+        match gear:
+            -1: lever_target = Vector3(-0.10, 0.0, 0.16)
+            0: lever_target = Vector3(0.0, 0.0, 0.0)
+            1: lever_target = Vector3(-0.10, 0.0, -0.12)
+            2: lever_target = Vector3(0.10, 0.0, -0.12)
+            3: lever_target = Vector3(-0.10, 0.0, -0.02)
+            4: lever_target = Vector3(0.10, 0.0, -0.02)
+            5: lever_target = Vector3(0.10, 0.0, 0.10)
+        gear_lever_mesh.position = gear_lever_mesh.position.lerp(Vector3(0.0, 1.10, 0.12) + lever_target, 12.0 * delta)
     for front_wheel in front_wheels:
         front_wheel.rotation.y = -steering_input * 0.38
     var forward := -global_transform.basis.z
@@ -102,6 +114,7 @@ func _build_car_body() -> void:
     _add_box("Dashboard", Vector3(1.42, 0.22, 0.42), Vector3(0.0, 1.08, -1.02), dashboard_material)
     _add_box("InstrumentCluster", Vector3(0.58, 0.16, 0.10), Vector3(-0.38, 1.23, -0.91), wheel_material)
     _add_box("CenterConsole", Vector3(0.30, 0.42, 0.62), Vector3(0.0, 0.92, -0.05), dashboard_material)
+    _add_gear_lever(dashboard_material, wheel_material)
     for x in [-0.48, 0.48]:
         _add_box("FrontSeatBase", Vector3(0.58, 0.18, 0.62), Vector3(x, 0.94, 0.30), seat_material)
         _add_box("FrontSeatBack", Vector3(0.58, 0.72, 0.18), Vector3(x, 1.34, 0.58), seat_material)
@@ -170,4 +183,28 @@ func _add_steering_wheel(material: Material) -> void:
     hub.rotation.x = deg_to_rad(68.0)
     hub.material_override = material
     add_child(hub)
+
+
+func _add_gear_lever(base_material: Material, knob_material: Material) -> void:
+    var lever := MeshInstance3D.new()
+    lever.name = "GearLever"
+    var shaft := CylinderMesh.new()
+    shaft.top_radius = 0.035
+    shaft.bottom_radius = 0.05
+    shaft.height = 0.32
+    lever.mesh = shaft
+    lever.position = Vector3(0.0, 1.10, 0.12)
+    lever.material_override = base_material
+    add_child(lever)
+    gear_lever_mesh = lever
+
+    var knob := MeshInstance3D.new()
+    knob.name = "GearKnob"
+    var knob_shape := SphereMesh.new()
+    knob_shape.radius = 0.095
+    knob_shape.height = 0.19
+    knob.mesh = knob_shape
+    knob.position = Vector3(0.0, 1.28, 0.12)
+    knob.material_override = knob_material
+    add_child(knob)
 
