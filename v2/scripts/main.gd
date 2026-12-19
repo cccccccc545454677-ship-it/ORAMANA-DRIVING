@@ -160,7 +160,42 @@ func _refresh_minimap() -> void:
     if is_instance_valid(minimap_draw):
         minimap_draw.queue_redraw()
 
+
+const SAVE_PATH := "user://oramanat_progress.save"
+var save_status_label: Label
+var save_timer := 0.0
+
+func _save_game_progress() -> void:
+    var data := {
+        "version": 1,
+        "last_city": "جوانرود",
+        "vehicle": PlayerCar.get_save_data() if is_instance_valid(PlayerCar) else {},
+        "saved_at": Time.get_datetime_string_from_system()
+    }
+    var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+    if file:
+        file.store_var(data)
+        file.close()
+
+func _load_game_progress() -> void:
+    if not FileAccess.file_exists(SAVE_PATH):
+        return
+    var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+    if not file:
+        return
+    var data = file.get_var()
+    file.close()
+    if typeof(data) != TYPE_DICTIONARY:
+        return
+    if is_instance_valid(PlayerCar) and data.has("vehicle") and typeof(data.vehicle) == TYPE_DICTIONARY:
+        PlayerCar.load_save_data(data.vehicle)
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+        _save_game_progress()
+
 func _ready() -> void:
+    call_deferred("_load_game_progress")
     _build_minimap()
     _build_hud_panel()
     _create_camera_mode_button()
@@ -1929,5 +1964,9 @@ func _build_garage_building() -> void:
     garage.add_to_group("player_garage")
 
 func _process(delta: float) -> void:
+    save_timer += delta
+    if save_timer >= 30.0:
+        save_timer = 0.0
+        _save_game_progress()
     _refresh_minimap()
     _refresh_professional_hud()
