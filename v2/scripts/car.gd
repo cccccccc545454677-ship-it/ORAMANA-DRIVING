@@ -15,6 +15,8 @@ var clutch_input := 0.0
 var gear := 0 # -1 reverse, 0 neutral, 1..5 forward
 var speed := 0.0
 var engine_rpm := 850.0
+var steering_wheel_mesh: MeshInstance3D
+var front_wheels: Array[MeshInstance3D] = []
 
 const GEAR_LIMITS := [0.0, 12.0, 22.0, 32.0, 42.0, 52.0]
 
@@ -55,6 +57,10 @@ func _physics_process(delta: float) -> void:
 
     speed = clampf(speed, -10.0, max_speed)
     rotation.y -= steering_input * steering_speed * delta * clampf(absf(speed) / 8.0, 0.0, 1.0)
+    if is_instance_valid(steering_wheel_mesh):
+        steering_wheel_mesh.rotation.z = steering_input * 0.78
+    for front_wheel in front_wheels:
+        front_wheel.rotation.y = -steering_input * 0.38
     var forward := -global_transform.basis.z
     velocity.x = forward.x * speed
     velocity.z = forward.z * speed
@@ -116,6 +122,8 @@ func _build_car_body() -> void:
             wheel.position = Vector3(x, 0.42, z)
             wheel.material_override = tire_material
             add_child(wheel)
+            if z < 0.0:
+                front_wheels.append(wheel)
 
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
@@ -143,6 +151,7 @@ func _material(color: Color) -> StandardMaterial3D:
 func _add_steering_wheel(material: Material) -> void:
     var wheel := MeshInstance3D.new()
     wheel.name = "SteeringWheel"
+    steering_wheel_mesh = wheel
     var torus := TorusMesh.new()
     torus.inner_radius = 0.27
     torus.outer_radius = 0.34
