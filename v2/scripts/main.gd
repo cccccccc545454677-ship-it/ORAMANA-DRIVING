@@ -1277,6 +1277,77 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
         crown.material_override = _city_material(Color(0.20, 0.39, 0.22))
         add_child(crown)
 
+    # Small terraced fruit orchards beside village dirt tracks.
+    # A light scatter keeps the scene readable on mobile devices.
+    if not is_town or seed_index % 2 == 0:
+        var orchard_center := center + Vector3(half_span * 1.05, 0.0, -half_span * 0.88)
+        var orchard_soil := MeshInstance3D.new()
+        var soil_mesh := BoxMesh.new()
+        soil_mesh.size = Vector3(22.0, 0.16, 17.0)
+        orchard_soil.mesh = soil_mesh
+        orchard_soil.position = orchard_center + Vector3(0.0, -0.02, 0.0)
+        orchard_soil.material_override = _city_material(Color(0.39, 0.30, 0.20))
+        add_child(orchard_soil)
+
+        # Low dry-stone boundary around the planted plot.
+        for fence_side in range(4):
+            var fence := MeshInstance3D.new()
+            var fence_mesh := BoxMesh.new()
+            if fence_side < 2:
+                fence_mesh.size = Vector3(22.0, 0.65, 0.42)
+                fence.position = orchard_center + Vector3(0.0, 0.34, (-8.5 if fence_side == 0 else 8.5))
+            else:
+                fence_mesh.size = Vector3(0.42, 0.65, 17.0)
+                fence.position = orchard_center + Vector3((-11.0 if fence_side == 2 else 11.0), 0.34, 0.0)
+            fence.mesh = fence_mesh
+            fence.material_override = _city_material(Color(0.48, 0.44, 0.36))
+            add_child(fence)
+
+        var fruit_colors := [
+            Color(0.72, 0.16, 0.10), # apple
+            Color(0.86, 0.58, 0.16), # apricot
+            Color(0.48, 0.62, 0.22)  # pear
+        ]
+        for orchard_row in range(2):
+            for orchard_col in range(3):
+                var tree_pos := orchard_center + Vector3(
+                    -6.5 + float(orchard_col) * 6.5,
+                    0.0,
+                    -4.2 + float(orchard_row) * 8.4
+                )
+                var fruit_trunk := MeshInstance3D.new()
+                var trunk_shape := CylinderMesh.new()
+                trunk_shape.top_radius = 0.16
+                trunk_shape.bottom_radius = 0.25
+                trunk_shape.height = 2.7
+                fruit_trunk.mesh = trunk_shape
+                fruit_trunk.position = tree_pos + Vector3(0.0, 1.35, 0.0)
+                fruit_trunk.material_override = _city_material(Color(0.31, 0.20, 0.12))
+                add_child(fruit_trunk)
+
+                var foliage := MeshInstance3D.new()
+                var foliage_shape := SphereMesh.new()
+                foliage_shape.radial_segments = 8
+                foliage_shape.rings = 5
+                foliage.mesh = foliage_shape
+                foliage.scale = Vector3(1.55, 1.35, 1.55)
+                foliage.position = tree_pos + Vector3(0.0, 3.25, 0.0)
+                foliage.material_override = _city_material(Color(0.20, 0.39, 0.19))
+                add_child(foliage)
+
+                for fruit_index in range(3):
+                    var fruit := MeshInstance3D.new()
+                    var fruit_shape := SphereMesh.new()
+                    fruit_shape.radius = 0.19
+                    fruit.mesh = fruit_shape
+                    fruit.position = tree_pos + Vector3(
+                        -0.72 + float(fruit_index) * 0.68,
+                        3.0 + float((fruit_index + orchard_col) % 2) * 0.48,
+                        0.52 if fruit_index % 2 == 0 else -0.48
+                    )
+                    fruit.material_override = _city_material(fruit_colors[(fruit_index + seed_index) % fruit_colors.size()])
+                    add_child(fruit)
+
     var sign := Label3D.new()
     sign.text = village_name
     sign.font_size = 38 if is_town else 32
