@@ -11,6 +11,7 @@ func _ready() -> void:
     _build_paveh_city()
     _build_ravansar_city()
     _build_salas_city()
+    _build_regional_villages()
     _build_mountain_scenery()
     _spawn_player_car()
     _show_main_menu()
@@ -780,3 +781,186 @@ func _make_salas_building(center: Vector3, dimensions: Vector3, facade: Color, s
         building.add_child(label)
 
     add_child(building)
+
+
+# Procedural first-pass village and small-town clusters from region_map.json.
+func _build_regional_villages() -> void:
+    if not FileAccess.file_exists(MAP_DATA_PATH):
+        push_warning("Regional map data was not found for village generation.")
+        return
+    var parsed = JSON.parse_string(FileAccess.get_file_as_string(MAP_DATA_PATH))
+    if typeof(parsed) != TYPE_DICTIONARY:
+        push_warning("Regional map data is invalid for village generation.")
+        return
+
+    var index := 0
+    for settlement in parsed.get("settlements", []):
+        var settlement_type := str(settlement.get("type", ""))
+        if settlement_type != "village" and settlement_type != "town":
+            continue
+        var coords = settlement.get("position", [0.0, 0.0, 0.0])
+        var center := Vector3(float(coords[0]), float(coords[1]), float(coords[2]))
+        _build_one_village(
+            center,
+            str(settlement.get("name", "روستا")),
+            settlement_type == "town",
+            index
+        )
+        index += 1
+
+func _build_one_village(center: Vector3, village_name: String, is_town: bool, seed_index: int) -> void:
+    var road_material := _city_material(Color(0.18, 0.19, 0.20))
+    var path_material := _city_material(Color(0.48, 0.46, 0.40))
+    var house_colors := [
+        Color(0.76, 0.68, 0.56),
+        Color(0.69, 0.70, 0.64),
+        Color(0.81, 0.75, 0.63),
+        Color(0.65, 0.67, 0.60)
+    ]
+    var half_span := 58.0 if is_town else 38.0
+    var road_width := 7.0 if is_town else 5.5
+
+    # Main village lane and two short access lanes.
+    _add_village_road(
+        center + Vector3(0.0, -0.18, -half_span),
+        center + Vector3(0.0, -0.18, half_span),
+        road_width,
+        road_material
+    )
+    _add_village_road(
+        center + Vector3(-half_span * 0.72, -0.18, 0.0),
+        center + Vector3(half_span * 0.72, -0.18, 0.0),
+        road_width * 0.78,
+        road_material
+    )
+    _add_city_strip(
+        center + Vector3(-half_span * 0.72, 0.0, -half_span * 0.5),
+        center + Vector3(half_span * 0.72, 0.0, -half_span * 0.5),
+        1.0,
+        path_material
+    )
+
+    var house_count := 12 if is_town else 8
+    for i in range(house_count):
+        var side := -1.0 if i % 2 == 0 else 1.0
+        var row := float(i / 2)
+        var x_offset := side * (13.0 + float((i % 3)) * 4.0)
+        var z_offset := -half_span * 0.78 + row * (half_span * 1.48 / maxf(1.0, float((house_count / 2) - 1)))
+        var height := 5.2 + float((i + seed_index) % 3) * 1.0
+        var dimensions := Vector3(11.0 + float(i % 2) * 2.0, height, 9.0)
+        _make_village_house(
+            center + Vector3(x_offset, 0.0, z_offset),
+            dimensions,
+            house_colors[(i + seed_index) % house_colors.size()],
+            village_name,
+            i,
+            is_town and i == 0
+        )
+
+    # A few trees and a small shared square give each settlement a village identity.
+    var square := MeshInstance3D.new()
+    var square_mesh := BoxMesh.new()
+    square_mesh.size = Vector3(13.0, 0.18, 11.0)
+    square.mesh = square_mesh
+    square.position = center + Vector3(half_span * 0.55, 0.02, half_span * 0.48)
+    square.material_override = _city_material(Color(0.48, 0.53, 0.39))
+    add_child(square)
+
+    for tree_index in range(3):
+        var tree_pos := center + Vector3(
+            half_span * 0.55 + float(tree_index - 1) * 4.0,
+            0.0,
+            half_span * 0.48 + 8.0
+        )
+        var trunk := MeshInstance3D.new()
+        var trunk_mesh := CylinderMesh.new()
+        trunk_mesh.top_radius = 0.12
+        trunk_mesh.bottom_radius = 0.2
+        trunk_mesh.height = 2.4
+        trunk.mesh = trunk_mesh
+        trunk.position = tree_pos + Vector3(0.0, 1.2, 0.0)
+        trunk.material_override = _city_material(Color(0.30, 0.20, 0.13))
+        add_child(trunk)
+
+        var crown := MeshInstance3D.new()
+        var crown_mesh := SphereMesh.new()
+        crown_mesh.radial_segments = 7
+        crown_mesh.rings = 4
+        crown.mesh = crown_mesh
+        crown.scale = Vector3(1.7, 2.0, 1.7)
+        crown.position = tree_pos + Vector3(0.0, 3.2, 0.0)
+        crown.material_override = _city_material(Color(0.20, 0.39, 0.22))
+        add_child(crown)
+
+    var sign := Label3D.new()
+    sign.text = village_name
+    sign.font_size = 38 if is_town else 32
+    sign.position = center + Vector3(0.0, 8.0, -half_span - 9.0)
+    sign.modulate = Color(1.0, 0.88, 0.5)
+    sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    add_child(sign)
+
+func _add_village_road(start: Vector3, finish: Vector3, width: float, material: Material) -> void:
+    var delta := finish - start
+    var road := StaticBody3D.new()
+    road.name = "VillageRoad"
+    road.position = (start + finish) * 0.5
+    road.rotation.y = atan2(delta.x, delta.z)
+
+    var mesh := BoxMesh.new()
+    mesh.size = Vector3(width, 0.24, delta.length())
+    var surface := MeshInstance3D.new()
+    surface.mesh = mesh
+    surface.material_override = material
+    road.add_child(surface)
+
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = mesh.size
+    collision.shape = shape
+    road.add_child(collision)
+    add_child(road)
+
+func _make_village_house(center: Vector3, dimensions: Vector3, facade: Color, settlement_name: String, index: int, is_shop: bool) -> void:
+    var house := StaticBody3D.new()
+    house.name = "VillageShop" if is_shop else "VillageHouse"
+    house.position = center + Vector3(0.0, dimensions.y * 0.5, 0.0)
+
+    var body_mesh := BoxMesh.new()
+    body_mesh.size = dimensions
+    var body := MeshInstance3D.new()
+    body.mesh = body_mesh
+    body.material_override = _city_material(facade)
+    house.add_child(body)
+
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = dimensions
+    collision.shape = shape
+    house.add_child(collision)
+
+    var roof_mesh := BoxMesh.new()
+    roof_mesh.size = Vector3(dimensions.x + 0.7, 0.45, dimensions.z + 0.7)
+    var roof := MeshInstance3D.new()
+    roof.mesh = roof_mesh
+    roof.position.y = dimensions.y * 0.5 + 0.23
+    roof.material_override = _city_material(Color(0.38, 0.34, 0.29))
+    house.add_child(roof)
+
+    var window_mesh := BoxMesh.new()
+    window_mesh.size = Vector3(2.0, 1.35, 0.12)
+    var window := MeshInstance3D.new()
+    window.mesh = window_mesh
+    window.position = Vector3(0.0, 0.6, -dimensions.z * 0.5 - 0.08)
+    window.material_override = _city_material(Color(0.13, 0.27, 0.35))
+    house.add_child(window)
+
+    if is_shop:
+        var shop_sign := Label3D.new()
+        shop_sign.text = "فروشگاه"
+        shop_sign.font_size = 18
+        shop_sign.position = Vector3(0.0, 1.9, -dimensions.z * 0.5 - 0.15)
+        shop_sign.modulate = Color(1.0, 0.93, 0.75)
+        house.add_child(shop_sign)
+
+    add_child(house)
