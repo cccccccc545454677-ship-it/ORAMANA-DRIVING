@@ -122,11 +122,48 @@ func _make_car() -> void:
     car.name = "PlayerCar"
     car.position = Vector3(0, 0.8, 8)
     add_child(car)
-    _car_part(car, Vector3(0, 0.25, 0), Vector3(2.0, 0.65, 4.0), Color(0.82, 0.12, 0.08))
-    _car_part(car, Vector3(0, 0.78, -0.25), Vector3(1.55, 0.75, 1.9), Color(0.16, 0.22, 0.27))
-    for x in [-1.05, 1.05]:
-        for z in [-1.25, 1.25]:
-            _car_part(car, Vector3(x, -0.08, z), Vector3(0.35, 0.55, 0.75), Color(0.05, 0.05, 0.05))
+
+    # Independent placeholder sedan body with recognizable Iranian compact-car proportions.
+    _car_part(car, Vector3(0, 0.28, 0), Vector3(1.9, 0.58, 4.05), Color(0.78, 0.08, 0.055))
+    _car_part(car, Vector3(0, 0.72, -0.28), Vector3(1.62, 0.78, 2.05), Color(0.72, 0.08, 0.05))
+    _car_part(car, Vector3(0, 0.78, -0.31), Vector3(1.48, 0.53, 1.82), Color(0.13, 0.2, 0.25))
+    _car_part(car, Vector3(0, 0.22, -2.04), Vector3(1.72, 0.18, 0.12), Color(0.12, 0.12, 0.12))
+    _car_part(car, Vector3(0, 0.22, 2.04), Vector3(1.72, 0.18, 0.12), Color(0.12, 0.12, 0.12))
+
+    # Wheels and simple hubs.
+    for x in [-0.98, 0.98]:
+        for z in [-1.3, 1.3]:
+            var wheel := MeshInstance3D.new()
+            wheel.position = Vector3(x, -0.02, z)
+            wheel.rotation_degrees.z = 90
+            var wheel_mesh := CylinderMesh.new()
+            wheel_mesh.top_radius = 0.38
+            wheel_mesh.bottom_radius = 0.38
+            wheel_mesh.height = 0.24
+            wheel.mesh = wheel_mesh
+            var rubber := StandardMaterial3D.new()
+            rubber.albedo_color = Color(0.035, 0.035, 0.04)
+            wheel.material_override = rubber
+            car.add_child(wheel)
+            var hub := MeshInstance3D.new()
+            hub.position = Vector3(x * 1.13, -0.02, z)
+            hub.rotation_degrees.z = 90
+            var hub_mesh := CylinderMesh.new()
+            hub_mesh.top_radius = 0.18
+            hub_mesh.bottom_radius = 0.18
+            hub_mesh.height = 0.25
+            hub.mesh = hub_mesh
+            var metal := StandardMaterial3D.new()
+            metal.albedo_color = Color(0.62, 0.64, 0.67)
+            hub.material_override = metal
+            car.add_child(hub)
+
+    # Headlights and rear lamps.
+    _car_part(car, Vector3(-0.62, 0.34, -2.08), Vector3(0.42, 0.18, 0.08), Color(1.0, 0.92, 0.68))
+    _car_part(car, Vector3(0.62, 0.34, -2.08), Vector3(0.42, 0.18, 0.08), Color(1.0, 0.92, 0.68))
+    _car_part(car, Vector3(-0.62, 0.34, 2.08), Vector3(0.42, 0.2, 0.08), Color(0.8, 0.015, 0.01))
+    _car_part(car, Vector3(0.62, 0.34, 2.08), Vector3(0.42, 0.2, 0.08), Color(0.8, 0.015, 0.01))
+
     var shape := CollisionShape3D.new()
     var box_shape := BoxShape3D.new()
     box_shape.size = Vector3(2.0, 1.1, 4.0)
