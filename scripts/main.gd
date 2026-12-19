@@ -194,7 +194,20 @@ func _box(label: String, pos: Vector3, size: Vector3, color: Color, collision: b
     mesh.material_override = mat
     body.add_child(mesh)
     if collision:
-        var shape := CollisionShape3D.new()
+        # Extra independent details for a more finished compact sedan appearance.
+    _car_part(car, Vector3(-0.84, 0.9, -0.55), Vector3(0.08, 0.38, 0.72), Color(0.08, 0.13, 0.17))
+    _car_part(car, Vector3(0.84, 0.9, -0.55), Vector3(0.08, 0.38, 0.72), Color(0.08, 0.13, 0.17))
+    _car_part(car, Vector3(-0.99, 0.72, -0.72), Vector3(0.28, 0.16, 0.32), Color(0.12, 0.12, 0.13))
+    _car_part(car, Vector3(0.99, 0.72, -0.72), Vector3(0.28, 0.16, 0.32), Color(0.12, 0.12, 0.13))
+    _car_part(car, Vector3(0.0, 0.28, -2.12), Vector3(0.82, 0.22, 0.07), Color(0.12, 0.13, 0.14))
+    _car_part(car, Vector3(0.0, 0.28, 2.12), Vector3(0.82, 0.2, 0.07), Color(0.82, 0.82, 0.76))
+    for side in [-1.0, 1.0]:
+        _car_part(car, Vector3(side * 0.97, 0.45, -0.45), Vector3(0.06, 0.06, 0.42), Color(0.9, 0.72, 0.12))
+        _car_part(car, Vector3(side * 0.97, 0.45, 0.62), Vector3(0.06, 0.06, 0.42), Color(0.9, 0.72, 0.12))
+        _car_part(car, Vector3(side * 0.97, 0.88, 0.15), Vector3(0.08, 0.36, 1.25), Color(0.1, 0.16, 0.2))
+    _car_part(car, Vector3(0.0, 0.43, -2.13), Vector3(0.72, 0.12, 0.05), Color(0.22, 0.22, 0.22))
+
+    var shape := CollisionShape3D.new()
         var box_shape := BoxShape3D.new()
         box_shape.size = size
         shape.shape = box_shape
