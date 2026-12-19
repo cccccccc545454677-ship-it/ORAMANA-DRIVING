@@ -32,6 +32,8 @@ var _brake_lamp_nodes: Array[MeshInstance3D] = []
 var _indicator_nodes: Array[MeshInstance3D] = []
 var vehicle_model_name := "پراید"
 var vehicle_health := 100.0
+var _damage_visuals: Array[MeshInstance3D] = []
+var _damage_level := 0
 var mission_coins := 0
 var fuel_liters := 35.0
 const FUEL_CAPACITY := 45.0
@@ -412,6 +414,7 @@ func _build_car_body() -> void:
     _build_lights()
     _build_exterior_details(body_material, glass_material, tire_material, trim_material)
     _build_openable_doors(body_material, glass_material, trim_material)
+    _build_damage_visuals()
     match vehicle_model_name:
         "پیکان وانت":
             _build_peykan_pickup_details(body_material, glass_material, trim_material)
@@ -977,11 +980,50 @@ func repair_vehicle() -> bool:
     for garage in get_tree().get_nodes_in_group("repair_garages"):
         if is_instance_valid(garage) and global_position.distance_to(garage.global_position) <= 18.0:
             vehicle_health = 100.0
+            _update_damage_visuals()
             return true
     return false
 
 func apply_vehicle_damage(amount: float) -> void:
     vehicle_health = clampf(vehicle_health - maxf(amount, 0.0), 0.0, 100.0)
+    _update_damage_visuals()
+
+func _build_damage_visuals() -> void:
+    _damage_visuals.clear()
+    var dent_material := _material(Color(0.12, 0.13, 0.14))
+    var scratch_material := _material(Color(0.32, 0.30, 0.27))
+    var damage_specs = [
+        ["FrontDent", Vector3(0.62, 0.16, 0.045), Vector3(0.38, 0.67, -1.94), dent_material],
+        ["FrontScratch", Vector3(0.48, 0.025, 0.018), Vector3(-0.34, 0.91, -1.96), scratch_material],
+        ["RearDent", Vector3(0.58, 0.15, 0.045), Vector3(-0.30, 0.68, 1.94), dent_material],
+        ["LeftDoorDent", Vector3(0.035, 0.20, 0.48), Vector3(-0.965, 0.78, 0.12), dent_material],
+        ["RightDoorDent", Vector3(0.035, 0.20, 0.48), Vector3(0.965, 0.78, 0.12), dent_material],
+        ["LeftSideScratch", Vector3(0.025, 0.025, 0.72), Vector3(-0.98, 0.91, -0.15), scratch_material],
+        ["RightSideScratch", Vector3(0.025, 0.025, 0.72), Vector3(0.98, 0.91, -0.15), scratch_material]
+    ]
+    for spec in damage_specs:
+        var visual := MeshInstance3D.new()
+        visual.name = str(spec[0])
+        var mesh := BoxMesh.new()
+        mesh.size = spec[1]
+        visual.mesh = mesh
+        visual.position = spec[2]
+        visual.material_override = spec[3]
+        visual.visible = false
+        add_child(visual)
+        _damage_visuals.append(visual)
+
+func _update_damage_visuals() -> void:
+    var new_level := 0
+    if vehicle_health <= 75.0:
+        new_level = 1
+    if vehicle_health <= 50.0:
+        new_level = 2
+    if vehicle_health <= 25.0:
+        new_level = 3
+    _damage_level = new_level
+    for i in range(_damage_visuals.size()):
+        _damage_visuals[i].visible = i < _damage_level * 2 and vehicle_health < 100.0
 
 
 func add_mission_reward(amount: int) -> void:
