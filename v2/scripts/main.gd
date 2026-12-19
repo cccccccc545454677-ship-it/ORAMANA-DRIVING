@@ -837,6 +837,70 @@ func _add_market_shop(center: Vector3, shop_name: String, shop_color: Color) -> 
     shop.add_child(sign)
     add_child(shop)
 
+func _add_service_station(center: Vector3, station_name: String, station_color: Color) -> void:
+    var station := StaticBody3D.new()
+    station.name = "RoadsideServiceStation"
+    station.position = center
+
+    var forecourt := MeshInstance3D.new()
+    var forecourt_mesh := BoxMesh.new()
+    forecourt_mesh.size = Vector3(24.0, 0.18, 19.0)
+    forecourt.mesh = forecourt_mesh
+    forecourt.position.y = 0.08
+    forecourt.material_override = _city_material(Color(0.35, 0.36, 0.34))
+    station.add_child(forecourt)
+
+    var building := MeshInstance3D.new()
+    var building_mesh := BoxMesh.new()
+    building_mesh.size = Vector3(9.0, 5.0, 7.0)
+    building.mesh = building_mesh
+    building.position = Vector3(-6.0, 2.5, 5.0)
+    building.material_override = _city_material(Color(0.73, 0.68, 0.57))
+    station.add_child(building)
+
+    var roof := MeshInstance3D.new()
+    var roof_mesh := BoxMesh.new()
+    roof_mesh.size = Vector3(10.0, 0.45, 8.0)
+    roof.mesh = roof_mesh
+    roof.position = Vector3(-6.0, 5.2, 5.0)
+    roof.material_override = _city_material(Color(0.30, 0.31, 0.31))
+    station.add_child(roof)
+
+    var canopy := MeshInstance3D.new()
+    var canopy_mesh := BoxMesh.new()
+    canopy_mesh.size = Vector3(13.0, 0.55, 8.0)
+    canopy.mesh = canopy_mesh
+    canopy.position = Vector3(5.0, 4.3, -2.0)
+    canopy.material_override = _city_material(station_color)
+    station.add_child(canopy)
+
+    for post_x in [0.0, 10.0]:
+        for post_z in [-5.0, 1.0]:
+            var post := MeshInstance3D.new()
+            var post_mesh := BoxMesh.new()
+            post_mesh.size = Vector3(0.35, 4.0, 0.35)
+            post.mesh = post_mesh
+            post.position = Vector3(5.0 + post_x - 5.0, 2.0, post_z)
+            post.material_override = _city_material(Color(0.68, 0.68, 0.64))
+            station.add_child(post)
+
+    for pump_x in [2.0, 7.0]:
+        var pump := MeshInstance3D.new()
+        var pump_mesh := BoxMesh.new()
+        pump_mesh.size = Vector3(1.0, 1.8, 0.8)
+        pump.mesh = pump_mesh
+        pump.position = Vector3(pump_x, 1.0, -2.0)
+        pump.material_override = _city_material(Color(0.82, 0.82, 0.77))
+        station.add_child(pump)
+
+    var sign := Label3D.new()
+    sign.text = station_name
+    sign.font_size = 26
+    sign.position = Vector3(0.0, 7.0, 8.0)
+    sign.modulate = Color(1.0, 0.92, 0.72)
+    station.add_child(sign)
+    add_child(station)
+
 func _build_javanrud_city() -> void:
     var asphalt := _city_material(Color(0.13, 0.14, 0.15))
     var sidewalk := _city_material(Color(0.57, 0.57, 0.53))
@@ -982,6 +1046,8 @@ func _build_javanrud_city() -> void:
     _add_market_shop(Vector3(-150.0, 0.0, -55.0), "میوه‌فروشی", Color(0.70, 0.73, 0.53))
     _add_market_shop(Vector3(-150.0, 0.0, -75.0), "نانوایی", Color(0.78, 0.64, 0.45))
     _add_market_shop(Vector3(-150.0, 0.0, -95.0), "ابزارفروشی", Color(0.63, 0.68, 0.70))
+
+    _add_service_station(Vector3(145.0, 0.0, -30.0), "جایگاه خدمات جاده‌ای", Color(0.70, 0.16, 0.12))
 
     var sign := Label3D.new()
     sign.text = "جوانرود"
@@ -1224,6 +1290,8 @@ func _build_paveh_city() -> void:
     _add_market_shop(Vector3(-430.0, 8.0, -315.0), "نانوایی", Color(0.78, 0.64, 0.45))
     _add_market_shop(Vector3(-430.0, 8.0, -335.0), "صنایع‌دستی", Color(0.63, 0.68, 0.70))
 
+    _add_service_station(Vector3(-80.0, 8.0, -355.0), "جایگاه خدمات کوهستان", Color(0.18, 0.36, 0.62))
+
     var town_label := Label3D.new()
     town_label.text = "پاوه"
     town_label.font_size = 68
@@ -1460,6 +1528,8 @@ func _build_ravansar_city() -> void:
     _add_market_shop(Vector3(445.0, 0.0, 310.0), "میوه‌فروشی", Color(0.70, 0.73, 0.53))
     _add_market_shop(Vector3(445.0, 0.0, 330.0), "نانوایی", Color(0.78, 0.64, 0.45))
     _add_market_shop(Vector3(445.0, 0.0, 350.0), "ابزارفروشی", Color(0.63, 0.68, 0.70))
+
+    _add_service_station(Vector3(430.0, 0.0, 230.0), "خدمات بین‌راهی", Color(0.18, 0.43, 0.28))
 
     var town_label := Label3D.new()
     town_label.text = "روانسر"
@@ -1704,6 +1774,8 @@ func _build_salas_city() -> void:
     _add_market_shop(Vector3(-445.0, 0.0, 200.0), "میوه‌فروشی", Color(0.70, 0.73, 0.53))
     _add_market_shop(Vector3(-445.0, 0.0, 220.0), "نانوایی", Color(0.78, 0.64, 0.45))
     _add_market_shop(Vector3(-445.0, 0.0, 240.0), "لوازم‌یدکی", Color(0.63, 0.68, 0.70))
+
+    _add_service_station(Vector3(-170.0, 0.0, 180.0), "جایگاه خدمات", Color(0.65, 0.37, 0.14))
 
     var town_label := Label3D.new()
     town_label.text = "ثلاث باباجانی"
