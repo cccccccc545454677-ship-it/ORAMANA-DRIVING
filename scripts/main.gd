@@ -24,6 +24,8 @@ var traffic_cars: Array[Node3D] = []
 var engine_player: AudioStreamPlayer
 var engine_playback: AudioStreamGeneratorPlayback
 var audio_phase := 0.0
+var horn_phase := 0.0
+var engine_frequency_smoothed := 55.0
 var horn_active := false
 var world_environment: WorldEnvironment
 var sun_light: DirectionalLight3D
@@ -492,24 +494,36 @@ func _make_audio() -> void:
     engine_player.play()
     engine_playback = engine_player.get_stream_playback() as AudioStreamGeneratorPlayback
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
     var label := get_node_or_null("CanvasLayer/SpeedLabel")
     if label:
         label.text = "سرعت: %d" % int(abs(speed) * 3.6)
     _update_mission()
-    if engine_playback != null:
-        var sample_rate := 22050.0
-        var engine_frequency := 48.0 + abs(speed) * 2.2
-        for i in range(256):
-            if not engine_playback.can_push_buffer(1):
-                break
-            var sample := sin(audio_phase) * 0.055
-            if horn_active:
-                sample += sin(audio_phase * 8.2) * 0.12 + sin(audio_phase * 10.3) * 0.08
-            audio_phase += TAU * engine_frequency / sample_rate
-            if audio_phase > TAU:
-                audio_phase = fmod(audio_phase, TAU)
-            engine_playback.push_frame(Vector2(sample, sample))
+    if engine_playback == null:
+        return
+    var throttle := 1.0 if touch_accel or Input.is_action_pressed("ui_up") else 0.0
+    var target_frequency := 48.0 + abs(speed) * 3.0 + throttle * 24.0
+    engine_frequency_smoothed = lerpf(engine_frequency_smoothed, target_frequency, clampf(delta * 5.0, 0.0, 1.0))
+    var sample_rate := 22050.0
+    var frames := 256
+    if not engine_playback.can_push_buffer(frames):
+        return
+    for i in range(frames):
+        var fundamental := sin(audio_phase)
+        var second_harmonic := sin(audio_phase * 2.0) * 0.32
+        var third_harmonic := sin(audio_phase * 3.0) * 0.14
+        var engine_sample := (fundamental + second_harmonic + third_harmonic) * 0.035
+        var horn_sample := 0.0
+        if horn_active:
+            horn_sample = sin(horn_phase) * 0.11 + sin(horn_phase * 1.26) * 0.075
+            horn_phase += TAU * 410.0 / sample_rate
+            if horn_phase > TAU:
+                horn_phase = fmod(horn_phase, TAU)
+        var sample := clampf(engine_sample + horn_sample, -0.8, 0.8)
+        audio_phase += TAU * engine_frequency_smoothed / sample_rate
+        if audio_phase > TAU:
+            audio_phase = fmod(audio_phase, TAU)
+        engine_playback.push_frame(Vector2(sample, sample))
 
 func _update_mission() -> void:
     if car == null or mission_complete or mission_label == null:
