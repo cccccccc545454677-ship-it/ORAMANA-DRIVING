@@ -190,3 +190,10 @@ func _spawn_player_car() -> void:
     controls.set_script(controls_script)
     controls.car = car
     add_child(controls)
+
+
+    var dashboard_script = load("res://scripts/dashboard.gd")
+    var dashboard = CanvasLayer.new()
+    dashboard.set_script(dashboard_script)
+    dashboard.car = car
+    add_child(dashboard)
