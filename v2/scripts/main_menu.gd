@@ -424,7 +424,7 @@ func _set_volume(value: float) -> void:
     settings["volume"] = value
     var bus := AudioServer.get_bus_index("Master")
     if bus >= 0:
-        AudioServer.set_bus_volume_linear(bus, maxf(value, 0.001))
+        AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(value, 0.001)))
         AudioServer.set_bus_mute(bus, value <= 0.001)
 
 func _set_shadows(enabled: bool) -> void:
