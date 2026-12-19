@@ -37,6 +37,9 @@ var _fuel_warning_clock := 0.0
 var engine_audio_player: AudioStreamPlayer3D
 var engine_audio_generator: AudioStreamGeneratorPlayback
 var engine_audio_phase := 0.0
+var effect_audio_player: AudioStreamPlayer3D
+var horn_active := false
+var skid_sound_clock := 0.0
 
 func apply_vehicle_profile(model_name: String, power: float, speed_limit: float, steering: float) -> void:
     vehicle_model_name = model_name
@@ -49,10 +52,12 @@ const GEAR_LIMITS := [0.0, 12.0, 22.0, 32.0, 42.0, 52.0]
 func _ready() -> void:
     _build_car_body()
     _setup_engine_audio()
+    _setup_effect_audio()
     floor_snap_length = 0.35
 
 func _physics_process(delta: float) -> void:
     _update_engine_audio(delta)
+    _update_tire_effects(delta)
     var clutch_engaged := clutch_input > 0.5
     var gear_limit := 0.0
     if gear > 0:
@@ -430,3 +435,54 @@ func _update_engine_audio(delta: float) -> void:
         var pulse := sin(engine_audio_phase * 0.5) * 0.12
         var sample := (fundamental + harmonic + pulse) * amplitude
         engine_audio_generator.push_frame(Vector2(sample, sample))
+
+
+func _setup_effect_audio() -> void:
+    effect_audio_player = AudioStreamPlayer3D.new()
+    effect_audio_player.name = "VehicleEffectsAudio"
+    effect_audio_player.max_distance = 48.0
+    effect_audio_player.unit_size = 7.0
+    add_child(effect_audio_player)
+
+func _play_effect_sound(frequency: float, duration: float, volume: float, tone: String) -> void:
+    if not is_instance_valid(effect_audio_player):
+        return
+    var generator := AudioStreamGenerator.new()
+    generator.mix_rate = 22050.0
+    generator.buffer_length = maxf(duration + 0.05, 0.12)
+    effect_audio_player.stream = generator
+    effect_audio_player.play()
+    var playback := effect_audio_player.get_stream_playback() as AudioStreamGeneratorPlayback
+    if not is_instance_valid(playback):
+        return
+    var count := int(22050.0 * duration)
+    var phase := 0.0
+    for i in range(mini(count, playback.get_frames_available())):
+        var t := float(i) / 22050.0
+        var envelope := 1.0 - float(i) / float(maxi(count, 1))
+        var sample := 0.0
+        if tone == "horn":
+            sample = sin(phase) * 0.7 + sin(phase * 1.5) * 0.3
+        elif tone == "brake":
+            sample = (randf() * 2.0 - 1.0) * 0.45
+        else:
+            sample = sin(phase) * 0.4 + (randf() * 2.0 - 1.0) * 0.35
+        playback.push_frame(Vector2(sample * volume * envelope, sample * volume * envelope))
+        phase += TAU * frequency / 22050.0
+
+func honk() -> void:
+    if not horn_active:
+        horn_active = true
+        _play_effect_sound(420.0, 0.65, 0.22, "horn")
+
+func stop_honk() -> void:
+    horn_active = false
+
+func play_brake_sound() -> void:
+    _play_effect_sound(180.0, 0.22, 0.14, "brake")
+
+func _update_tire_effects(delta: float) -> void:
+    skid_sound_clock = maxf(0.0, skid_sound_clock - delta)
+    if skid_sound_clock == 0.0 and absf(speed) > 13.0 and (absf(steering_input) > 0.65 or handbrake_input):
+        _play_effect_sound(950.0, 0.3, 0.12, "skid")
+        skid_sound_clock = 0.55
