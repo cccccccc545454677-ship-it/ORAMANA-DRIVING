@@ -19,9 +19,41 @@ const UPGRADE_COSTS := {"engine": [5000, 9000, 15000], "tires": [3500, 6500, 100
 
 func _ready() -> void:
     _load_settings()
+    var car := get_parent().get_node_or_null("PlayerCar")
+    if is_instance_valid(car):
+        if int(car.mission_coins) == 0 and coins > 0:
+            car.mission_coins = coins
+        coins = int(car.mission_coins)
     _build_menu()
 
+func _refresh_wallet() -> void:
+    var car := get_parent().get_node_or_null("PlayerCar")
+    if is_instance_valid(car):
+        coins = maxi(0, int(car.mission_coins))
+
+func _set_wallet_balance(value: int) -> void:
+    coins = maxi(0, value)
+    var car := get_parent().get_node_or_null("PlayerCar")
+    if is_instance_valid(car):
+        car.mission_coins = coins
+    _save_settings()
+
+func _spend_wallet(amount: int) -> bool:
+    _refresh_wallet()
+    if amount <= 0 or coins < amount:
+        return false
+    var car := get_parent().get_node_or_null("PlayerCar")
+    if is_instance_valid(car) and car.has_method("spend_coins"):
+        if not car.spend_coins(amount):
+            return false
+        coins = int(car.mission_coins)
+    else:
+        coins -= amount
+    _save_settings()
+    return true
+
 func _make_base(title_text: String) -> VBoxContainer:
+    _refresh_wallet()
     if is_instance_valid(root_control):
         root_control.queue_free()
     root_control = Control.new()
@@ -74,6 +106,8 @@ func _show_parking() -> void:
     for model_name in VEHICLE_PROFILES.keys():
         if bool(owned_vehicles.get(model_name, false)):
             _add_button(layout, "انتخاب " + model_name, _select_vehicle.bind(model_name))
+            if model_name != "پراید":
+                _add_button(layout, "فروش " + model_name + " — " + str(int(VEHICLE_PRICES[model_name] * 0.7)) + " سکه", _sell_vehicle.bind(model_name))
         else:
             _add_button(layout, "خرید " + model_name + " — " + str(VEHICLE_PRICES[model_name]) + " سکه", _buy_vehicle.bind(model_name))
     _add_label(layout, "رنگ بدنه")
@@ -88,13 +122,24 @@ func _buy_vehicle(model_name: String) -> void:
     if not VEHICLE_PRICES.has(model_name) or bool(owned_vehicles.get(model_name, false)):
         return
     var price: int = VEHICLE_PRICES[model_name]
-    if coins < price:
+    if not _spend_wallet(price):
         _show_parking()
         return
-    coins -= price
     owned_vehicles[model_name] = true
     selected_vehicle = model_name
     _save_settings()
+    _show_parking()
+
+func _sell_vehicle(model_name: String) -> void:
+    if model_name == "پراید" or not bool(owned_vehicles.get(model_name, false)):
+        return
+    var sale_price := int(VEHICLE_PRICES[model_name] * 0.7)
+    owned_vehicles[model_name] = false
+    if selected_vehicle == model_name:
+        selected_vehicle = "پراید"
+        selected_color = VEHICLE_PROFILES["پراید"]["paint"]
+        _apply_vehicle_to_player()
+    _set_wallet_balance(coins + sale_price)
     _show_parking()
 
 func _select_vehicle(model_name: String) -> void:
@@ -155,7 +200,9 @@ func _garage_wash() -> void:
     if coins < 300:
         _show_garage()
         return
-    coins -= 300
+    if not _spend_wallet(300):
+        _show_garage()
+        return
     var car := get_parent().get_node_or_null("PlayerCar")
     if car:
         _paint_car(car)
@@ -166,7 +213,9 @@ func _garage_repair() -> void:
     if coins < 1200:
         _show_garage()
         return
-    coins -= 1200
+    if not _spend_wallet(1200):
+        _show_garage()
+        return
     var car := get_parent().get_node_or_null("PlayerCar")
     if car:
         car.vehicle_health = 100.0
@@ -177,7 +226,9 @@ func _garage_refuel() -> void:
     if coins < 800:
         _show_garage()
         return
-    coins -= 800
+    if not _spend_wallet(800):
+        _show_garage()
+        return
     var car := get_parent().get_node_or_null("PlayerCar")
     if car:
         car.fuel_liters = car.FUEL_CAPACITY
@@ -217,7 +268,9 @@ func _buy_upgrade(key: String) -> void:
     if coins < cost:
         _show_upgrades()
         return
-    coins -= cost
+    if not _spend_wallet(cost):
+        _show_upgrades()
+        return
     upgrades[key] = level + 1
     _apply_vehicle_to_player()
     _save_settings()
@@ -270,6 +323,7 @@ func _set_steering(value: float) -> void:
 
 func _save_settings() -> void:
     var config := ConfigFile.new()
+    _refresh_wallet()
     config.set_value("player", "coins", coins)
     config.set_value("player", "owned_vehicles", owned_vehicles)
     config.set_value("player", "upgrades", upgrades)
