@@ -17,12 +17,17 @@ var touch_clutch := false
 var current_gear := 1
 var gear_limits := [0.0, 12.0, 22.0, 32.0, 42.0, 52.0]
 var traffic_cars: Array[Node3D] = []
+var engine_player: AudioStreamPlayer
+var engine_playback: AudioStreamGeneratorPlayback
+var audio_phase := 0.0
+var horn_active := false
 
 func _ready() -> void:
     _make_world()
     _make_car()
     _make_camera()
     _make_hud()
+    _make_audio()
 
 func _physics_process(delta: float) -> void:
     if car == null:
@@ -182,7 +187,7 @@ func _make_world() -> void:
         _box("Shop awning", Vector3(-15.0, 2.2, zpos - 4.1), Vector3(5.5, 0.22, 0.35), Color(0.65, 0.12, 0.08), false)
 
 func _box(label: String, pos: Vector3, size: Vector3, color: Color, collision: bool) -> void:
-    var body: StaticBody3D = StaticBody3D.new() if collision else StaticBody3D.new()
+    var body := StaticBody3D.new()
     body.name = label
     body.position = pos
     var mesh := MeshInstance3D.new()
@@ -194,20 +199,7 @@ func _box(label: String, pos: Vector3, size: Vector3, color: Color, collision: b
     mesh.material_override = mat
     body.add_child(mesh)
     if collision:
-        # Extra independent details for a more finished compact sedan appearance.
-    _car_part(car, Vector3(-0.84, 0.9, -0.55), Vector3(0.08, 0.38, 0.72), Color(0.08, 0.13, 0.17))
-    _car_part(car, Vector3(0.84, 0.9, -0.55), Vector3(0.08, 0.38, 0.72), Color(0.08, 0.13, 0.17))
-    _car_part(car, Vector3(-0.99, 0.72, -0.72), Vector3(0.28, 0.16, 0.32), Color(0.12, 0.12, 0.13))
-    _car_part(car, Vector3(0.99, 0.72, -0.72), Vector3(0.28, 0.16, 0.32), Color(0.12, 0.12, 0.13))
-    _car_part(car, Vector3(0.0, 0.28, -2.12), Vector3(0.82, 0.22, 0.07), Color(0.12, 0.13, 0.14))
-    _car_part(car, Vector3(0.0, 0.28, 2.12), Vector3(0.82, 0.2, 0.07), Color(0.82, 0.82, 0.76))
-    for side in [-1.0, 1.0]:
-        _car_part(car, Vector3(side * 0.97, 0.45, -0.45), Vector3(0.06, 0.06, 0.42), Color(0.9, 0.72, 0.12))
-        _car_part(car, Vector3(side * 0.97, 0.45, 0.62), Vector3(0.06, 0.06, 0.42), Color(0.9, 0.72, 0.12))
-        _car_part(car, Vector3(side * 0.97, 0.88, 0.15), Vector3(0.08, 0.36, 1.25), Color(0.1, 0.16, 0.2))
-    _car_part(car, Vector3(0.0, 0.43, -2.13), Vector3(0.72, 0.12, 0.05), Color(0.22, 0.22, 0.22))
-
-    var shape := CollisionShape3D.new()
+        var shape := CollisionShape3D.new()
         var box_shape := BoxShape3D.new()
         box_shape.size = size
         shape.shape = box_shape
@@ -331,6 +323,7 @@ func _make_hud() -> void:
     _touch_button(controls, "کلاچ", "clutch")
     _touch_button(controls, "دنده +", "gear_up")
     _touch_button(controls, "دنده -", "gear_down")
+    _touch_button(controls, "بوق", "horn")
 
     set_process(true)
     speed_label.set_meta("hud_speed", true)
@@ -361,8 +354,35 @@ func _touch_button(parent: HBoxContainer, caption: String, action: String) -> vo
             button.pressed.connect(func(): current_gear = mini(current_gear + 1, 5))
         "gear_down":
             button.pressed.connect(func(): current_gear = maxi(current_gear - 1, 1))
+        "horn":
+            button.button_down.connect(func(): horn_active = true)
+            button.button_up.connect(func(): horn_active = false)
+
+func _make_audio() -> void:
+    engine_player = AudioStreamPlayer.new()
+    var generator := AudioStreamGenerator.new()
+    generator.mix_rate = 22050.0
+    generator.buffer_length = 0.15
+    engine_player.stream = generator
+    engine_player.volume_db = -10.0
+    add_child(engine_player)
+    engine_player.play()
+    engine_playback = engine_player.get_stream_playback() as AudioStreamGeneratorPlayback
 
 func _process(_delta: float) -> void:
     var label := get_node_or_null("CanvasLayer/SpeedLabel")
     if label:
         label.text = "سرعت: %d" % int(abs(speed) * 3.6)
+    if engine_playback != null:
+        var sample_rate := 22050.0
+        var engine_frequency := 48.0 + abs(speed) * 2.2
+        for i in range(256):
+            if not engine_playback.can_push_buffer(1):
+                break
+            var sample := sin(audio_phase) * 0.055
+            if horn_active:
+                sample += sin(audio_phase * 8.2) * 0.12 + sin(audio_phase * 10.3) * 0.08
+            audio_phase += TAU * engine_frequency / sample_rate
+            if audio_phase > TAU:
+                audio_phase = fmod(audio_phase, TAU)
+            engine_playback.push_frame(Vector2(sample, sample))
