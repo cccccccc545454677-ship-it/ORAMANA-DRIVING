@@ -39,33 +39,48 @@ var steering_wheel_node: Node3D
 var gear_lever_node: Node3D
 var gear_lever_home := Vector3.ZERO
 var steering_visual_angle := 0.0
+var pedal_hinges: Array[Node3D] = []
 
 func _find_cabin_controls() -> void:
-    var cabin := get_node_or_null("Cabin") as Node3D
-    if not is_instance_valid(cabin):
-        return
-    steering_wheel_node = cabin.find_child("SteeringWheel", true, false) as Node3D
-    gear_lever_node = cabin.find_child("GearLever", true, false) as Node3D
+    steering_wheel_node = steering_wheel_mesh as Node3D
+    gear_lever_node = gear_lever_mesh as Node3D
     if is_instance_valid(gear_lever_node):
         gear_lever_home = gear_lever_node.position
+    pedal_hinges.clear()
+    var cabin := get_node_or_null("Cabin") as Node3D
+    if is_instance_valid(cabin):
+        for pedal_name in ["ClutchPedalHinge", "BrakePedalHinge", "ThrottlePedalHinge"]:
+            var pedal := cabin.find_child(pedal_name, true, false) as Node3D
+            if is_instance_valid(pedal):
+                pedal_hinges.append(pedal)
 
 func _animate_cabin_controls(delta: float) -> void:
     if is_instance_valid(steering_wheel_node):
-        var target_angle := -steering_input * 0.72
+        var target_angle := -steering_input * 1.05
         steering_visual_angle = lerpf(steering_visual_angle, target_angle, minf(delta * 9.0, 1.0))
         steering_wheel_node.rotation.z = steering_visual_angle
     if is_instance_valid(gear_lever_node):
         var target := gear_lever_home
-        if current_gear == 0:
+        if gear == 0:
             target.x -= 0.10
-        elif current_gear < 0:
+        elif gear < 0:
             target.z += 0.11
         else:
-            target.x += float(current_gear - 1) * 0.035
+            target.x += float(gear - 1) * 0.035
             target.z -= 0.08
-        if clutch_input:
+        if clutch_input > 0.5:
             target.y += 0.025
         gear_lever_node.position = gear_lever_node.position.lerp(target, minf(delta * 12.0, 1.0))
+    for i in range(pedal_hinges.size()):
+        var amount := 0.0
+        if i == 0:
+            amount = clutch_input
+        elif i == 1:
+            amount = 1.0 if brake_input else 0.0
+        else:
+            amount = throttle_input
+        var target_rotation := -amount * 0.32
+        pedal_hinges[i].rotation.x = lerpf(pedal_hinges[i].rotation.x, target_rotation, minf(delta * 14.0, 1.0))
 
 var engine_audio_player: AudioStreamPlayer3D
 var engine_audio_generator: AudioStreamGeneratorPlayback
@@ -261,10 +276,29 @@ func _build_detailed_cabin() -> void:
     door_mesh.size = Vector3(0.08, 0.42, 1.1)
     for side in [-1.0, 1.0]:
         _add_cabin_detail(cabin, "DoorTrim" + str(side), door_mesh, Vector3(side * 0.86, 0.60, 0.05), trim_mat)
-    var pedal_mesh := BoxMesh.new()
-    pedal_mesh.size = Vector3(0.12, 0.04, 0.20)
+    # Three separate hinged pedals: clutch, brake and accelerator.
+    var pedal_names := ["ClutchPedalHinge", "BrakePedalHinge", "ThrottlePedalHinge"]
     for i in range(3):
-        _add_cabin_detail(cabin, "Pedal" + str(i), pedal_mesh, Vector3(-0.34 + float(i) * 0.18, 0.24, -0.67), dark_mat)
+        var hinge := Node3D.new()
+        hinge.name = pedal_names[i]
+        hinge.position = Vector3(-0.34 + float(i) * 0.18, 0.255, -0.67)
+        cabin.add_child(hinge)
+        var pedal_mesh := BoxMesh.new()
+        pedal_mesh.size = Vector3(0.12, 0.035, 0.19)
+        var pedal_plate := MeshInstance3D.new()
+        pedal_plate.name = "PedalPlate"
+        pedal_plate.mesh = pedal_mesh
+        pedal_plate.position = Vector3(0.0, 0.0, -0.075)
+        pedal_plate.material_override = dark_mat
+        hinge.add_child(pedal_plate)
+        var pedal_face := BoxMesh.new()
+        pedal_face.size = Vector3(0.105, 0.018, 0.13)
+        var grip := MeshInstance3D.new()
+        grip.name = "PedalGrip"
+        grip.mesh = pedal_face
+        grip.position = Vector3(0.0, 0.022, -0.075)
+        grip.material_override = trim_mat
+        hinge.add_child(grip)
     var instrument_mesh := BoxMesh.new()
     instrument_mesh.size = Vector3(0.48, 0.18, 0.06)
     _add_cabin_detail(cabin, "InstrumentCluster", instrument_mesh, Vector3(-0.40, 0.91, -0.74), dark_mat)
@@ -312,7 +346,7 @@ func _build_detailed_cabin() -> void:
         _add_cabin_detail(cabin, "DoorPullHandle" + str(side), door_pull, Vector3(side * 0.84, 0.58, 0.22), dark_mat)
         var window_switch := BoxMesh.new()
         window_switch.size = Vector3(0.10, 0.035, 0.06)
-        _add_cabin_detail(cabin, "WindowSwitch" + str(side), window_switch, Vector3(side * 0.79, 0.55, 0.28), black_mat if false else dark_mat)
+        _add_cabin_detail(cabin, "WindowSwitch" + str(side), window_switch, Vector3(side * 0.79, 0.55, 0.28), dark_mat)
     var floor_mesh := BoxMesh.new()
     floor_mesh.size = Vector3(1.48, 0.06, 1.70)
     _add_cabin_detail(cabin, "CabinFloor", floor_mesh, Vector3(0.0, 0.19, 0.05), dark_mat)
@@ -754,9 +788,17 @@ func _add_gear_lever(base_material: Material, knob_material: Material) -> void:
     knob_shape.radius = 0.095
     knob_shape.height = 0.19
     knob.mesh = knob_shape
-    knob.position = Vector3(0.0, 1.28, 0.12)
+    knob.position = Vector3(0.0, 0.18, 0.0)
     knob.material_override = knob_material
-    add_child(knob)
+    lever.add_child(knob)
+    var boot := MeshInstance3D.new()
+    boot.name = "GearLeverBoot"
+    var boot_mesh := BoxMesh.new()
+    boot_mesh.size = Vector3(0.20, 0.045, 0.20)
+    boot.mesh = boot_mesh
+    boot.position = Vector3(0.0, -0.13, 0.0)
+    boot.material_override = base_material
+    lever.add_child(boot)
 
 
 func toggle_headlights() -> void:
