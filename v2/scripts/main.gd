@@ -81,17 +81,21 @@ func _create_curved_road(start: Vector3, finish: Vector3, road_class: String, se
     if road_class == "main":
         width = 11.0
     elif road_class == "mountain":
-        width = 7.0
+        width = 7.5
 
     var direction := finish - start
     var side := Vector3(-direction.z, 0.0, direction.x).normalized()
-    var bend := side * (float((seed_index % 3) - 1) * minf(direction.length() * 0.10, 22.0))
-    var control := (start + finish) * 0.5 + bend
+    var bend_amount := minf(direction.length() * 0.14, 34.0)
+    var bend_sign := -1.0 if seed_index % 2 == 0 else 1.0
+    var control_a := start.lerp(finish, 0.33) + side * bend_amount * bend_sign
+    var control_b := start.lerp(finish, 0.67) - side * bend_amount * bend_sign * 0.55
     var previous := start
+    var segment_count := 36
 
-    for step in range(1, 25):
-        var t := float(step) / 24.0
-        var point := start.lerp(control, t).lerp(control.lerp(finish, t), t)
+    for step in range(1, segment_count + 1):
+        var t := float(step) / float(segment_count)
+        var inverse_t := 1.0 - t
+        var point := start * pow(inverse_t, 3.0) + control_a * (3.0 * pow(inverse_t, 2.0) * t) + control_b * (3.0 * inverse_t * pow(t, 2.0)) + finish * pow(t, 3.0)
         _add_road_segment(previous, point, width, road_class)
         previous = point
 
@@ -101,27 +105,88 @@ func _add_road_segment(a: Vector3, b: Vector3, width: float, road_class: String)
     if length < 0.1:
         return
 
+    var segment_center := (a + b) * 0.5
+    var yaw := atan2(delta.x, delta.z)
+    var side := Vector3(cos(yaw), 0.0, -sin(yaw))
+
     var road_body := StaticBody3D.new()
     road_body.name = "RegionalRoadCollision"
-    road_body.position = (a + b) * 0.5 + Vector3(0.0, -0.12, 0.0)
-    road_body.rotation.y = atan2(delta.x, delta.z)
+    road_body.position = segment_center + Vector3(0.0, -0.12, 0.0)
+    road_body.rotation.y = yaw
 
+    var shoulder_material := StandardMaterial3D.new()
+    shoulder_material.albedo_color = Color(0.42, 0.40, 0.34)
+    shoulder_material.roughness = 1.0
+    var shoulder := MeshInstance3D.new()
+    var shoulder_mesh := BoxMesh.new()
+    shoulder_mesh.size = Vector3(width + 2.0, 0.18, length + 0.4)
+    shoulder.mesh = shoulder_mesh
+    shoulder.material_override = shoulder_material
+    road_body.add_child(shoulder)
+
+    var road_material := StandardMaterial3D.new()
+    road_material.albedo_color = Color(0.13, 0.14, 0.15)
+    road_material.roughness = 0.96
     var mesh := BoxMesh.new()
-    mesh.size = Vector3(width, 0.28, length + 0.35)
+    mesh.size = Vector3(width, 0.16, length + 0.4)
     var road_mesh := MeshInstance3D.new()
     road_mesh.name = "RoadSurface"
     road_mesh.mesh = mesh
-    var material := StandardMaterial3D.new()
-    material.albedo_color = Color(0.16, 0.17, 0.18)
-    material.roughness = 0.98
-    road_mesh.material_override = material
+    road_mesh.position.y = 0.11
+    road_mesh.material_override = road_material
     road_body.add_child(road_mesh)
 
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
-    shape.size = mesh.size
+    shape.size = Vector3(width, 0.3, length + 0.4)
     collision.shape = shape
+    collision.position.y = 0.02
     road_body.add_child(collision)
+
+    var edge_material := StandardMaterial3D.new()
+    edge_material.albedo_color = Color(0.88, 0.84, 0.68)
+    edge_material.roughness = 0.9
+    for edge_side in [-1.0, 1.0]:
+        var edge := MeshInstance3D.new()
+        var edge_mesh := BoxMesh.new()
+        edge_mesh.size = Vector3(0.12, 0.035, length)
+        edge.mesh = edge_mesh
+        edge.position = Vector3(edge_side * (width * 0.5 - 0.28), 0.205, 0.0)
+        edge.material_override = edge_material
+        road_body.add_child(edge)
+
+    if road_class == "main":
+        var center_line := MeshInstance3D.new()
+        var line_mesh := BoxMesh.new()
+        line_mesh.size = Vector3(0.14, 0.04, length * 0.42)
+        center_line.mesh = line_mesh
+        center_line.position = Vector3(0.0, 0.21, 0.0)
+        center_line.material_override = edge_material
+        road_body.add_child(center_line)
+
+    if road_class == "mountain":
+        # A low roadside barrier on the outer edge of mountain bends.
+        var barrier_material := StandardMaterial3D.new()
+        barrier_material.albedo_color = Color(0.58, 0.60, 0.58)
+        barrier_material.metallic = 0.45
+        var barrier_side := 1.0 if int(round(segment_center.x + segment_center.z)) % 2 == 0 else -1.0
+        var rail := MeshInstance3D.new()
+        var rail_mesh := BoxMesh.new()
+        rail_mesh.size = Vector3(0.18, 0.42, length + 0.2)
+        rail.mesh = rail_mesh
+        rail.position = Vector3(barrier_side * (width * 0.5 + 0.65), 0.65, 0.0)
+        rail.material_override = barrier_material
+        road_body.add_child(rail)
+
+        for post_z in [-length * 0.35, length * 0.35]:
+            var post := MeshInstance3D.new()
+            var post_mesh := BoxMesh.new()
+            post_mesh.size = Vector3(0.22, 0.95, 0.22)
+            post.mesh = post_mesh
+            post.position = Vector3(barrier_side * (width * 0.5 + 0.65), 0.35, post_z)
+            post.material_override = barrier_material
+            road_body.add_child(post)
+
     add_child(road_body)
 
 func _build_terrain_floor() -> void:
