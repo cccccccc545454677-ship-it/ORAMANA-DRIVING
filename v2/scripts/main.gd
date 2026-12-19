@@ -15,6 +15,7 @@ func _ready() -> void:
     _add_architecture_details()
     _build_commercial_centers()
     _build_traffic_signs()
+    _build_traffic_lights()
     _build_mountain_scenery()
     _spawn_player_car()
     _show_main_menu()
@@ -1295,3 +1296,58 @@ func _add_warning_sign(world_position: Vector3, warning_text: String) -> void:
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     sign_root.add_child(label)
     add_child(sign_root)
+
+
+# Basic three-aspect traffic signals at selected town intersections.
+func _build_traffic_lights() -> void:
+    var intersections := [
+        Vector3(12.0, 0.0, 28.0),
+        Vector3(-226.0, 0.0, -218.0),
+        Vector3(292.0, 0.0, 286.0),
+        Vector3(-348.0, 0.0, 194.0)
+    ]
+    for intersection in intersections:
+        _add_traffic_signal(intersection, 0.0)
+        _add_traffic_signal(intersection + Vector3(0.0, 0.0, 8.0), 180.0)
+
+
+func _add_traffic_signal(world_position: Vector3, facing_degrees: float) -> void:
+    var signal_root := Node3D.new()
+    signal_root.name = "TrafficSignal"
+    signal_root.position = world_position
+    signal_root.rotation_degrees.y = facing_degrees
+
+    var pole := MeshInstance3D.new()
+    var pole_mesh := CylinderMesh.new()
+    pole_mesh.top_radius = 0.09
+    pole_mesh.bottom_radius = 0.13
+    pole_mesh.height = 5.0
+    pole.mesh = pole_mesh
+    pole.position.y = 2.5
+    pole.material_override = _city_material(Color(0.20, 0.22, 0.23))
+    signal_root.add_child(pole)
+
+    var housing := MeshInstance3D.new()
+    var housing_mesh := BoxMesh.new()
+    housing_mesh.size = Vector3(0.9, 2.5, 0.65)
+    housing.mesh = housing_mesh
+    housing.position = Vector3(0.0, 4.5, -0.48)
+    housing.material_override = _city_material(Color(0.12, 0.13, 0.14))
+    signal_root.add_child(housing)
+
+    var lamp_colors := [
+        Color(0.95, 0.08, 0.06),
+        Color(0.98, 0.68, 0.04),
+        Color(0.08, 0.78, 0.18)
+    ]
+    for i in range(3):
+        var lamp := MeshInstance3D.new()
+        var lamp_mesh := SphereMesh.new()
+        lamp_mesh.radius = 0.27
+        lamp_mesh.height = 0.54
+        lamp.mesh = lamp_mesh
+        lamp.position = Vector3(0.0, 5.25 - float(i) * 0.75, -0.86)
+        lamp.material_override = _city_material(lamp_colors[i])
+        signal_root.add_child(lamp)
+
+    add_child(signal_root)
