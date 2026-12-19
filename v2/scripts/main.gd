@@ -1613,6 +1613,79 @@ func _make_village_house(center: Vector3, dimensions: Vector3, facade: Color, se
         step.material_override = stone_material
         house.add_child(step)
 
+    # Irregular dry-stone masonry blocks on the front and side elevations.
+    var block_materials: Array[Material] = [
+        _city_material(Color(0.55, 0.51, 0.44)),
+        _city_material(Color(0.43, 0.41, 0.36)),
+        _city_material(Color(0.63, 0.59, 0.51))
+    ]
+    for row in range(3):
+        var block_count := maxi(2, int(dimensions.x / 1.15))
+        for block_index in range(block_count):
+            var block := MeshInstance3D.new()
+            var block_mesh := BoxMesh.new()
+            var block_width := dimensions.x / float(block_count) * 0.82
+            block_mesh.size = Vector3(block_width, 0.28, 0.13)
+            block.mesh = block_mesh
+            var stagger := 0.5 if row % 2 == 1 else 0.0
+            block.position = Vector3(
+                -dimensions.x * 0.5 + (float(block_index) + 0.5 + stagger * 0.2) * dimensions.x / float(block_count),
+                -dimensions.y * 0.5 + 0.72 + float(row) * 0.82,
+                -dimensions.z * 0.5 - 0.17
+            )
+            block.material_override = block_materials[(block_index + row) % block_materials.size()]
+            house.add_child(block)
+
+    # Heavy corner stones emphasize the thick local stone-wall construction.
+    for corner_x in [-1.0, 1.0]:
+        for corner_z in [-1.0, 1.0]:
+            for row in range(3):
+                var corner_stone := MeshInstance3D.new()
+                var corner_mesh := BoxMesh.new()
+                corner_mesh.size = Vector3(0.38, 0.58, 0.38)
+                corner_stone.mesh = corner_mesh
+                corner_stone.position = Vector3(
+                    corner_x * (dimensions.x * 0.5 - 0.12),
+                    -dimensions.y * 0.5 + 0.42 + float(row) * 0.78,
+                    corner_z * (dimensions.z * 0.5 - 0.12)
+                )
+                corner_stone.material_override = block_materials[(row + int(corner_x + corner_z + 2.0)) % block_materials.size()]
+                house.add_child(corner_stone)
+
+    # Timber lintel detail and recessed dark window opening.
+    var timber_material := _city_material(Color(0.25, 0.17, 0.11))
+    var window_frame := MeshInstance3D.new()
+    var frame_mesh := BoxMesh.new()
+    frame_mesh.size = Vector3(2.22, 1.58, 0.18)
+    window_frame.mesh = frame_mesh
+    window_frame.position = window.position + Vector3(0.0, 0.0, 0.035)
+    window_frame.material_override = stone_material
+    house.add_child(window_frame)
+    var timber_lintel := MeshInstance3D.new()
+    var timber_mesh := BoxMesh.new()
+    timber_mesh.size = Vector3(1.82, 0.14, 0.2)
+    timber_lintel.mesh = timber_mesh
+    timber_lintel.position = door.position + Vector3(0.0, 1.42, 0.02)
+    timber_lintel.material_override = timber_material
+    house.add_child(timber_lintel)
+
+    # Flat roof terrace surface and timber edge beams.
+    var terrace_mesh := BoxMesh.new()
+    terrace_mesh.size = Vector3(dimensions.x + 0.45, 0.12, dimensions.z + 0.45)
+    var terrace := MeshInstance3D.new()
+    terrace.mesh = terrace_mesh
+    terrace.position.y = dimensions.y * 0.5 + 0.48
+    terrace.material_override = _city_material(Color(0.52, 0.48, 0.41))
+    house.add_child(terrace)
+    for beam_side in [-1.0, 1.0]:
+        var beam := MeshInstance3D.new()
+        var beam_mesh := BoxMesh.new()
+        beam_mesh.size = Vector3(dimensions.x + 0.35, 0.12, 0.16)
+        beam.mesh = beam_mesh
+        beam.position = Vector3(0.0, dimensions.y * 0.5 + 0.34, beam_side * (dimensions.z * 0.5 + 0.10))
+        beam.material_override = timber_material
+        house.add_child(beam)
+
     if is_shop:
         var shop_sign := Label3D.new()
         shop_sign.text = "فروشگاه"
