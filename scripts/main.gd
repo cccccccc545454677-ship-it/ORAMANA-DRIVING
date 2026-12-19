@@ -94,6 +94,15 @@ func _make_world() -> void:
         _box("Street lamp arm", Vector3(8.55, 5.05, zpos - 10.0), Vector3(1.35, 0.14, 0.14), Color(0.22, 0.23, 0.24), true)
         _box("Street lamp light", Vector3(7.95, 4.9, zpos - 10.0), Vector3(0.55, 0.16, 0.35), Color(1.0, 0.88, 0.58), false)
 
+
+    # Simple moving traffic vehicles (prototype traffic).
+    for i in range(4):
+        var traffic_z := -55.0 - float(i) * 62.0
+        _box("Traffic car body", Vector3(5.2, 0.85, traffic_z), Vector3(2.0, 0.9, 4.0), Color(0.12, 0.34, 0.72), true)
+        _box("Traffic car cabin", Vector3(5.2, 1.48, traffic_z - 0.15), Vector3(1.65, 0.55, 1.9), Color(0.18, 0.22, 0.27), true)
+        _box("Traffic car body", Vector3(-5.4, 0.85, traffic_z - 30.0), Vector3(2.0, 0.9, 4.0), Color(0.72, 0.18, 0.12), true)
+        _box("Traffic car cabin", Vector3(-5.4, 1.48, traffic_z - 30.15), Vector3(1.65, 0.55, 1.9), Color(0.18, 0.22, 0.27), true)
+
     # More varied low-rise buildings along the road.
     for i in range(6):
         var zpos := -35.0 - float(i) * 31.0
