@@ -206,6 +206,46 @@ func _make_world() -> void:
         _box("Town building", Vector3(15.0, 2.3, zpos - 12.0), Vector3(7.0, 4.6, 8.0), wall_color, true)
         _box("Shop awning", Vector3(-15.0, 2.2, zpos - 4.1), Vector3(5.5, 0.22, 0.35), Color(0.65, 0.12, 0.08), false)
 
+
+    # Additional stylized Javanrud town blocks and green roadside spaces.
+    for block_z in [-78.0, -138.0]:
+        _box("Javanrud side street", Vector3(0.0, -0.12, block_z), Vector3(38.0, 0.26, 8.0), Color(0.17, 0.18, 0.19), true)
+        for stripe_index in range(6):
+            _box("Javanrud pedestrian crossing", Vector3(-2.5 + float(stripe_index) * 1.0, 0.035, block_z - 4.5), Vector3(0.55, 0.05, 1.5), Color(0.92, 0.92, 0.88), false)
+            _box("Javanrud pedestrian crossing", Vector3(-2.5 + float(stripe_index) * 1.0, 0.035, block_z + 4.5), Vector3(0.55, 0.05, 1.5), Color(0.92, 0.92, 0.88), false)
+
+    # Small planted areas and trees make the prototype town feel less empty.
+    for i in range(10):
+        var tree_z := -28.0 - float(i) * 19.0
+        var side := -1.0 if i % 2 == 0 else 1.0
+        var tree_x := side * 12.2
+        _box("Javanrud tree planter", Vector3(tree_x, 0.12, tree_z), Vector3(2.0, 0.24, 2.0), Color(0.34, 0.3, 0.22), true)
+        var trunk := MeshInstance3D.new()
+        trunk.position = Vector3(tree_x, 1.15, tree_z)
+        var trunk_mesh := CylinderMesh.new()
+        trunk_mesh.top_radius = 0.16
+        trunk_mesh.bottom_radius = 0.22
+        trunk_mesh.height = 2.1
+        trunk.mesh = trunk_mesh
+        var trunk_mat := StandardMaterial3D.new()
+        trunk_mat.albedo_color = Color(0.3, 0.19, 0.1)
+        trunk.material_override = trunk_mat
+        add_child(trunk)
+        var crown := MeshInstance3D.new()
+        crown.position = Vector3(tree_x, 2.55, tree_z)
+        var crown_mesh := SphereMesh.new()
+        crown_mesh.radius = 1.15
+        crown_mesh.height = 2.0
+        crown.mesh = crown_mesh
+        var crown_mat := StandardMaterial3D.new()
+        crown_mat.albedo_color = Color(0.16, 0.36, 0.19)
+        crown.material_override = crown_mat
+        add_child(crown)
+
+    # A small central plaza landmark for the fictionalized Javanrud test route.
+    _box("Javanrud plaza pavement", Vector3(20.0, -0.01, -82.0), Vector3(13.0, 0.16, 12.0), Color(0.57, 0.55, 0.49), true)
+    _box("Javanrud plaza planter", Vector3(20.0, 0.18, -82.0), Vector3(4.0, 0.35, 4.0), Color(0.34, 0.3, 0.22), true)
+
 func _box(label: String, pos: Vector3, size: Vector3, color: Color, collision: bool) -> void:
     var body := StaticBody3D.new()
     body.name = label
