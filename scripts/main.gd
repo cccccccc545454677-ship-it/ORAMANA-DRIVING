@@ -79,6 +79,19 @@ func _make_world() -> void:
     for z in range(-205, 30, 12):
         _box("Road marking", Vector3(0, 0.02, z), Vector3(0.18, 0.04, 5), Color(0.95, 0.9, 0.65), false)
 
+    # Javanrud street improvements: sidewalks, curbs, lane edges and neighborhood streets.
+    _box("Left sidewalk", Vector3(-10.2, -0.02, -90.0), Vector3(2.4, 0.22, 240.0), Color(0.52, 0.52, 0.49), true)
+    _box("Right sidewalk", Vector3(10.2, -0.02, -90.0), Vector3(2.4, 0.22, 240.0), Color(0.52, 0.52, 0.49), true)
+    _box("Left curb", Vector3(-9.05, 0.08, -90.0), Vector3(0.18, 0.38, 240.0), Color(0.78, 0.76, 0.68), true)
+    _box("Right curb", Vector3(9.05, 0.08, -90.0), Vector3(0.18, 0.38, 240.0), Color(0.78, 0.76, 0.68), true)
+    _box("Left lane edge", Vector3(-6.6, 0.025, -90.0), Vector3(0.12, 0.045, 240.0), Color(0.88, 0.87, 0.8), false)
+    _box("Right lane edge", Vector3(6.6, 0.025, -90.0), Vector3(0.12, 0.045, 240.0), Color(0.88, 0.87, 0.8), false)
+    for street_z in [-52.0, -174.0]:
+        _box("Javanrud neighborhood side street", Vector3(0.0, -0.12, street_z), Vector3(44.0, 0.26, 10.0), Color(0.16, 0.17, 0.18), true)
+        for stripe_index in range(7):
+            _box("Neighborhood crosswalk stripe", Vector3(-3.0 + float(stripe_index) * 1.0, 0.035, street_z - 5.6), Vector3(0.55, 0.05, 1.8), Color(0.92, 0.92, 0.88), false)
+            _box("Neighborhood crosswalk stripe", Vector3(-3.0 + float(stripe_index) * 1.0, 0.035, street_z + 5.6), Vector3(0.55, 0.05, 1.8), Color(0.92, 0.92, 0.88), false)
+
     # Stylized Zagros/Oramanat hills framing the road.
     for i in range(9):
         var zpos := -20.0 - float(i) * 24.0
