@@ -552,7 +552,7 @@ func _build_car_body() -> void:
     _add_box("InstrumentCluster", Vector3(0.58, 0.16, 0.10), Vector3(-0.38, 1.23, -0.91), wheel_material)
     _add_box("CenterConsole", Vector3(0.30, 0.42, 0.62), Vector3(0.0, 0.92, -0.05), dashboard_material)
     _add_gear_lever(dashboard_material, wheel_material)
-    for x in [-0.48, 0.48]:
+    for x: float in [-0.48, 0.48]:
         _add_box("FrontSeatBase", Vector3(0.58, 0.18, 0.62), Vector3(x, 0.94, 0.30), seat_material)
         _add_box("FrontSeatBack", Vector3(0.58, 0.72, 0.18), Vector3(x, 1.34, 0.58), seat_material)
     _add_steering_wheel(wheel_material)
@@ -584,7 +584,7 @@ func _build_car_body() -> void:
     collision.position = Vector3(0.0, 0.85, 0.0)
     add_child(collision)
     _build_lights()
-    _build_exterior_details(body_material, glass_material, tire_material, trim_material)
+    _build_exterior_details(body_material, glass_material, tire_material, trim_material, mirror_material)
     _build_openable_doors(body_material, glass_material, trim_material)
     _build_damage_visuals()
     match vehicle_model_name:
@@ -668,7 +668,7 @@ func _animate_vehicle_doors(delta: float) -> void:
             target_angle = door_open_angle * side_sign
         hinge.rotation.y = lerpf(hinge.rotation.y, target_angle, minf(delta * 4.5, 1.0))
 
-func _build_exterior_details(body_material: Material, glass_material: Material, tire_material: Material, trim_material: Material) -> void:
+func _build_exterior_details(body_material: Material, glass_material: Material, tire_material: Material, trim_material: Material, mirror_material: Material) -> void:
     var dark_trim := _material(Color(0.055, 0.06, 0.065))
     var chrome := _material(Color(0.72, 0.75, 0.78))
     var rubber := _material(Color(0.018, 0.02, 0.022))
