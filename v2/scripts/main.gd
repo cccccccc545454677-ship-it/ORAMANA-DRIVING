@@ -309,6 +309,10 @@ func _setup_daylight() -> void:
     var world := WorldEnvironment.new()
     var environment := Environment.new()
     environment.background_mode = Environment.BG_SKY
+    # The world is intentionally locked to clear daytime weather.
+    environment.background_energy_multiplier = 1.0
+    environment.fog_enabled = false
+    environment.volumetric_fog_enabled = false
 
     var sky := Sky.new()
     var sky_material := ProceduralSkyMaterial.new()
@@ -319,6 +323,7 @@ func _setup_daylight() -> void:
     sky_material.ground_horizon_color = Color(0.58, 0.70, 0.57)
     sky_material.ground_curve = 0.12
     sky_material.energy_multiplier = 1.0
+    sky_material.use_debanding = true
     sky.sky_material = sky_material
     sky.radiance_size = Sky.RADIANCE_SIZE_256
 
@@ -334,7 +339,6 @@ func _setup_daylight() -> void:
     environment.adjustment_brightness = 1.03
     environment.adjustment_contrast = 1.04
     environment.adjustment_saturation = 1.06
-    environment.fog_enabled = false
     world.environment = environment
     add_child(world)
 
@@ -343,6 +347,7 @@ func _setup_daylight() -> void:
     sun.rotation_degrees = Vector3(-48.0, -28.0, 0.0)
     sun.light_color = Color(1.0, 0.96, 0.88)
     sun.light_energy = 1.18
+    sun.light_indirect_energy = 1.0
     sun.shadow_enabled = true
     sun.directional_shadow_max_distance = 180.0
     sun.directional_shadow_blend_splits = true
