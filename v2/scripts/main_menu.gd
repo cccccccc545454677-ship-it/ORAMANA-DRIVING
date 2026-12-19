@@ -62,6 +62,7 @@ func _build_menu() -> void:
     _add_label(layout, "موجودی: " + str(coins) + " سکه")
     _add_button(layout, "شروع رانندگی", _start_game, true)
     _add_button(layout, "پارکینگ و انتخاب خودرو", _show_parking)
+    _add_button(layout, "گاراژ و نگهداری خودرو", _show_garage)
     _add_button(layout, "ارتقای خودرو", _show_upgrades)
     _add_button(layout, "تنظیمات بازی", _show_settings)
     _add_button(layout, "خروج از بازی", _exit_game)
@@ -134,6 +135,54 @@ func _select_car_color(paint: Color) -> void:
     var car := get_parent().get_node_or_null("PlayerCar")
     if car:
         _paint_car(car)
+
+func _show_garage() -> void:
+    var layout := _make_base("گاراژ و نگهداری خودرو")
+    _add_label(layout, "موجودی: " + str(coins) + " سکه")
+    _add_label(layout, "خودروی فعال: " + selected_vehicle)
+    var car := get_parent().get_node_or_null("PlayerCar")
+    if car:
+        _add_label(layout, "سلامت خودرو: " + str(roundi(car.vehicle_health)) + " درصد")
+        _add_label(layout, "بنزین: " + str(snappedf(car.fuel_liters, 0.1)) + " لیتر")
+        _add_button(layout, "شست‌وشوی خودرو — ۳۰۰ سکه", _garage_wash)
+        _add_button(layout, "تعمیر کامل — ۱۲۰۰ سکه", _garage_repair)
+        _add_button(layout, "پر کردن باک — ۸۰۰ سکه", _garage_refuel)
+    else:
+        _add_label(layout, "برای نگهداری، ابتدا وارد بازی شو.")
+    _add_button(layout, "بازگشت به منو", _build_menu)
+
+func _garage_wash() -> void:
+    if coins < 300:
+        _show_garage()
+        return
+    coins -= 300
+    var car := get_parent().get_node_or_null("PlayerCar")
+    if car:
+        _paint_car(car)
+    _save_settings()
+    _show_garage()
+
+func _garage_repair() -> void:
+    if coins < 1200:
+        _show_garage()
+        return
+    coins -= 1200
+    var car := get_parent().get_node_or_null("PlayerCar")
+    if car:
+        car.vehicle_health = 100.0
+    _save_settings()
+    _show_garage()
+
+func _garage_refuel() -> void:
+    if coins < 800:
+        _show_garage()
+        return
+    coins -= 800
+    var car := get_parent().get_node_or_null("PlayerCar")
+    if car:
+        car.fuel_liters = car.FUEL_CAPACITY
+    _save_settings()
+    _show_garage()
 
 func _show_upgrades() -> void:
     var layout := _make_base("ارتقای خودرو")
