@@ -711,6 +711,10 @@ func _build_javanrud_city() -> void:
             )
             building_index += 1
 
+    var alley_surface := _city_material(Color(0.20, 0.21, 0.20))
+    _add_realistic_city_alley(Vector3(-62.0, 0.0, -35.0), Vector3(-35.0, 0.0, -78.0), 4.2, alley_surface)
+    _add_realistic_city_alley(Vector3(48.0, 0.0, -22.0), Vector3(78.0, 0.0, -60.0), 3.8, alley_surface)
+    _add_realistic_city_alley(Vector3(-25.0, 0.0, 65.0), Vector3(18.0, 0.0, 92.0), 4.0, alley_surface)
     # A small central public square and a readable town sign.
     _add_city_strip(Vector3(0.0, 0.02, 48.0), Vector3(0.0, 0.02, 8.0), 24.0, _city_material(Color(0.48, 0.50, 0.45)))
     var sign := Label3D.new()
@@ -944,6 +948,9 @@ func _build_paveh_city() -> void:
         lamp_head.material_override = _city_material(Color(0.95, 0.84, 0.61))
         add_child(lamp_head)
 
+    _add_realistic_city_alley(Vector3(-375.0, 3.0, -300.0), Vector3(-340.0, 4.0, -350.0), 3.8, street_material)
+    _add_realistic_city_alley(Vector3(-230.0, 6.0, -365.0), Vector3(-190.0, 7.0, -410.0), 3.6, street_material)
+    _add_realistic_city_alley(Vector3(-135.0, 9.0, -345.0), Vector3(-100.0, 10.0, -385.0), 3.6, street_material)
     var town_label := Label3D.new()
     town_label.text = "پاوه"
     town_label.font_size = 68
@@ -1171,6 +1178,9 @@ func _build_ravansar_city() -> void:
         lamp_globe.material_override = _city_material(Color(0.96, 0.86, 0.65))
         add_child(lamp_globe)
 
+    _add_realistic_city_alley(Vector3(210.0, 0.0, -220.0), Vector3(245.0, 0.0, -260.0), 4.0, road_material)
+    _add_realistic_city_alley(Vector3(315.0, 0.0, -180.0), Vector3(350.0, 0.0, -220.0), 3.8, road_material)
+    _add_realistic_city_alley(Vector3(270.0, 0.0, -330.0), Vector3(300.0, 0.0, -360.0), 3.8, road_material)
     var town_label := Label3D.new()
     town_label.text = "روانسر"
     town_label.font_size = 68
@@ -1405,6 +1415,9 @@ func _build_salas_city() -> void:
         lamp_light.material_override = _city_material(Color(0.95, 0.85, 0.64))
         add_child(lamp_light)
 
+    _add_realistic_city_alley(Vector3(445.0, 0.0, -155.0), Vector3(480.0, 0.0, -190.0), 4.0, road_material)
+    _add_realistic_city_alley(Vector3(535.0, 0.0, -120.0), Vector3(570.0, 0.0, -155.0), 3.8, road_material)
+    _add_realistic_city_alley(Vector3(510.0, 0.0, -260.0), Vector3(545.0, 0.0, -295.0), 3.8, road_material)
     var town_label := Label3D.new()
     town_label.text = "ثلاث باباجانی"
     town_label.font_size = 60
