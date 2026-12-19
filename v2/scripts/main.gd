@@ -1262,6 +1262,68 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
     add_child(sign)
 
 
+
+func _add_hilly_road_segment(start: Vector3, finish: Vector3, width: float, material: Material) -> void:
+    # Build short ramp pieces that follow a gradual elevation profile.
+    # This creates visible and collidable uphill/downhill road geometry.
+    var delta := finish - start
+    var horizontal := Vector3(delta.x, 0.0, delta.z)
+    var horizontal_length := horizontal.length()
+    if horizontal_length < 0.1:
+        return
+
+    var segment_count := maxi(2, int(ceil(horizontal_length / 7.0)))
+    var forward := horizontal.normalized()
+    var yaw := atan2(forward.x, forward.z)
+    var pitch := atan2(delta.y, horizontal_length)
+    var segment_length := horizontal_length / float(segment_count)
+    var shoulder_material := _city_material(Color(0.39, 0.36, 0.30))
+
+    for segment_index in range(segment_count):
+        var t := (float(segment_index) + 0.5) / float(segment_count)
+        var center := start.lerp(finish, t)
+        var road_body := StaticBody3D.new()
+        road_body.name = "MountainSlopeRoad"
+        road_body.position = center
+        road_body.rotation = Vector3(-pitch, yaw, 0.0)
+
+        var shoulder_mesh := BoxMesh.new()
+        shoulder_mesh.size = Vector3(width + 1.0, 0.20, segment_length + 0.12)
+        var shoulder := MeshInstance3D.new()
+        shoulder.mesh = shoulder_mesh
+        shoulder.position.y = -0.10
+        shoulder.material_override = shoulder_material
+        road_body.add_child(shoulder)
+
+        var surface_mesh := BoxMesh.new()
+        surface_mesh.size = Vector3(width, 0.16, segment_length + 0.10)
+        var surface := MeshInstance3D.new()
+        surface.mesh = surface_mesh
+        surface.position.y = 0.02
+        surface.material_override = material
+        road_body.add_child(surface)
+
+        var collision := CollisionShape3D.new()
+        var shape := BoxShape3D.new()
+        shape.size = Vector3(width, 0.30, segment_length + 0.14)
+        collision.shape = shape
+        collision.position.y = -0.02
+        road_body.add_child(collision)
+        add_child(road_body)
+
+    # Slope-edge markers make steep sections easier to read while driving.
+    for marker_index in range(0, segment_count + 1, 3):
+        var t := float(marker_index) / float(segment_count)
+        var point := start.lerp(finish, t)
+        var marker := MeshInstance3D.new()
+        var marker_mesh := BoxMesh.new()
+        marker_mesh.size = Vector3(0.16, 0.85, 0.16)
+        marker.mesh = marker_mesh
+        marker.position = point + Vector3(width * 0.5 + 0.55, 0.38, 0.0)
+        marker.material_override = _city_material(Color(0.88, 0.82, 0.64))
+        add_child(marker)
+
+
 func _add_mountain_road_connection(start: Vector3, finish: Vector3, width: float, material: Material, seed_value: int) -> void:
     # Winding mountain connector with alternating bends, outer guardrails
     # and reflective curve-warning boards. Route geometry is illustrative only.
@@ -1292,7 +1354,7 @@ func _add_mountain_road_connection(start: Vector3, finish: Vector3, width: float
     for segment_index in range(sample_count):
         var a := road_points[segment_index]
         var b := road_points[segment_index + 1]
-        _add_village_road(a, b, width, material)
+        _add_hilly_road_segment(a, b, width, material)
 
         # Guardrail on the outside of alternating bends.
         var t_mid := (float(segment_index) + 0.5) / float(sample_count)
