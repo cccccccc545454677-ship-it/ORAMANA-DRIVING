@@ -3294,6 +3294,8 @@ func _add_traffic_signal(world_position: Vector3, facing_degrees: float) -> void
     signal_root.name = "TrafficSignal"
     signal_root.position = world_position
     signal_root.rotation_degrees.y = facing_degrees
+    signal_root.add_to_group("animated_traffic_signals")
+    signal_root.set_meta("phase_offset", randf_range(0.0, 8.0))
 
     var pole := MeshInstance3D.new()
     var pole_mesh := CylinderMesh.new()
@@ -3325,6 +3327,7 @@ func _add_traffic_signal(world_position: Vector3, facing_degrees: float) -> void
         lamp_mesh.height = 0.54
         lamp.mesh = lamp_mesh
         lamp.position = Vector3(0.0, 5.25 - float(i) * 0.75, -0.86)
+        lamp.name = ["TrafficLampRed", "TrafficLampYellow", "TrafficLampGreen"][i]
         lamp.material_override = _city_material(lamp_colors[i])
         signal_root.add_child(lamp)
 
@@ -3739,7 +3742,36 @@ func _build_garage_building() -> void:
     garage.add_child(sign)
     garage.add_to_group("player_garage")
 
+func _process_traffic_lights(delta: float) -> void:
+    # Each junction runs a staggered red -> green -> yellow cycle.
+    var cycle_length := 18.0
+    var elapsed := Time.get_ticks_msec() / 1000.0
+    for signal_root in get_tree().get_nodes_in_group("animated_traffic_signals"):
+        if not is_instance_valid(signal_root):
+            continue
+        var phase := fposmod(elapsed + float(signal_root.get_meta("phase_offset", 0.0)), cycle_length)
+        var active_lamp := 0
+        if phase >= 8.0 and phase < 16.0:
+            active_lamp = 2
+        elif phase >= 16.0:
+            active_lamp = 1
+        var lamp_names := ["TrafficLampRed", "TrafficLampYellow", "TrafficLampGreen"]
+        for lamp_index in range(lamp_names.size()):
+            var lamp := signal_root.get_node_or_null(lamp_names[lamp_index]) as MeshInstance3D
+            if not is_instance_valid(lamp):
+                continue
+            var material := lamp.material_override as StandardMaterial3D
+            if not is_instance_valid(material):
+                continue
+            var base_colors := [Color(0.95, 0.08, 0.06), Color(0.98, 0.68, 0.04), Color(0.08, 0.78, 0.18)]
+            var is_active := lamp_index == active_lamp
+            material.albedo_color = base_colors[lamp_index] if is_active else base_colors[lamp_index] * 0.22
+            material.emission_enabled = is_active
+            material.emission = base_colors[lamp_index] if is_active else Color.BLACK
+            material.emission_energy_multiplier = 1.8 if is_active else 0.0
+
 func _process(delta: float) -> void:
+    _process_traffic_lights(delta)
     _process_missions(delta)
     save_timer += delta
     if save_timer >= 30.0:
