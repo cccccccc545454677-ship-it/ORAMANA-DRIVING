@@ -12,6 +12,9 @@ var steering_input := 0.0
 var brake_input := false
 var handbrake_input := false
 var clutch_input := 0.0
+var clutch_engagement := 1.0
+var clutch_wear := 0.0
+var engine_stalled := false
 var gear := 0 # -1 reverse, 0 neutral, 1..5 forward
 var speed := 0.0
 var engine_rpm := 850.0
@@ -161,39 +164,53 @@ func _physics_process(delta: float) -> void:
     _animate_cabin_controls(delta)
     _animate_vehicle_doors(delta)
     _apply_driving_physics(delta)
-    var clutch_engaged := clutch_input > 0.5
+    # Clutch pedal is 1.0 when fully pressed. Engagement happens gradually near the bite point.
+    clutch_engagement = clampf((0.82 - clutch_input) / 0.42, 0.0, 1.0)
+    var clutch_slip := clutch_engagement * (1.0 - clutch_engagement)
     var gear_limit := 0.0
     if gear > 0:
         gear_limit = GEAR_LIMITS[gear]
     elif gear == -1:
         gear_limit = 10.0
 
-    if clutch_engaged or gear == 0:
-        engine_rpm = move_toward(engine_rpm, 900.0 + throttle_input * 5200.0, 2200.0 * delta)
-    else:
-        var target_rpm := 850.0 + absf(speed) * (420.0 / float(maxi(gear, 1)))
-        engine_rpm = move_toward(engine_rpm, maxf(target_rpm, 850.0), 3000.0 * delta)
-
-    if vehicle_health <= 0.0:
+    if vehicle_health <= 0.0 or fuel_liters <= 0.0:
         throttle_input = 0.0
+    var coupled_rpm := 850.0 + absf(speed) * (420.0 / float(maxi(gear, 1)))
+    if gear == 0 or clutch_engagement < 0.05:
+        engine_stalled = false
+        var free_rev_target := 850.0 + throttle_input * 5200.0
+        engine_rpm = move_toward(engine_rpm, free_rev_target, 2600.0 * delta)
+    else:
+        var engine_load_rpm := lerpf(850.0 + throttle_input * 1800.0, maxf(coupled_rpm, 850.0), clutch_engagement)
+        engine_rpm = move_toward(engine_rpm, engine_load_rpm, (1800.0 + clutch_engagement * 2200.0) * delta)
+        if clutch_engagement > 0.78 and throttle_input < 0.12 and absf(speed) < 2.2 and gear > 0:
+            engine_rpm = move_toward(engine_rpm, 0.0, 2400.0 * delta)
+            if engine_rpm < 420.0:
+                engine_stalled = true
+        elif engine_rpm > 650.0:
+            engine_stalled = false
+
     var drive_force := 0.0
-    if not clutch_engaged and gear != 0 and fuel_liters > 0.0:
+    if not engine_stalled and clutch_engagement > 0.02 and gear != 0 and fuel_liters > 0.0:
         if gear == -1:
             drive_force = -throttle_input * acceleration * 0.48
         else:
             drive_force = throttle_input * acceleration / (0.65 + float(gear) * 0.22)
+        drive_force *= clutch_engagement
         if absf(speed) >= gear_limit and gear != -1 and signf(drive_force) == signf(speed):
             drive_force = 0.0
     speed += drive_force * delta
-    if throttle_input > 0.05 and not clutch_engaged and gear != 0 and fuel_liters > 0.0 and vehicle_health > 0.0:
+    if throttle_input > 0.05 and clutch_engagement > 0.05 and gear != 0 and fuel_liters > 0.0 and vehicle_health > 0.0:
         fuel_liters = maxf(0.0, fuel_liters - (0.0015 + throttle_input * 0.0045) * delta)
+    if clutch_slip > 0.05 and throttle_input > 0.35:
+        clutch_wear = clampf(clutch_wear + clutch_slip * throttle_input * 0.0015 * delta, 0.0, 1.0)
 
     if handbrake_input:
         speed = move_toward(speed, 0.0, brake_strength * 1.8 * delta)
     elif brake_input:
         speed = move_toward(speed, 0.0, brake_strength * delta)
     else:
-        speed = move_toward(speed, 0.0, (1.2 if clutch_engaged else 2.0) * delta)
+        speed = move_toward(speed, 0.0, (1.2 if clutch_engagement < 0.05 else 2.0) * delta)
 
     speed = clampf(speed, -10.0, max_speed)
     rotation.y -= steering_input * steering_speed * delta * clampf(absf(speed) / 8.0, 0.0, 1.0)
@@ -230,11 +247,11 @@ func set_handbrake(active: bool) -> void:
     handbrake_input = active
 
 func shift_up() -> void:
-    if clutch_input > 0.5:
+    if clutch_input > 0.72:
         gear = mini(gear + 1, 5)
 
 func shift_down() -> void:
-    if clutch_input > 0.5:
+    if clutch_input > 0.72:
         gear = maxi(gear - 1, -1)
 
 
