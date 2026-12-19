@@ -248,6 +248,48 @@ func _make_world() -> void:
     _box("Javanrud plaza pavement", Vector3(20.0, -0.01, -82.0), Vector3(13.0, 0.16, 12.0), Color(0.57, 0.55, 0.49), true)
     _box("Javanrud plaza planter", Vector3(20.0, 0.18, -82.0), Vector3(4.0, 0.35, 4.0), Color(0.34, 0.3, 0.22), true)
 
+    # Expanded Javanrud city district: longer roads, connected streets and urban blocks.
+    _box("Javanrud extended main road", Vector3(0.0, -0.16, -390.0), Vector3(14.0, 0.28, 520.0), Color(0.15, 0.16, 0.17), true)
+    _box("Javanrud extended left sidewalk", Vector3(-10.2, -0.02, -390.0), Vector3(2.4, 0.22, 520.0), Color(0.52, 0.52, 0.49), true)
+    _box("Javanrud extended right sidewalk", Vector3(10.2, -0.02, -390.0), Vector3(2.4, 0.22, 520.0), Color(0.52, 0.52, 0.49), true)
+    for z in range(-220, -650, -12):
+        _box("Javanrud extended road marking", Vector3(0.0, 0.025, float(z)), Vector3(0.18, 0.045, 5.0), Color(0.95, 0.9, 0.65), false)
+
+    # Three connected east-west streets create a larger explorable town grid.
+    for street_z in [-250.0, -370.0, -490.0, -610.0]:
+        _box("Javanrud district cross street", Vector3(0.0, -0.13, street_z), Vector3(110.0, 0.26, 10.0), Color(0.16, 0.17, 0.18), true)
+        for stripe_index in range(9):
+            _box("Javanrud district crosswalk", Vector3(-4.0 + float(stripe_index) * 1.0, 0.04, street_z - 5.8), Vector3(0.55, 0.05, 1.6), Color(0.92, 0.92, 0.88), false)
+            _box("Javanrud district crosswalk", Vector3(-4.0 + float(stripe_index) * 1.0, 0.04, street_z + 5.8), Vector3(0.55, 0.05, 1.6), Color(0.92, 0.92, 0.88), false)
+
+    # Side roads and rows of independent low-rise buildings along the new district.
+    for side_x in [-38.0, 38.0]:
+        _box("Javanrud district parallel road", Vector3(side_x, -0.13, -390.0), Vector3(9.0, 0.26, 500.0), Color(0.17, 0.18, 0.19), true)
+        for building_index in range(8):
+            var building_z := -225.0 - float(building_index) * 62.0
+            var inward_x := side_x - 8.0 if side_x > 0.0 else side_x + 8.0
+            var facade_color := Color(0.73, 0.68, 0.58) if building_index % 2 == 0 else Color(0.64, 0.69, 0.7)
+            _box("Javanrud district building", Vector3(inward_x, 2.4, building_z), Vector3(10.0, 4.8, 15.0), facade_color, true)
+            _box("Javanrud district shopfront", Vector3(inward_x, 1.25, building_z - 7.58), Vector3(5.2, 2.2, 0.12), Color(0.16, 0.24, 0.3), false)
+            _box("Javanrud district roof", Vector3(inward_x, 4.9, building_z), Vector3(10.5, 0.25, 15.5), Color(0.32, 0.3, 0.28), true)
+
+    # Green public spaces and trees in the expanded city area.
+    for park_index in range(4):
+        var park_z := -285.0 - float(park_index) * 105.0
+        var park_x := 23.0 if park_index % 2 == 0 else -23.0
+        _box("Javanrud district park", Vector3(park_x, -0.01, park_z), Vector3(13.0, 0.16, 24.0), Color(0.24, 0.38, 0.22), true)
+        for tree_index in range(3):
+            var park_tree := MeshInstance3D.new()
+            park_tree.position = Vector3(park_x - 4.0 + float(tree_index) * 4.0, 1.5, park_z)
+            var park_tree_mesh := SphereMesh.new()
+            park_tree_mesh.radius = 1.3
+            park_tree_mesh.height = 2.4
+            park_tree.mesh = park_tree_mesh
+            var park_tree_material := StandardMaterial3D.new()
+            park_tree_material.albedo_color = Color(0.13, 0.34, 0.16)
+            park_tree.material_override = park_tree_material
+            add_child(park_tree)
+
 func _box(label: String, pos: Vector3, size: Vector3, color: Color, collision: bool) -> void:
     var body := StaticBody3D.new()
     body.name = label
