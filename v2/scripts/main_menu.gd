@@ -154,9 +154,14 @@ func _apply_vehicle_to_player() -> void:
     var car := get_parent().get_node_or_null("PlayerCar")
     if car:
         var profile: Dictionary = VEHICLE_PROFILES[selected_vehicle]
-        var engine_bonus := int(upgrades["engine"]) * 3.0
-        var tire_bonus := int(upgrades["tires"]) * 0.08
-        car.apply_vehicle_profile(selected_vehicle, profile["power"] + engine_bonus, profile["speed"] + engine_bonus + tire_bonus, profile["steering"])
+        var engine_level := clampi(int(upgrades["engine"]), 0, 3)
+        var tire_level := clampi(int(upgrades["tires"]), 0, 3)
+        var suspension_level := clampi(int(upgrades["suspension"]), 0, 3)
+        var engine_bonus := float(engine_level) * 3.0
+        var tire_speed_bonus := float(tire_level) * 0.8
+        car.apply_vehicle_profile(selected_vehicle, profile["power"] + engine_bonus, profile["speed"] + engine_bonus + tire_speed_bonus, profile["steering"])
+        car.upgrade_tire_grip = 1.0 + float(tire_level) * 0.12
+        car.upgrade_suspension_strength = 1.0 + float(suspension_level) * 0.10
         _paint_car(car)
 
 func _paint_car(car: Node) -> void:
@@ -260,9 +265,10 @@ func _garage_refuel() -> void:
 func _show_upgrades() -> void:
     var layout := _make_base("ارتقای خودرو")
     _add_label(layout, "موجودی شما: " + str(coins) + " سکه")
-    _add_upgrade_row(layout, "engine", "تقویت موتور", "افزایش قدرت و سرعت")
-    _add_upgrade_row(layout, "tires", "لاستیک بهتر", "چسبندگی و کنترل بهتر")
-    _add_upgrade_row(layout, "suspension", "تقویت کمک‌فنر", "پایداری بهتر در جاده")
+    _add_upgrade_row(layout, "engine", "تقویت موتور", "هر سطح: قدرت و سرعت بیشتر")
+    _add_upgrade_row(layout, "tires", "لاستیک بهتر", "هر سطح: چسبندگی بیشتر و کنترل بهتر")
+    _add_upgrade_row(layout, "suspension", "تقویت کمک‌فنر", "هر سطح: تعادل و جذب ضربه بهتر")
+    _add_label(layout, "ارتقاها تا سطح ۳ هستند و برای خودروی فعال اعمال می‌شوند.")
     _add_button(layout, "بازگشت به منو", _build_menu)
 
 func _add_upgrade_row(parent: VBoxContainer, key: String, title: String, detail: String) -> void:
