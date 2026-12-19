@@ -1,34 +1,56 @@
 extends CharacterBody3D
 class_name OramanatCar
 
-# Stylized compact sedan prototype. Replace meshes with licensed detailed assets later.
-@export var acceleration := 18.0
-@export var reverse_acceleration := 9.0
-@export var max_speed := 34.0
+# Manual-transmission compact sedan prototype with clutch and selectable gears.
+@export var acceleration := 20.0
+@export var max_speed := 42.0
 @export var steering_speed := 1.65
-@export var brake_strength := 28.0
+@export var brake_strength := 30.0
 
 var throttle_input := 0.0
 var steering_input := 0.0
 var brake_input := false
+var clutch_input := 0.0
+var gear := 0 # -1 reverse, 0 neutral, 1..5 forward
 var speed := 0.0
+var engine_rpm := 850.0
+
+const GEAR_LIMITS := [0.0, 12.0, 22.0, 32.0, 42.0, 52.0]
 
 func _ready() -> void:
     _build_car_body()
     floor_snap_length = 0.35
 
 func _physics_process(delta: float) -> void:
-    var drive := throttle_input * acceleration
-    if throttle_input < 0.0:
-        drive = throttle_input * reverse_acceleration
-    speed += drive * delta
+    var clutch_engaged := clutch_input > 0.5
+    var gear_limit := 0.0
+    if gear > 0:
+        gear_limit = GEAR_LIMITS[gear]
+    elif gear == -1:
+        gear_limit = 10.0
+
+    if clutch_engaged or gear == 0:
+        engine_rpm = move_toward(engine_rpm, 900.0 + throttle_input * 5200.0, 2200.0 * delta)
+    else:
+        var target_rpm := 850.0 + absf(speed) * (420.0 / float(maxi(gear, 1)))
+        engine_rpm = move_toward(engine_rpm, maxf(target_rpm, 850.0), 3000.0 * delta)
+
+    var drive_force := 0.0
+    if not clutch_engaged and gear != 0:
+        if gear == -1:
+            drive_force = -throttle_input * acceleration * 0.48
+        else:
+            drive_force = throttle_input * acceleration / (0.65 + float(gear) * 0.22)
+        if absf(speed) >= gear_limit and gear != -1 and signf(drive_force) == signf(speed):
+            drive_force = 0.0
+    speed += drive_force * delta
 
     if brake_input:
         speed = move_toward(speed, 0.0, brake_strength * delta)
     else:
-        speed = move_toward(speed, 0.0, 2.8 * delta)
+        speed = move_toward(speed, 0.0, (1.2 if clutch_engaged else 2.0) * delta)
 
-    speed = clampf(speed, -max_speed * 0.35, max_speed)
+    speed = clampf(speed, -10.0, max_speed)
     rotation.y -= steering_input * steering_speed * delta * clampf(absf(speed) / 8.0, 0.0, 1.0)
     var forward := -global_transform.basis.z
     velocity.x = forward.x * speed
@@ -36,10 +58,19 @@ func _physics_process(delta: float) -> void:
     velocity.y -= 24.0 * delta
     move_and_slide()
 
-func set_drive_input(throttle: float, steering: float, braking: bool) -> void:
-    throttle_input = clampf(throttle, -1.0, 1.0)
+func set_drive_input(throttle: float, steering: float, braking: bool, clutch: float) -> void:
+    throttle_input = clampf(throttle, 0.0, 1.0)
     steering_input = clampf(steering, -1.0, 1.0)
     brake_input = braking
+    clutch_input = clampf(clutch, 0.0, 1.0)
+
+func shift_up() -> void:
+    if clutch_input > 0.5:
+        gear = mini(gear + 1, 5)
+
+func shift_down() -> void:
+    if clutch_input > 0.5:
+        gear = maxi(gear - 1, -1)
 
 func _build_car_body() -> void:
     var body_material := _material(Color(0.72, 0.08, 0.06))
