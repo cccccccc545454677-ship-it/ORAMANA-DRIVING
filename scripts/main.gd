@@ -334,7 +334,14 @@ func _make_world() -> void:
             for window_index in range(3):
                 var window_x := block_x - 4.5 + float(window_index) * 4.5
                 _box("Apartment window", Vector3(window_x, window_y, block_z - 9.12), Vector3(1.55, 1.55, 0.12), Color(0.13, 0.25, 0.32), false)
-                _box("Apartment balcony rail", Vector3(window_x, window_y - 0.75, block_z - 9.55), Vector3(1.9, 0.12, 0.75), Color(0.35, 0.36, 0.36), false)
+                # Raised balcony slab, metal handrail and window frame details.
+                _box("Apartment balcony floor", Vector3(window_x, window_y - 0.86, block_z - 9.62), Vector3(2.05, 0.16, 1.05), Color(0.58, 0.56, 0.51), true)
+                _box("Apartment balcony rail", Vector3(window_x, window_y - 0.55, block_z - 10.12), Vector3(2.05, 0.08, 0.08), Color(0.24, 0.26, 0.27), false)
+                _box("Apartment balcony rail left", Vector3(window_x - 0.96, window_y - 0.69, block_z - 9.78), Vector3(0.08, 0.36, 0.65), Color(0.24, 0.26, 0.27), false)
+                _box("Apartment balcony rail right", Vector3(window_x + 0.96, window_y - 0.69, block_z - 9.78), Vector3(0.08, 0.36, 0.65), Color(0.24, 0.26, 0.27), false)
+                _box("Apartment window top frame", Vector3(window_x, window_y + 0.82, block_z - 9.2), Vector3(1.72, 0.1, 0.16), Color(0.82, 0.8, 0.73), false)
+                _box("Apartment window side frame", Vector3(window_x - 0.82, window_y, block_z - 9.2), Vector3(0.1, 1.65, 0.16), Color(0.82, 0.8, 0.73), false)
+                _box("Apartment window side frame", Vector3(window_x + 0.82, window_y, block_z - 9.2), Vector3(0.1, 1.65, 0.16), Color(0.82, 0.8, 0.73), false)
 
     # Green public spaces and trees in the expanded city area.
     for park_index in range(4):
