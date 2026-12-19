@@ -1254,25 +1254,78 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
     add_child(sign)
 
 func _add_village_road(start: Vector3, finish: Vector3, width: float, material: Material) -> void:
+    # Asphalt road built from short, aligned segments so bends look smoother
+    # than one long rectangular slab. Position data remains provisional.
     var delta := finish - start
-    var road := StaticBody3D.new()
-    road.name = "VillageRoad"
-    road.position = (start + finish) * 0.5
-    road.rotation.y = atan2(delta.x, delta.z)
+    var horizontal := Vector2(delta.x, delta.z)
+    var horizontal_length := horizontal.length()
+    if horizontal_length < 0.1:
+        return
 
-    var mesh := BoxMesh.new()
-    mesh.size = Vector3(width, 0.24, delta.length())
-    var surface := MeshInstance3D.new()
-    surface.mesh = mesh
-    surface.material_override = material
-    road.add_child(surface)
+    var segment_count := maxi(1, int(ceil(horizontal_length / 10.0)))
+    var segment_length := horizontal_length / float(segment_count)
+    var road_direction := Vector3(delta.x, 0.0, delta.z).normalized()
+    var road_rotation := atan2(road_direction.x, road_direction.z)
+    var asphalt_material := material
+    var shoulder_material := _city_material(Color(0.35, 0.34, 0.31))
+    var edge_material := _city_material(Color(0.78, 0.76, 0.66))
+    var dash_material := _city_material(Color(0.88, 0.85, 0.70))
 
-    var collision := CollisionShape3D.new()
-    var shape := BoxShape3D.new()
-    shape.size = mesh.size
-    collision.shape = shape
-    road.add_child(collision)
-    add_child(road)
+    for segment_index in range(segment_count):
+        var t0 := float(segment_index) / float(segment_count)
+        var t1 := float(segment_index + 1) / float(segment_count)
+        var segment_start := start.lerp(finish, t0)
+        var segment_finish := start.lerp(finish, t1)
+        var segment_center := (segment_start + segment_finish) * 0.5
+        var local_length := Vector3(segment_finish.x - segment_start.x, 0.0, segment_finish.z - segment_start.z).length()
+
+        var road := StaticBody3D.new()
+        road.name = "AsphaltRoadSegment"
+        road.position = segment_center
+        road.rotation.y = road_rotation
+
+        var shoulder_mesh := BoxMesh.new()
+        shoulder_mesh.size = Vector3(width + 1.0, 0.12, local_length + 0.12)
+        var shoulder := MeshInstance3D.new()
+        shoulder.mesh = shoulder_mesh
+        shoulder.position.y = -0.10
+        shoulder.material_override = shoulder_material
+        road.add_child(shoulder)
+
+        var asphalt_mesh := BoxMesh.new()
+        asphalt_mesh.size = Vector3(width, 0.16, local_length + 0.08)
+        var asphalt := MeshInstance3D.new()
+        asphalt.mesh = asphalt_mesh
+        asphalt.material_override = asphalt_material
+        road.add_child(asphalt)
+
+        # Thin edge lines help the player read the road at mobile resolution.
+        for side in [-1.0, 1.0]:
+            var edge_mesh := BoxMesh.new()
+            edge_mesh.size = Vector3(0.10, 0.018, local_length)
+            var edge := MeshInstance3D.new()
+            edge.mesh = edge_mesh
+            edge.position = Vector3(side * (width * 0.5 - 0.16), 0.091, 0.0)
+            edge.material_override = edge_material
+            road.add_child(edge)
+
+        # Dashed center markings on wider settlement roads.
+        if width >= 4.0:
+            var dash_mesh := BoxMesh.new()
+            dash_mesh.size = Vector3(0.09, 0.02, minf(2.2, local_length * 0.55))
+            var dash := MeshInstance3D.new()
+            dash.mesh = dash_mesh
+            dash.position.y = 0.095
+            dash.material_override = dash_material
+            road.add_child(dash)
+
+        var collision := CollisionShape3D.new()
+        var shape := BoxShape3D.new()
+        shape.size = Vector3(width, 0.30, local_length + 0.10)
+        collision.shape = shape
+        road.add_child(collision)
+        add_child(road)
+
 
 func _make_village_house(center: Vector3, dimensions: Vector3, facade: Color, settlement_name: String, index: int, is_shop: bool) -> void:
     var house := StaticBody3D.new()
