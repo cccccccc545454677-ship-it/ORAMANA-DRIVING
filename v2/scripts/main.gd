@@ -1372,4 +1372,6 @@ func _spawn_regional_traffic() -> void:
             traffic_car.position = routes[route_index][0] + Vector3(float(car_index) * 7.0, 0.0, float(car_index) * 5.0)
             traffic_car.set("route_points", routes[route_index])
             traffic_car.set("cruise_speed", 7.0 + float((route_index + car_index) % 3) * 1.5)
+            var traffic_colors := [Color(0.72, 0.08, 0.06), Color(0.82, 0.82, 0.78), Color(0.12, 0.16, 0.20), Color(0.12, 0.32, 0.68)]
+            traffic_car.set("paint_color", traffic_colors[(route_index + car_index) % traffic_colors.size()])
             add_child(traffic_car)
