@@ -1170,6 +1170,14 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
         road_material
     )
 
+    # Short unpaved access tracks connect the village edge to nearby fields.
+    var dirt_track_start_a := center + Vector3(-half_span * 0.42, -0.16, half_span * 0.18)
+    var dirt_track_end_a := center + Vector3(-half_span * 1.45, -0.24, half_span * 0.82)
+    var dirt_track_start_b := center + Vector3(half_span * 0.34, -0.16, -half_span * 0.22)
+    var dirt_track_end_b := center + Vector3(half_span * 1.35, -0.24, -half_span * 0.92)
+    _add_village_dirt_road(dirt_track_start_a, dirt_track_end_a, 3.2)
+    _add_village_dirt_road(dirt_track_start_b, dirt_track_end_b, 3.0)
+
     # Narrow stepped alleys branch off the village lanes on sloped terrain.
     var alley_material := _city_material(Color(0.39, 0.37, 0.32))
     for alley_index in range(4):
@@ -1325,6 +1333,67 @@ func _add_village_road(start: Vector3, finish: Vector3, width: float, material: 
         collision.shape = shape
         road.add_child(collision)
         add_child(road)
+
+
+
+func _add_village_dirt_road(start: Vector3, finish: Vector3, width: float) -> void:
+    # Compact rural dirt track with a packed-earth bed, two wheel ruts,
+    # scattered stones and collision. Coordinates are still provisional.
+    var delta := finish - start
+    var flat_delta := Vector3(delta.x, 0.0, delta.z)
+    var road_length := flat_delta.length()
+    if road_length < 0.1:
+        return
+
+    var midpoint := (start + finish) * 0.5
+    var angle := atan2(flat_delta.x, flat_delta.z)
+    var segment_count := maxi(1, int(ceil(road_length / 8.0)))
+    var segment_length := road_length / float(segment_count)
+    var earth_material := _city_material(Color(0.39, 0.30, 0.20))
+    var rut_material := _city_material(Color(0.29, 0.23, 0.17))
+    var stone_material := _city_material(Color(0.48, 0.44, 0.37))
+
+    for segment_index in range(segment_count):
+        var t := (float(segment_index) + 0.5) / float(segment_count)
+        var segment_center := start.lerp(finish, t)
+        var track := StaticBody3D.new()
+        track.name = "RuralDirtRoadSegment"
+        track.position = Vector3(segment_center.x, segment_center.y - 0.08, segment_center.z)
+        track.rotation.y = angle
+
+        var bed_mesh := BoxMesh.new()
+        bed_mesh.size = Vector3(width, 0.13, segment_length + 0.10)
+        var bed := MeshInstance3D.new()
+        bed.mesh = bed_mesh
+        bed.material_override = earth_material
+        track.add_child(bed)
+
+        for rut_side in [-1.0, 1.0]:
+            var rut_mesh := BoxMesh.new()
+            rut_mesh.size = Vector3(0.24, 0.025, segment_length * 0.82)
+            var rut := MeshInstance3D.new()
+            rut.mesh = rut_mesh
+            rut.position = Vector3(rut_side * width * 0.23, 0.075, 0.0)
+            rut.material_override = rut_material
+            track.add_child(rut)
+
+        # A few small embedded stones add variation without heavy geometry.
+        if segment_index % 2 == 0:
+            var stone_mesh := BoxMesh.new()
+            stone_mesh.size = Vector3(0.28, 0.07, 0.22)
+            var stone := MeshInstance3D.new()
+            stone.mesh = stone_mesh
+            stone.position = Vector3(0.0, 0.075, -segment_length * 0.22)
+            stone.rotation.y = float(segment_index) * 0.37
+            stone.material_override = stone_material
+            track.add_child(stone)
+
+        var collision := CollisionShape3D.new()
+        var shape := BoxShape3D.new()
+        shape.size = Vector3(width, 0.32, segment_length + 0.12)
+        collision.shape = shape
+        track.add_child(collision)
+        add_child(track)
 
 
 func _make_village_house(center: Vector3, dimensions: Vector3, facade: Color, settlement_name: String, index: int, is_shop: bool) -> void:
