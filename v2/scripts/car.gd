@@ -31,6 +31,12 @@ var speed := 0.0
 var engine_rpm := 850.0
 var steering_wheel_mesh: MeshInstance3D
 var front_wheels: Array[MeshInstance3D] = []
+var all_wheels: Array[MeshInstance3D] = []
+var wheel_rest_positions: Array[Vector3] = []
+var suspension_compression := 0.0
+var suspension_velocity := 0.0
+var body_pitch_visual := 0.0
+var body_roll_visual := 0.0
 var gear_lever_mesh: MeshInstance3D
 var headlights_on := false
 var left_signal_on := false
@@ -182,6 +188,24 @@ func _apply_driving_physics(delta: float) -> void:
     var vertical_impact := absf(previous_vertical_speed - velocity.y)
     suspension_bounce = move_toward(suspension_bounce, minf(vertical_impact * 0.012, 0.08), delta * 0.6)
     previous_vertical_speed = velocity.y
+    # Spring-damper response: impacts compress the suspension, then it rebounds.
+    var impact_force := clampf(vertical_impact * 0.018, 0.0, 0.22)
+    var braking_pitch := (1.0 if brake_input else 0.0) * 0.035
+    var acceleration_pitch := throttle_input * 0.018
+    var target_compression := impact_force + braking_pitch + acceleration_pitch
+    suspension_velocity += (target_compression - suspension_compression) * 18.0 * delta
+    suspension_velocity = move_toward(suspension_velocity, 0.0, 4.5 * delta)
+    suspension_compression = clampf(suspension_compression + suspension_velocity * delta, -0.10, 0.22)
+    body_pitch_visual = lerpf(body_pitch_visual, braking_pitch - acceleration_pitch, minf(delta * 5.0, 1.0))
+    body_roll_visual = lerpf(body_roll_visual, -steering_input * clampf(absf(speed) / 35.0, 0.0, 1.0) * 0.045, minf(delta * 4.0, 1.0))
+    for wheel_index in range(all_wheels.size()):
+        var wheel := all_wheels[wheel_index]
+        var rest := wheel_rest_positions[wheel_index]
+        var axle_factor := 1.0 if rest.z < 0.0 else 0.82
+        var wheel_offset := -suspension_compression * axle_factor + sin(float(wheel_index) * 1.7 + float(Time.get_ticks_msec()) * 0.012) * minf(impact_force, 0.025)
+        wheel.position.y = lerpf(wheel.position.y, rest.y + wheel_offset, minf(delta * 12.0, 1.0))
+    rotation.x = lerpf(rotation.x, body_pitch_visual, minf(delta * 4.0, 1.0))
+    rotation.z = lerpf(rotation.z, body_roll_visual, minf(delta * 4.0, 1.0))
 
 func _physics_process(delta: float) -> void:
     gear_shift_cooldown = maxf(gear_shift_cooldown - delta, 0.0)
@@ -509,6 +533,8 @@ func _build_car_body() -> void:
             wheel.position = Vector3(x, 0.42, z)
             wheel.material_override = tire_material
             add_child(wheel)
+            all_wheels.append(wheel)
+            wheel_rest_positions.append(wheel.position)
             if z < 0.0:
                 front_wheels.append(wheel)
 
