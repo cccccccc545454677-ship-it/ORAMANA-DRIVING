@@ -1133,14 +1133,23 @@ func _update_lights(delta: float) -> void:
 
 
 func try_refuel() -> bool:
+    # Refueling is only available while stopped beside a marked fuel station.
     if absf(speed) > 0.5:
         return false
     for station in get_tree().get_nodes_in_group("fuel_stations"):
-        if is_instance_valid(station) and global_position.distance_to(station.global_position) <= 16.0:
-            if fuel_liters >= FUEL_CAPACITY:
-                return false
-            fuel_liters = FUEL_CAPACITY
-            return true
+        if not is_instance_valid(station):
+            continue
+        if global_position.distance_to(station.global_position) > 18.0:
+            continue
+        var missing_liters := maxf(0.0, FUEL_CAPACITY - fuel_liters)
+        if missing_liters < 0.1:
+            return false
+        var price_per_liter := 40
+        var total_cost := int(ceil(missing_liters * float(price_per_liter)))
+        if not spend_coins(total_cost):
+            return false
+        fuel_liters = FUEL_CAPACITY
+        return true
     return false
 
 
