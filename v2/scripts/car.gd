@@ -425,8 +425,8 @@ func _build_detailed_cabin() -> void:
     seat_mesh.size = Vector3(0.62, 0.20, 0.62)
     var back_mesh := BoxMesh.new()
     back_mesh.size = Vector3(0.62, 0.72, 0.18)
-    for side in [-1.0, 1.0]:
-        var x := side * 0.48
+    for side: float in [-1.0, 1.0]:
+        var x: float = side * 0.48
         _add_cabin_detail(cabin, "SeatBase" + str(side), seat_mesh, Vector3(x, 0.40, 0.30), seat_mat)
         _add_cabin_detail(cabin, "SeatBack" + str(side), back_mesh, Vector3(x, 0.83, 0.52), seat_mat)
         _add_cabin_detail(cabin, "HeadRest" + str(side), BoxMesh.new(), Vector3(x, 1.25, 0.55), seat_mat).mesh.size = Vector3(0.34, 0.22, 0.16)
