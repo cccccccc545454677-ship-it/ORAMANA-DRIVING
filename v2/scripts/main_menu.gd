@@ -1,10 +1,19 @@
 extends CanvasLayer
 
 var root_control: Control
-var page_panel: PanelContainer
-var selected_color := Color(0.72, 0.08, 0.06)\nvar selected_vehicle := "پراید"\nconst VEHICLE_PROFILES := {\n    "پراید": {"power": 20.0, "speed": 42.0, "steering": 1.65, "paint": Color(0.72, 0.08, 0.06)},\n    "پژو ۲۰۶": {"power": 23.0, "speed": 48.0, "steering": 1.85, "paint": Color(0.12, 0.30, 0.72)},\n    "سمند": {"power": 25.0, "speed": 50.0, "steering": 1.45, "paint": Color(0.78, 0.78, 0.74)},\n    "پیکان وانت": {"power": 17.0, "speed": 36.0, "steering": 1.35, "paint": Color(0.12, 0.42, 0.20)}\n}
+var selected_color := Color(0.72, 0.08, 0.06)
+var selected_vehicle := "پراید"
+var coins := 25000
+var upgrades := {"engine": 0, "tires": 0, "suspension": 0}
 var settings := {"volume": 0.8, "shadows": true, "steering": 1.65}
 const SAVE_PATH := "user://oramanat_settings.cfg"
+const VEHICLE_PROFILES := {
+    "پراید": {"power": 20.0, "speed": 42.0, "steering": 1.65, "paint": Color(0.72, 0.08, 0.06)},
+    "پژو ۲۰۶": {"power": 23.0, "speed": 48.0, "steering": 1.85, "paint": Color(0.12, 0.30, 0.72)},
+    "سمند": {"power": 25.0, "speed": 50.0, "steering": 1.45, "paint": Color(0.78, 0.78, 0.74)},
+    "پیکان وانت": {"power": 17.0, "speed": 36.0, "steering": 1.35, "paint": Color(0.12, 0.42, 0.20)}
+}
+const UPGRADE_COSTS := {"engine": [5000, 9000, 15000], "tires": [3500, 6500, 10000], "suspension": [4000, 7500, 12000]}
 
 func _ready() -> void:
     _load_settings()
@@ -16,35 +25,31 @@ func _make_base(title_text: String) -> VBoxContainer:
     root_control = Control.new()
     root_control.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     add_child(root_control)
-
     var shade := ColorRect.new()
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     shade.color = Color(0.025, 0.045, 0.065, 0.90)
     root_control.add_child(shade)
-
     var scroll := ScrollContainer.new()
     scroll.set_anchors_preset(Control.PRESET_CENTER)
     scroll.position = Vector2(-175, -280)
     scroll.size = Vector2(350, 560)
     root_control.add_child(scroll)
-
-    page_panel = PanelContainer.new()
-    page_panel.custom_minimum_size = Vector2(330, 0)
-    scroll.add_child(page_panel)
+    var panel := PanelContainer.new()
+    panel.custom_minimum_size = Vector2(330, 0)
+    scroll.add_child(panel)
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.07, 0.10, 0.13, 0.99)
     style.set_corner_radius_all(18)
     style.set_border_width_all(2)
     style.border_color = Color(0.85, 0.58, 0.18)
-    page_panel.add_theme_stylebox_override("panel", style)
-
+    panel.add_theme_stylebox_override("panel", style)
     var layout := VBoxContainer.new()
     layout.add_theme_constant_override("separation", 13)
-    page_panel.add_child(layout)
+    panel.add_child(layout)
     var title := Label.new()
     title.text = title_text
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_font_size_override("font_size", 26)
+    title.add_theme_font_size_override("font_size", 25)
     title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.32))
     layout.add_child(title)
     return layout
@@ -52,16 +57,19 @@ func _make_base(title_text: String) -> VBoxContainer:
 func _build_menu() -> void:
     var layout := _make_base("رانندگی اورامانات")
     _add_label(layout, "جاده‌های کوهستانی • تجربه رانندگی")
+    _add_label(layout, "موجودی: " + str(coins) + " سکه")
     _add_button(layout, "شروع رانندگی", _start_game, true)
     _add_button(layout, "پارکینگ و انتخاب خودرو", _show_parking)
+    _add_button(layout, "ارتقای خودرو", _show_upgrades)
     _add_button(layout, "تنظیمات بازی", _show_settings)
     _add_button(layout, "خروج از بازی", _exit_game)
-    _add_label(layout, "نسخه آزمایشی")
 
 func _show_parking() -> void:
     var layout := _make_base("پارکینگ خودرو")
-    _add_label(layout, "خودروی فعلی: پراید")
-    _add_label(layout, "نمونه اولیه؛ رنگ بدنه را انتخاب کن")
+    _add_label(layout, "خودروی انتخاب‌شده: " + selected_vehicle)
+    for model_name in VEHICLE_PROFILES.keys():
+        _add_button(layout, model_name, _select_vehicle.bind(model_name))
+    _add_label(layout, "رنگ بدنه")
     _add_color_button(layout, "قرمز", Color(0.72, 0.08, 0.06))
     _add_color_button(layout, "سفید", Color(0.88, 0.88, 0.84))
     _add_color_button(layout, "مشکی", Color(0.025, 0.03, 0.04))
@@ -69,11 +77,34 @@ func _show_parking() -> void:
     _add_button(layout, "تأیید خودرو و شروع", _start_game, true)
     _add_button(layout, "بازگشت به منو", _build_menu)
 
-func _select_vehicle(model_name: String) -> void:\n    selected_vehicle = model_name\n    var profile: Dictionary = VEHICLE_PROFILES[model_name]\n    selected_color = profile["paint"]\n    var car := get_parent().get_node_or_null("PlayerCar")\n    if car:\n        car.apply_vehicle_profile(model_name, profile["power"], profile["speed"], profile["steering"])\n        _paint_car(car)\n    _show_parking()\n\nfunc _paint_car(car: Node) -> void:\n    for part_name in ["LowerBody", "Cabin", "HoodPanel", "TrunkPanel", "WindowPillar"]:\n        var part := car.get_node_or_null(part_name) as MeshInstance3D\n        if part:\n            var material := StandardMaterial3D.new()\n            material.albedo_color = selected_color\n            material.roughness = 0.72\n            part.material_override = material\n\nfunc _add_color_button(parent: VBoxContainer, caption: String, paint: Color) -> void:
+func _select_vehicle(model_name: String) -> void:
+    selected_vehicle = model_name
+    selected_color = VEHICLE_PROFILES[model_name]["paint"]
+    _apply_vehicle_to_player()
+    _show_parking()
+
+func _apply_vehicle_to_player() -> void:
+    var car := get_parent().get_node_or_null("PlayerCar")
+    if car:
+        var profile: Dictionary = VEHICLE_PROFILES[selected_vehicle]
+        var engine_bonus := int(upgrades["engine"]) * 3.0
+        var tire_bonus := int(upgrades["tires"]) * 0.08
+        car.apply_vehicle_profile(selected_vehicle, profile["power"] + engine_bonus, profile["speed"] + engine_bonus + tire_bonus, profile["steering"])
+        _paint_car(car)
+
+func _paint_car(car: Node) -> void:
+    for part_name in ["LowerBody", "Cabin", "HoodPanel", "TrunkPanel", "WindowPillar"]:
+        var part := car.get_node_or_null(part_name) as MeshInstance3D
+        if part:
+            var material := StandardMaterial3D.new()
+            material.albedo_color = selected_color
+            material.roughness = 0.72
+            part.material_override = material
+
+func _add_color_button(parent: VBoxContainer, caption: String, paint: Color) -> void:
     var button := Button.new()
     button.text = caption
-    button.custom_minimum_size = Vector2(0, 46)
-    button.add_theme_font_size_override("font_size", 18)
+    button.custom_minimum_size = Vector2(0, 44)
     parent.add_child(button)
     button.pressed.connect(_select_car_color.bind(paint))
 
@@ -81,13 +112,46 @@ func _select_car_color(paint: Color) -> void:
     selected_color = paint
     var car := get_parent().get_node_or_null("PlayerCar")
     if car:
-        for part_name in ["LowerBody", "Cabin"]:
-            var part := car.get_node_or_null(part_name) as MeshInstance3D
-            if part:
-                var material := StandardMaterial3D.new()
-                material.albedo_color = selected_color
-                material.roughness = 0.72
-                part.material_override = material
+        _paint_car(car)
+
+func _show_upgrades() -> void:
+    var layout := _make_base("ارتقای خودرو")
+    _add_label(layout, "موجودی شما: " + str(coins) + " سکه")
+    _add_upgrade_row(layout, "engine", "تقویت موتور", "افزایش قدرت و سرعت")
+    _add_upgrade_row(layout, "tires", "لاستیک بهتر", "چسبندگی و کنترل بهتر")
+    _add_upgrade_row(layout, "suspension", "تقویت کمک‌فنر", "پایداری بهتر در جاده")
+    _add_button(layout, "بازگشت به منو", _build_menu)
+
+func _add_upgrade_row(parent: VBoxContainer, key: String, title: String, detail: String) -> void:
+    var level := int(upgrades[key])
+    var row := VBoxContainer.new()
+    parent.add_child(row)
+    _add_label(row, title + " — سطح " + str(level) + " از ۳")
+    _add_label(row, detail)
+    var button := Button.new()
+    if level >= 3:
+        button.text = "حداکثر ارتقا"
+        button.disabled = true
+    else:
+        var cost: int = UPGRADE_COSTS[key][level]
+        button.text = "خرید ارتقا — " + str(cost) + " سکه"
+        button.pressed.connect(_buy_upgrade.bind(key))
+    button.custom_minimum_size = Vector2(0, 44)
+    row.add_child(button)
+
+func _buy_upgrade(key: String) -> void:
+    var level := int(upgrades[key])
+    if level >= 3:
+        return
+    var cost: int = UPGRADE_COSTS[key][level]
+    if coins < cost:
+        _show_upgrades()
+        return
+    coins -= cost
+    upgrades[key] = level + 1
+    _apply_vehicle_to_player()
+    _save_settings()
+    _show_upgrades()
 
 func _show_settings() -> void:
     var layout := _make_base("تنظیمات بازی")
@@ -99,13 +163,11 @@ func _show_settings() -> void:
     volume_slider.value = float(settings["volume"])
     layout.add_child(volume_slider)
     volume_slider.value_changed.connect(_set_volume)
-
     var shadow_toggle := CheckButton.new()
     shadow_toggle.text = "سایه‌های خورشید"
     shadow_toggle.button_pressed = bool(settings["shadows"])
     layout.add_child(shadow_toggle)
     shadow_toggle.toggled.connect(_set_shadows)
-
     _add_label(layout, "حساسیت فرمان")
     var steering_slider := HSlider.new()
     steering_slider.min_value = 0.8
@@ -114,7 +176,6 @@ func _show_settings() -> void:
     steering_slider.value = float(settings["steering"])
     layout.add_child(steering_slider)
     steering_slider.value_changed.connect(_set_steering)
-
     _add_button(layout, "ذخیره تنظیمات", _save_settings, true)
     _add_button(layout, "بازگشت به منو", _build_menu)
 
@@ -139,6 +200,9 @@ func _set_steering(value: float) -> void:
 
 func _save_settings() -> void:
     var config := ConfigFile.new()
+    config.set_value("player", "coins", coins)
+    config.set_value("player", "upgrades", upgrades)
+    config.set_value("player", "vehicle", selected_vehicle)
     for key in settings:
         config.set_value("game", key, settings[key])
     config.save(SAVE_PATH)
@@ -146,6 +210,9 @@ func _save_settings() -> void:
 func _load_settings() -> void:
     var config := ConfigFile.new()
     if config.load(SAVE_PATH) == OK:
+        coins = int(config.get_value("player", "coins", coins))
+        upgrades = config.get_value("player", "upgrades", upgrades)
+        selected_vehicle = str(config.get_value("player", "vehicle", selected_vehicle))
         for key in settings:
             settings[key] = config.get_value("game", key, settings[key])
     _set_volume(float(settings["volume"]))
@@ -162,7 +229,7 @@ func _add_label(parent: VBoxContainer, caption: String) -> void:
 func _add_button(parent: VBoxContainer, caption: String, callback: Callable, primary := false) -> void:
     var button := Button.new()
     button.text = caption
-    button.custom_minimum_size = Vector2(0, 50)
+    button.custom_minimum_size = Vector2(0, 48)
     button.add_theme_font_size_override("font_size", 18)
     if primary:
         button.modulate = Color(1.0, 0.82, 0.48)
@@ -170,6 +237,7 @@ func _add_button(parent: VBoxContainer, caption: String, callback: Callable, pri
     button.pressed.connect(callback)
 
 func _start_game() -> void:
+    _apply_vehicle_to_player()
     queue_free()
 
 func _exit_game() -> void:
