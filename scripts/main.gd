@@ -45,10 +45,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
     if car == null:
         return
-    var accel_input := Input.get_action_strength("ui_up")
-    var brake_input := Input.get_action_strength("ui_down")
-    var left_input := Input.get_action_strength("ui_left")
-    var right_input := Input.get_action_strength("ui_right")
+    var accel_input := maxf(Input.get_action_strength("ui_up"), 1.0 if Input.is_key_pressed(KEY_W) else 0.0)
+    var brake_input := maxf(Input.get_action_strength("ui_down"), 1.0 if Input.is_key_pressed(KEY_S) else 0.0)
+    var left_input := maxf(Input.get_action_strength("ui_left"), 1.0 if Input.is_key_pressed(KEY_A) else 0.0)
+    var right_input := maxf(Input.get_action_strength("ui_right"), 1.0 if Input.is_key_pressed(KEY_D) else 0.0)
     if touch_accel: accel_input = 1.0
     if touch_brake: brake_input = 1.0
     steering = right_input - left_input
@@ -393,6 +393,13 @@ func _make_hud() -> void:
     speed_label.add_theme_font_size_override("font_size", 22)
     layer.add_child(speed_label)
 
+    var gear_label := Label.new()
+    gear_label.name = "GearLabel"
+    gear_label.text = "دنده: ۱"
+    gear_label.position = Vector2(24, 84)
+    gear_label.add_theme_font_size_override("font_size", 20)
+    layer.add_child(gear_label)
+
     var controls := HBoxContainer.new()
     controls.anchor_left = 0.5
     controls.anchor_top = 1.0
@@ -497,7 +504,10 @@ func _make_audio() -> void:
 func _process(delta: float) -> void:
     var label := get_node_or_null("CanvasLayer/SpeedLabel")
     if label:
-        label.text = "سرعت: %d" % int(abs(speed) * 3.6)
+        label.text = "سرعت: %d کیلومتر/ساعت" % int(abs(speed) * 3.6)
+    var gear_label := get_node_or_null("CanvasLayer/GearLabel")
+    if gear_label:
+        gear_label.text = "دنده: %d" % current_gear
     _update_mission()
     if engine_playback == null:
         return
