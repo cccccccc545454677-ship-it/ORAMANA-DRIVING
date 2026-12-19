@@ -29,6 +29,9 @@ var _tail_lamp_nodes: Array[MeshInstance3D] = []
 var _brake_lamp_nodes: Array[MeshInstance3D] = []
 var _indicator_nodes: Array[MeshInstance3D] = []
 var vehicle_model_name := "پراید"
+var fuel_liters := 35.0
+const FUEL_CAPACITY := 45.0
+var _fuel_warning_clock := 0.0
 
 func apply_vehicle_profile(model_name: String, power: float, speed_limit: float, steering: float) -> void:
     vehicle_model_name = model_name
@@ -57,7 +60,7 @@ func _physics_process(delta: float) -> void:
         engine_rpm = move_toward(engine_rpm, maxf(target_rpm, 850.0), 3000.0 * delta)
 
     var drive_force := 0.0
-    if not clutch_engaged and gear != 0:
+    if not clutch_engaged and gear != 0 and fuel_liters > 0.0:
         if gear == -1:
             drive_force = -throttle_input * acceleration * 0.48
         else:
@@ -65,6 +68,8 @@ func _physics_process(delta: float) -> void:
         if absf(speed) >= gear_limit and gear != -1 and signf(drive_force) == signf(speed):
             drive_force = 0.0
     speed += drive_force * delta
+    if throttle_input > 0.05 and not clutch_engaged and gear != 0 and fuel_liters > 0.0:
+        fuel_liters = maxf(0.0, fuel_liters - (0.0015 + throttle_input * 0.0045) * delta)
 
     if handbrake_input:
         speed = move_toward(speed, 0.0, brake_strength * 1.8 * delta)
@@ -350,3 +355,15 @@ func _update_lights(delta: float) -> void:
         var is_left := i == 0 or i == 1
         var active := left_signal_on if is_left else right_signal_on
         _set_lamp_energy(_indicator_nodes[i], 2.0 if active and _signal_visible else 0.0)
+
+
+func try_refuel() -> bool:
+    if absf(speed) > 0.5:
+        return false
+    for station in get_tree().get_nodes_in_group("fuel_stations"):
+        if is_instance_valid(station) and global_position.distance_to(station.global_position) <= 16.0:
+            if fuel_liters >= FUEL_CAPACITY:
+                return false
+            fuel_liters = FUEL_CAPACITY
+            return true
+    return false
