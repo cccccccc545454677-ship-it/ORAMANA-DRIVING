@@ -1,81 +1,176 @@
 extends CanvasLayer
 
 var root_control: Control
+var page_panel: PanelContainer
+var selected_color := Color(0.72, 0.08, 0.06)
+var settings := {"volume": 0.8, "shadows": true, "steering": 1.65}
+const SAVE_PATH := "user://oramanat_settings.cfg"
 
 func _ready() -> void:
+    _load_settings()
     _build_menu()
 
-func _build_menu() -> void:
+func _make_base(title_text: String) -> VBoxContainer:
+    if is_instance_valid(root_control):
+        root_control.queue_free()
     root_control = Control.new()
     root_control.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     add_child(root_control)
 
     var shade := ColorRect.new()
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    shade.color = Color(0.025, 0.045, 0.065, 0.88)
+    shade.color = Color(0.025, 0.045, 0.065, 0.90)
     root_control.add_child(shade)
 
-    var panel := PanelContainer.new()
-    panel.custom_minimum_size = Vector2(330, 430)
-    panel.set_anchors_preset(Control.PRESET_CENTER)
-    panel.position = Vector2(-165, -215)
-    root_control.add_child(panel)
+    var scroll := ScrollContainer.new()
+    scroll.set_anchors_preset(Control.PRESET_CENTER)
+    scroll.position = Vector2(-175, -280)
+    scroll.size = Vector2(350, 560)
+    root_control.add_child(scroll)
 
+    page_panel = PanelContainer.new()
+    page_panel.custom_minimum_size = Vector2(330, 0)
+    scroll.add_child(page_panel)
     var style := StyleBoxFlat.new()
-    style.bg_color = Color(0.07, 0.10, 0.13, 0.98)
+    style.bg_color = Color(0.07, 0.10, 0.13, 0.99)
     style.set_corner_radius_all(18)
     style.set_border_width_all(2)
     style.border_color = Color(0.85, 0.58, 0.18)
-    panel.add_theme_stylebox_override("panel", style)
+    page_panel.add_theme_stylebox_override("panel", style)
 
     var layout := VBoxContainer.new()
-    layout.add_theme_constant_override("separation", 14)
-    panel.add_child(layout)
-
+    layout.add_theme_constant_override("separation", 13)
+    page_panel.add_child(layout)
     var title := Label.new()
-    title.text = "رانندگی اورامانات"
+    title.text = title_text
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_font_size_override("font_size", 28)
+    title.add_theme_font_size_override("font_size", 26)
     title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.32))
     layout.add_child(title)
+    return layout
 
-    var subtitle := Label.new()
-    subtitle.text = "جاده‌های کوهستانی • تجربه رانندگی"
-    subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    subtitle.add_theme_font_size_override("font_size", 15)
-    subtitle.add_theme_color_override("font_color", Color(0.82, 0.88, 0.92))
-    layout.add_child(subtitle)
+func _build_menu() -> void:
+    var layout := _make_base("رانندگی اورامانات")
+    _add_label(layout, "جاده‌های کوهستانی • تجربه رانندگی")
+    _add_button(layout, "شروع رانندگی", _start_game, true)
+    _add_button(layout, "پارکینگ و انتخاب خودرو", _show_parking)
+    _add_button(layout, "تنظیمات بازی", _show_settings)
+    _add_button(layout, "خروج از بازی", _exit_game)
+    _add_label(layout, "نسخه آزمایشی")
 
-    _add_menu_button(layout, "شروع رانندگی", _start_game, true)
-    _add_menu_button(layout, "پارکینگ خودروها", _show_coming_soon)
-    _add_menu_button(layout, "تنظیمات", _show_coming_soon)
-    _add_menu_button(layout, "خروج", _exit_game)
+func _show_parking() -> void:
+    var layout := _make_base("پارکینگ خودرو")
+    _add_label(layout, "خودروی فعلی: پراید")
+    _add_label(layout, "نمونه اولیه؛ رنگ بدنه را انتخاب کن")
+    _add_color_button(layout, "قرمز", Color(0.72, 0.08, 0.06))
+    _add_color_button(layout, "سفید", Color(0.88, 0.88, 0.84))
+    _add_color_button(layout, "مشکی", Color(0.025, 0.03, 0.04))
+    _add_color_button(layout, "نقره‌ای", Color(0.48, 0.53, 0.57))
+    _add_button(layout, "تأیید خودرو و شروع", _start_game, true)
+    _add_button(layout, "بازگشت به منو", _build_menu)
 
-    var footer := Label.new()
-    footer.text = "نسخه آزمایشی"
-    footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    footer.add_theme_color_override("font_color", Color(0.65, 0.72, 0.76))
-    layout.add_child(footer)
-
-func _add_menu_button(parent: VBoxContainer, caption: String, callback: Callable, primary := false) -> void:
+func _add_color_button(parent: VBoxContainer, caption: String, paint: Color) -> void:
     var button := Button.new()
     button.text = caption
-    button.custom_minimum_size = Vector2(0, 54)
-    button.add_theme_font_size_override("font_size", 20)
+    button.custom_minimum_size = Vector2(0, 46)
+    button.add_theme_font_size_override("font_size", 18)
+    parent.add_child(button)
+    button.pressed.connect(_select_car_color.bind(paint))
+
+func _select_car_color(paint: Color) -> void:
+    selected_color = paint
+    var car := get_parent().get_node_or_null("PlayerCar")
+    if car:
+        for part_name in ["LowerBody", "Cabin"]:
+            var part := car.get_node_or_null(part_name) as MeshInstance3D
+            if part:
+                var material := StandardMaterial3D.new()
+                material.albedo_color = selected_color
+                material.roughness = 0.72
+                part.material_override = material
+
+func _show_settings() -> void:
+    var layout := _make_base("تنظیمات بازی")
+    _add_label(layout, "صدای بازی")
+    var volume_slider := HSlider.new()
+    volume_slider.min_value = 0.0
+    volume_slider.max_value = 1.0
+    volume_slider.step = 0.05
+    volume_slider.value = float(settings["volume"])
+    layout.add_child(volume_slider)
+    volume_slider.value_changed.connect(_set_volume)
+
+    var shadow_toggle := CheckButton.new()
+    shadow_toggle.text = "سایه‌های خورشید"
+    shadow_toggle.button_pressed = bool(settings["shadows"])
+    layout.add_child(shadow_toggle)
+    shadow_toggle.toggled.connect(_set_shadows)
+
+    _add_label(layout, "حساسیت فرمان")
+    var steering_slider := HSlider.new()
+    steering_slider.min_value = 0.8
+    steering_slider.max_value = 2.8
+    steering_slider.step = 0.1
+    steering_slider.value = float(settings["steering"])
+    layout.add_child(steering_slider)
+    steering_slider.value_changed.connect(_set_steering)
+
+    _add_button(layout, "ذخیره تنظیمات", _save_settings, true)
+    _add_button(layout, "بازگشت به منو", _build_menu)
+
+func _set_volume(value: float) -> void:
+    settings["volume"] = value
+    var bus := AudioServer.get_bus_index("Master")
+    if bus >= 0:
+        AudioServer.set_bus_volume_linear(bus, maxf(value, 0.001))
+        AudioServer.set_bus_mute(bus, value <= 0.001)
+
+func _set_shadows(enabled: bool) -> void:
+    settings["shadows"] = enabled
+    for node in get_parent().get_children():
+        if node is DirectionalLight3D:
+            node.shadow_enabled = enabled
+
+func _set_steering(value: float) -> void:
+    settings["steering"] = value
+    var car := get_parent().get_node_or_null("PlayerCar")
+    if car:
+        car.steering_speed = value
+
+func _save_settings() -> void:
+    var config := ConfigFile.new()
+    for key in settings:
+        config.set_value("game", key, settings[key])
+    config.save(SAVE_PATH)
+
+func _load_settings() -> void:
+    var config := ConfigFile.new()
+    if config.load(SAVE_PATH) == OK:
+        for key in settings:
+            settings[key] = config.get_value("game", key, settings[key])
+    _set_volume(float(settings["volume"]))
+    _set_shadows(bool(settings["shadows"]))
+
+func _add_label(parent: VBoxContainer, caption: String) -> void:
+    var label := Label.new()
+    label.text = caption
+    label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    label.add_theme_font_size_override("font_size", 16)
+    label.add_theme_color_override("font_color", Color(0.82, 0.88, 0.92))
+    parent.add_child(label)
+
+func _add_button(parent: VBoxContainer, caption: String, callback: Callable, primary := false) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.custom_minimum_size = Vector2(0, 50)
+    button.add_theme_font_size_override("font_size", 18)
     if primary:
         button.modulate = Color(1.0, 0.82, 0.48)
     parent.add_child(button)
     button.pressed.connect(callback)
 
 func _start_game() -> void:
-    root_control.queue_free()
-
-func _show_coming_soon() -> void:
-    var popup := AcceptDialog.new()
-    popup.title = "به‌زودی"
-    popup.dialog_text = "این بخش در مراحل بعدی تکمیل می‌شود."
-    add_child(popup)
-    popup.popup_centered()
+    queue_free()
 
 func _exit_game() -> void:
     get_tree().quit()
