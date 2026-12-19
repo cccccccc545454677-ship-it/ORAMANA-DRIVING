@@ -470,9 +470,17 @@ func _load_settings() -> void:
     _set_graphics_quality(int(settings["graphics_quality"]))
     _set_shadows(bool(settings["shadows"]))
 
+func _to_persian_digits(value: String) -> String:
+    var result := value
+    var western := ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+    var persian := ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"]
+    for index in range(western.size()):
+        result = result.replace(western[index], persian[index])
+    return result
+
 func _add_label(parent: VBoxContainer, caption: String) -> void:
     var label := Label.new()
-    label.text = caption
+    label.text = _to_persian_digits(caption)
     label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     label.add_theme_font_size_override("font_size", 16)
     label.add_theme_color_override("font_color", Color(0.82, 0.88, 0.92))
@@ -480,7 +488,7 @@ func _add_label(parent: VBoxContainer, caption: String) -> void:
 
 func _add_button(parent: VBoxContainer, caption: String, callback: Callable, primary := false) -> void:
     var button := Button.new()
-    button.text = caption
+    button.text = _to_persian_digits(caption)
     button.custom_minimum_size = Vector2(0, 48)
     button.add_theme_font_size_override("font_size", 18)
     if primary:
