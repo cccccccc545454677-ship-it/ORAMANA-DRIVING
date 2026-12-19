@@ -124,7 +124,19 @@ func _make_world() -> void:
     sun.light_energy = 1.2
     add_child(sun)
 
-    _box("Road", Vector3(0, -0.15, -90), Vector3(14, 0.3, 240), Color(0.16, 0.17, 0.18), true)
+    var asphalt_noise := FastNoiseLite.new()
+    asphalt_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+    asphalt_noise.frequency = 0.08
+    var asphalt_texture := NoiseTexture2D.new()
+    asphalt_texture.width = 256
+    asphalt_texture.height = 256
+    asphalt_texture.noise = asphalt_noise
+    var asphalt_material := StandardMaterial3D.new()
+    asphalt_material.albedo_color = Color(0.42, 0.43, 0.44)
+    asphalt_material.albedo_texture = asphalt_texture
+    asphalt_material.roughness = 0.95
+
+    _box("Road", Vector3(0, -0.15, -90), Vector3(14, 0.3, 240), Color(0.16, 0.17, 0.18), true, asphalt_material)
     _box("Left shoulder", Vector3(-8, -0.12, -90), Vector3(2, 0.25, 240), Color(0.48, 0.43, 0.32), true)
     _box("Right shoulder", Vector3(8, -0.12, -90), Vector3(2, 0.25, 240), Color(0.48, 0.43, 0.32), true)
     for z in range(-205, 30, 12):
@@ -312,7 +324,7 @@ func _make_world() -> void:
     _box("Javanrud plaza planter", Vector3(20.0, 0.18, -82.0), Vector3(4.0, 0.35, 4.0), Color(0.34, 0.3, 0.22), true)
 
     # Expanded Javanrud city district: longer roads, connected streets and urban blocks.
-    _box("Javanrud extended main road", Vector3(0.0, -0.16, -390.0), Vector3(14.0, 0.28, 520.0), Color(0.15, 0.16, 0.17), true)
+    _box("Javanrud extended main road", Vector3(0.0, -0.16, -390.0), Vector3(14.0, 0.28, 520.0), Color(0.15, 0.16, 0.17), true, asphalt_material)
     _box("Javanrud extended left sidewalk", Vector3(-10.2, -0.02, -390.0), Vector3(2.4, 0.22, 520.0), Color(0.52, 0.52, 0.49), true)
     _box("Javanrud extended right sidewalk", Vector3(10.2, -0.02, -390.0), Vector3(2.4, 0.22, 520.0), Color(0.52, 0.52, 0.49), true)
     for z in range(-220, -650, -12):
@@ -387,7 +399,7 @@ func _make_world() -> void:
             park_tree.material_override = park_tree_material
             add_child(park_tree)
 
-func _box(label: String, pos: Vector3, size: Vector3, color: Color, collision: bool) -> void:
+func _box(label: String, pos: Vector3, size: Vector3, color: Color, collision: bool, custom_material: Material = null) -> void:
     var body := StaticBody3D.new()
     body.name = label
     body.position = pos
@@ -395,9 +407,12 @@ func _box(label: String, pos: Vector3, size: Vector3, color: Color, collision: b
     var box := BoxMesh.new()
     box.size = size
     mesh.mesh = box
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = color
-    mesh.material_override = mat
+    if custom_material != null:
+        mesh.material_override = custom_material
+    else:
+        var mat := StandardMaterial3D.new()
+        mat.albedo_color = color
+        mesh.material_override = mat
     body.add_child(mesh)
     if collision:
         var shape := CollisionShape3D.new()
