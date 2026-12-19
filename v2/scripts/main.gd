@@ -936,7 +936,6 @@ func _build_javanrud_city() -> void:
     sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(sign)
 
-    _add_mosque_building(Vector3(-145.0, 0.0, 155.0), "مسجد جوانرود")
 
 func _city_material(color: Color) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
@@ -1173,7 +1172,6 @@ func _build_paveh_city() -> void:
     town_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(town_label)
 
-    _add_mosque_building(Vector3(-410.0, 8.0, -455.0), "مسجد پاوه")
 
 func _add_paveh_road(start: Vector3, finish: Vector3, width: float, material: Material) -> void:
     var delta := finish - start
@@ -1406,7 +1404,6 @@ func _build_ravansar_city() -> void:
     town_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(town_label)
 
-    _add_mosque_building(Vector3(420.0, 0.0, 420.0), "مسجد روانسر")
 
 func _add_ravansar_road(start: Vector3, finish: Vector3, width: float, material: Material) -> void:
     var delta := finish - start
@@ -1646,7 +1643,6 @@ func _build_salas_city() -> void:
     town_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     add_child(town_label)
 
-    _add_mosque_building(Vector3(-420.0, 0.0, 285.0), "مسجد ثلاث باباجانی")
 
 func _add_salas_road(start: Vector3, finish: Vector3, width: float, material: Material) -> void:
     var delta := finish - start
