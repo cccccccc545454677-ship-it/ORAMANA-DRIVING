@@ -2,6 +2,7 @@ extends Node3D
 
 # Regional road prototype: clear daytime only.
 const MAP_DATA_PATH := "res://data/region_map.json"
+var PlayerCar: OramanatCar
 
 var nature_audio_player: AudioStreamPlayer
 var nature_audio_playback: AudioStreamGeneratorPlayback
@@ -759,6 +760,7 @@ func _spawn_player_car() -> void:
     car.set_script(load("res://scripts/car.gd"))
     car.position = Vector3(0.0, 1.2, 0.0)
     add_child(car)
+    PlayerCar = car as OramanatCar
 
     var camera := Camera3D.new()
     camera.name = "FollowCamera"
@@ -1096,7 +1098,8 @@ func _add_mosque_building(center: Vector3, mosque_name: String) -> void:
         root.add_child(minaret)
 
         var cap := MeshInstance3D.new()
-        var cap_mesh := ConeMesh.new()
+        var cap_mesh := CylinderMesh.new()
+        cap_mesh.top_radius = 0.0
         cap_mesh.bottom_radius = 1.0
         cap_mesh.height = 2.0
         cap.mesh = cap_mesh
@@ -1854,10 +1857,10 @@ func _build_ravansar_city() -> void:
             index += 1
 
     # Additional connected streets and neighborhood access lanes.
-    _add_ravansar_road(Vector3(185.0, 0.0, -250.0), Vector3(265.0, 0.2, -305.0), 7.0, street_material)
-    _add_ravansar_road(Vector3(265.0, 0.2, -305.0), Vector3(345.0, 0.4, -265.0), 7.0, street_material)
-    _add_ravansar_road(Vector3(225.0, 0.0, -190.0), Vector3(300.0, 0.1, -155.0), 6.0, street_material)
-    _add_ravansar_road(Vector3(300.0, 0.1, -155.0), Vector3(370.0, 0.2, -205.0), 6.0, street_material)
+    _add_ravansar_road(Vector3(185.0, 0.0, -250.0), Vector3(265.0, 0.2, -305.0), 7.0, road_material)
+    _add_ravansar_road(Vector3(265.0, 0.2, -305.0), Vector3(345.0, 0.4, -265.0), 7.0, road_material)
+    _add_ravansar_road(Vector3(225.0, 0.0, -190.0), Vector3(300.0, 0.1, -155.0), 6.0, road_material)
+    _add_ravansar_road(Vector3(300.0, 0.1, -155.0), Vector3(370.0, 0.2, -205.0), 6.0, road_material)
 
     # Sidewalk strips and curb stones along the new neighborhood roads.
     for sidewalk_index in range(6):
@@ -1867,7 +1870,7 @@ func _build_ravansar_city() -> void:
         sidewalk.mesh = sidewalk_mesh
         sidewalk.position = Vector3(205.0 + float(sidewalk_index) * 28.0, 0.16, -275.0 - float(sidewalk_index) * 5.0)
         sidewalk.rotation.y = -0.55
-        sidewalk.material_override = terrace_material
+        sidewalk.material_override = sidewalk_material
         add_child(sidewalk)
 
     # Small planted median and pedestrian crossing near the town center.
