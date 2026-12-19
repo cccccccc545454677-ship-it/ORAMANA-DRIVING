@@ -2,7 +2,7 @@ extends Node3D
 
 # Regional road prototype: clear daytime only.
 const MAP_DATA_PATH := "res://data/region_map.json"
-var PlayerCar: OramanatCar
+var PlayerCar: Variant = null
 
 var nature_audio_player: AudioStreamPlayer
 var nature_audio_playback: AudioStreamGeneratorPlayback
@@ -220,15 +220,15 @@ func _draw_minimap() -> void:
     var heading_angle := 0.0
     var player_position := Vector3.ZERO
     if is_instance_valid(PlayerCar):
-        var forward := -PlayerCar.global_transform.basis.z
+        var forward: Vector3 = -PlayerCar.global_transform.basis.z
         heading_angle = atan2(forward.x, forward.z)
         player_position = PlayerCar.global_position
     # Rotating schematic streets follow the player's heading; this is not surveyed GPS data.
-    for offset in [-1.0, 0.0, 1.0]:
+    for offset: float in [-1.0, 0.0, 1.0]:
         var road_points := PackedVector2Array()
         for step in range(9):
             var along := (float(step) - 4.0) * radius * 0.22
-            var side := offset * radius * 0.38 + sin(float(step) * 0.8 + offset) * radius * 0.055
+            var side: float = offset * radius * 0.38 + sin(float(step) * 0.8 + offset) * radius * 0.055
             var local_point := Vector2(side, along).rotated(-heading_angle)
             road_points.append(center + local_point)
         for point_index in range(road_points.size() - 1):
