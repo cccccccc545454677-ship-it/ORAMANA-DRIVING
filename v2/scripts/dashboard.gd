@@ -5,6 +5,7 @@ var speed_label: Label
 var gear_label: Label
 var rpm_label: Label
 var clutch_label: Label
+var fuel_label: Label
 
 func _ready() -> void:
     var panel := PanelContainer.new()
@@ -25,10 +26,12 @@ func _ready() -> void:
     gear_label = _make_label("دنده: خلاص (N)", 20)
     rpm_label = _make_label("دور موتور: ۸۵۰", 16)
     clutch_label = _make_label("کلاچ: رها", 16)
+    fuel_label = _make_label("بنزین: ۳۵ لیتر", 16)
     layout.add_child(speed_label)
     layout.add_child(gear_label)
     layout.add_child(rpm_label)
     layout.add_child(clutch_label)
+    layout.add_child(fuel_label)
 
 func _process(_delta: float) -> void:
     if not is_instance_valid(car):
@@ -42,6 +45,7 @@ func _process(_delta: float) -> void:
         gear_label.text = "دنده: %d" % car.gear
     rpm_label.text = "دور موتور: %d" % int(round(car.engine_rpm))
     clutch_label.text = "کلاچ: گرفته" if car.clutch_input > 0.5 else "کلاچ: رها"
+    fuel_label.text = "بنزین: %.1f لیتر" % car.fuel_liters
 
 func _make_label(value: String, font_size: int) -> Label:
     var label := Label.new()
