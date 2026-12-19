@@ -20,6 +20,7 @@ func _ready() -> void:
     _make_button("راهنما راست", Vector2(-326, -300), Vector2(96, 62), "right_signal")
     _make_button("سوخت‌گیری", Vector2(-326, -380), Vector2(96, 62), "refuel")
     _make_button("تعمیر خودرو", Vector2(-218, -380), Vector2(96, 62), "repair")
+    _make_button("ماموریت", Vector2(-110, -380), Vector2(96, 62), "mission")
 
 func _process(_delta: float) -> void:
     if is_instance_valid(car):
@@ -70,6 +71,10 @@ func _press(action: String) -> void:
             if is_instance_valid(car): car.try_refuel()
         "repair":
             if is_instance_valid(car): car.repair_vehicle()
+        "mission":
+            var mission_manager := get_tree().current_scene
+            if mission_manager and mission_manager.has_method("start_delivery_mission"):
+                mission_manager.start_delivery_mission()
 
 func _release(action: String) -> void:
     match action:
