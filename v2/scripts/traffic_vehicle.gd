@@ -9,8 +9,8 @@ var route_points: Array[Vector3] = []
 var route_index := 0
 var current_speed := 0.0
 var stopped_for_obstacle := false
-var decision_timer := 0.0
 var traffic_state := "حرکت"
+var steering_smooth := 0.0
 
 func _ready() -> void:
     add_to_group("traffic_vehicles")
@@ -22,7 +22,6 @@ func _physics_process(delta: float) -> void:
         velocity = Vector3.ZERO
         return
 
-    decision_timer -= delta
     var target := route_points[route_index]
     var flat_target := Vector3(target.x, global_position.y, target.z)
     var offset := flat_target - global_position
@@ -40,18 +39,24 @@ func _physics_process(delta: float) -> void:
     else:
         var direction := offset.normalized()
         var desired_yaw := atan2(-direction.x, -direction.z)
-        var turn_error := absf(wrapf(desired_yaw - rotation.y, -PI, PI))
-        rotation.y = lerp_angle(rotation.y, desired_yaw, minf(2.8 * delta, 1.0))
+        var turn_error := wrapf(desired_yaw - rotation.y, -PI, PI)
+        steering_smooth = lerpf(steering_smooth, turn_error, minf(delta * 3.0, 1.0))
+        rotation.y = lerp_angle(rotation.y, desired_yaw, minf(2.6 * delta, 1.0))
 
-        stopped_for_obstacle = _is_path_blocked(direction)
         var target_speed := cruise_speed
-        if turn_error > 0.55:
-            target_speed *= 0.62
-        if stopped_for_obstacle:
+        if absf(turn_error) > 0.45:
+            target_speed *= 0.65
+        var light_distance := _traffic_light_stop_distance(direction)
+        if light_distance >= 0.0:
             target_speed = 0.0
-            traffic_state = "رعایت فاصله"
+            traffic_state = "چراغ قرمز"
         else:
-            traffic_state = "حرکت"
+            var obstacle_speed := _safe_follow_speed(direction)
+            target_speed = minf(target_speed, obstacle_speed)
+            if obstacle_speed < cruise_speed * 0.95:
+                traffic_state = "رعایت فاصله"
+            else:
+                traffic_state = "حرکت"
 
         var rate := braking if target_speed < current_speed else acceleration
         current_speed = move_toward(current_speed, target_speed, rate * delta)
@@ -61,7 +66,8 @@ func _physics_process(delta: float) -> void:
     velocity.y -= 24.0 * delta
     move_and_slide()
 
-func _is_path_blocked(direction: Vector3) -> bool:
+func _safe_follow_speed(direction: Vector3) -> float:
+    var safe_speed := cruise_speed
     var vehicles := get_tree().get_nodes_in_group("traffic_vehicles")
     vehicles.append_array(get_tree().get_nodes_in_group("player_vehicle"))
     for other in vehicles:
@@ -70,16 +76,38 @@ func _is_path_blocked(direction: Vector3) -> bool:
         var offset: Vector3 = other.global_position - global_position
         offset.y = 0.0
         var distance := offset.length()
-        if distance < 0.1 or distance > 13.0:
+        if distance < 0.1 or distance > 16.0:
             continue
         var ahead := direction.dot(offset / distance)
-        if ahead > 0.82:
-            var lateral := absf(direction.cross(offset.normalized()).y) * distance
-            if lateral < 2.4 and distance < 5.2:
-                return true
-            if lateral < 2.0 and distance < 9.0 and ahead > 0.94:
-                return true
-    return false
+        var lateral := absf(direction.cross(offset.normalized()).y) * distance
+        if ahead > 0.72 and lateral < 2.7:
+            var following_speed := cruise_speed * clampf((distance - 4.0) / 10.0, 0.0, 1.0)
+            safe_speed = minf(safe_speed, following_speed)
+    return safe_speed
+
+func _traffic_light_stop_distance(direction: Vector3) -> float:
+    var nearest_stop := -1.0
+    var nearest_distance := 100000.0
+    for signal_root in get_tree().get_nodes_in_group("animated_traffic_signals"):
+        if not is_instance_valid(signal_root) or not signal_root is Node3D:
+            continue
+        var offset: Vector3 = signal_root.global_position - global_position
+        offset.y = 0.0
+        var distance := offset.length()
+        if distance < 1.0 or distance > 17.0:
+            continue
+        var ahead := direction.dot(offset / distance)
+        if ahead < 0.86:
+            continue
+        var lateral := absf(direction.cross(offset.normalized()).y) * distance
+        if lateral > 5.0:
+            continue
+        var light_state := str(signal_root.get_meta("light_state", "red"))
+        if light_state == "red" or light_state == "yellow":
+            if distance < nearest_distance:
+                nearest_distance = distance
+                nearest_stop = distance
+    return nearest_stop
 
 func _build_visual_vehicle() -> void:
     var body_material := _traffic_material(paint_color)
