@@ -25,6 +25,8 @@ var brake_lights_on := false
 var _signal_clock := 0.0
 var _signal_visible := true
 var _headlamp_nodes: Array[MeshInstance3D] = []
+var _headlight_beams: Array[SpotLight3D] = []
+var _brake_glow_lights: Array[OmniLight3D] = []
 var _tail_lamp_nodes: Array[MeshInstance3D] = []
 var _brake_lamp_nodes: Array[MeshInstance3D] = []
 var _indicator_nodes: Array[MeshInstance3D] = []
@@ -900,12 +902,36 @@ func _make_lamp(node_name: String, local_position: Vector3, size: Vector3, color
     return lamp
 
 func _build_lights() -> void:
+    _headlight_beams.clear()
+    _brake_glow_lights.clear()
     for x in [-0.66, 0.66]:
         _headlamp_nodes.append(_make_lamp("Headlight", Vector3(x, 0.91, -1.84), Vector3(0.42, 0.22, 0.055), Color(1.0, 0.94, 0.72)))
+        var beam := SpotLight3D.new()
+        beam.name = "HeadlightBeam"
+        beam.position = Vector3(x, 0.92, -1.88)
+        beam.rotation.y = PI
+        beam.light_color = Color(1.0, 0.91, 0.72)
+        beam.light_energy = 0.0
+        beam.spot_range = 32.0
+        beam.spot_angle = 32.0
+        beam.shadow_enabled = false
+        add_child(beam)
+        _headlight_beams.append(beam)
+
         _tail_lamp_nodes.append(_make_lamp("TailLight", Vector3(x, 0.91, 1.84), Vector3(0.42, 0.22, 0.055), Color(0.65, 0.015, 0.01)))
         _brake_lamp_nodes.append(_make_lamp("BrakeLight", Vector3(x, 0.91, 1.875), Vector3(0.30, 0.16, 0.035), Color(1.0, 0.015, 0.005)))
+        var brake_glow := OmniLight3D.new()
+        brake_glow.name = "BrakeGlow"
+        brake_glow.position = Vector3(x, 0.92, 1.98)
+        brake_glow.light_color = Color(1.0, 0.025, 0.01)
+        brake_glow.light_energy = 0.0
+        brake_glow.omni_range = 3.5
+        brake_glow.shadow_enabled = false
+        add_child(brake_glow)
+        _brake_glow_lights.append(brake_glow)
+
         _indicator_nodes.append(_make_lamp("FrontIndicator", Vector3(x * 1.25, 0.90, -1.86), Vector3(0.16, 0.12, 0.04), Color(1.0, 0.38, 0.015)))
-        _indicator_nodes.append(_make_lamp("RearIndicator", Vector3(x * 1.25, 0.90, 1.87), Vector3(0.16, 0.12, 0.04), Color(1.0, 0.38, 0.015)))
+        _indicator_nodes.append(_make_lamp("RearIndicator", Vector3(x * 1.25, 0.90, 1.87), Vector3(0.16, 0.12, 0.04), Color(1.0, 0.38, 0.015))))
 
 func _set_lamp_energy(lamp: MeshInstance3D, energy: float) -> void:
     var material := lamp.material_override as StandardMaterial3D
@@ -919,10 +945,14 @@ func _update_lights(delta: float) -> void:
         _signal_visible = not _signal_visible
     for lamp in _headlamp_nodes:
         _set_lamp_energy(lamp, 2.2 if headlights_on else 0.0)
+    for beam in _headlight_beams:
+        beam.light_energy = 2.4 if headlights_on else 0.0
     for lamp in _tail_lamp_nodes:
         _set_lamp_energy(lamp, 0.7)
     for lamp in _brake_lamp_nodes:
         _set_lamp_energy(lamp, 2.8 if brake_lights_on else 0.0)
+    for glow in _brake_glow_lights:
+        glow.light_energy = 0.8 if brake_lights_on else 0.0
     for i in range(_indicator_nodes.size()):
         var is_left := i == 0 or i == 1
         var active := left_signal_on if is_left else right_signal_on
