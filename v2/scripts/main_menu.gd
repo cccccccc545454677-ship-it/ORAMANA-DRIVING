@@ -7,7 +7,7 @@ var coins := 25000
 var owned_vehicles := {"پراید": true, "پژو ۲۰۶": false, "سمند": false, "پیکان وانت": false}
 const VEHICLE_PRICES := {"پراید": 0, "پژو ۲۰۶": 18000, "سمند": 30000, "پیکان وانت": 22000}
 var upgrades := {"engine": 0, "tires": 0, "suspension": 0}
-var settings := {"volume": 0.8, "shadows": true, "steering": 1.65}
+var settings := {"volume": 0.8, "shadows": true, "steering": 1.65, "graphics_quality": 1}
 const SAVE_PATH := "user://oramanat_settings.cfg"
 const VEHICLE_PROFILES := {
     "پراید": {"power": 20.0, "speed": 42.0, "steering": 1.65, "paint": Color(0.72, 0.08, 0.06)},
@@ -331,6 +331,15 @@ func _buy_upgrade(key: String) -> void:
 
 func _show_settings() -> void:
     var layout := _make_base("تنظیمات بازی")
+    _add_label(layout, "کیفیت گرافیک")
+    var quality_option := OptionButton.new()
+    quality_option.add_item("سبک — مناسب گوشی‌های ضعیف", 0)
+    quality_option.add_item("متعادل — پیشنهاد‌شده", 1)
+    quality_option.add_item("بالا — جزئیات بیشتر", 2)
+    quality_option.select(clampi(int(settings["graphics_quality"]), 0, 2))
+    quality_option.custom_minimum_size = Vector2(0, 48)
+    layout.add_child(quality_option)
+    quality_option.item_selected.connect(_set_graphics_quality)
     _add_label(layout, "صدای بازی")
     var volume_slider := HSlider.new()
     volume_slider.min_value = 0.0
@@ -355,6 +364,18 @@ func _show_settings() -> void:
     _add_button(layout, "ذخیره تنظیمات", _save_settings, true)
     _add_button(layout, "بازگشت به منو", _build_menu)
 
+func _set_graphics_quality(index: int) -> void:
+    var quality := clampi(index, 0, 2)
+    settings["graphics_quality"] = quality
+    var viewport := get_viewport()
+    if viewport:
+        viewport.scaling_3d_scale = [0.75, 0.9, 1.0][quality]
+    var enable_shadows := bool(settings["shadows"]) and quality >= 1
+    for node in get_parent().get_children():
+        if node is DirectionalLight3D:
+            node.shadow_enabled = enable_shadows
+    _save_settings()
+
 func _set_volume(value: float) -> void:
     settings["volume"] = value
     var bus := AudioServer.get_bus_index("Master")
@@ -364,9 +385,10 @@ func _set_volume(value: float) -> void:
 
 func _set_shadows(enabled: bool) -> void:
     settings["shadows"] = enabled
+    var quality := clampi(int(settings["graphics_quality"]), 0, 2)
     for node in get_parent().get_children():
         if node is DirectionalLight3D:
-            node.shadow_enabled = enabled
+            node.shadow_enabled = enabled and quality >= 1
 
 func _set_steering(value: float) -> void:
     settings["steering"] = value
@@ -394,7 +416,9 @@ func _load_settings() -> void:
         selected_vehicle = str(config.get_value("player", "vehicle", selected_vehicle))
         for key in settings:
             settings[key] = config.get_value("game", key, settings[key])
+    settings["graphics_quality"] = clampi(int(settings.get("graphics_quality", 1)), 0, 2)
     _set_volume(float(settings["volume"]))
+    _set_graphics_quality(int(settings["graphics_quality"]))
     _set_shadows(bool(settings["shadows"]))
 
 func _add_label(parent: VBoxContainer, caption: String) -> void:
