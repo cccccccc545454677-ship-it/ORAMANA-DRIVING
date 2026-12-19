@@ -9,6 +9,10 @@ var steering := 0.0
 var acceleration := 18.0
 var max_speed := 38.0
 var braking := 28.0
+var reverse_speed := 9.0
+var lateral_grip := 7.5
+var steering_response := 5.0
+var current_steer_angle := 0.0
 var touch_accel := false
 var touch_brake := false
 var touch_left := false
@@ -53,14 +57,21 @@ func _physics_process(delta: float) -> void:
         var gear_max := min(max_speed, gear_limits[clampi(current_gear, 1, 5)])
         speed = move_toward(speed, gear_max, acceleration * delta)
     elif brake_input > 0.0:
-        speed = move_toward(speed, 0.0, braking * delta)
+        if speed > 1.0:
+            speed = move_toward(speed, 0.0, braking * delta)
+        elif speed <= 1.0:
+            speed = move_toward(speed, -reverse_speed, acceleration * 0.55 * delta)
     else:
         speed = move_toward(speed, 0.0, 5.0 * delta)
 
-    car.rotation.y -= steering * delta * clamp(abs(speed) / 12.0, 0.0, 1.4)
+    var speed_factor := clampf(abs(speed) / 14.0, 0.0, 1.0)
+    current_steer_angle = move_toward(current_steer_angle, steering, steering_response * delta)
+    var direction_sign := 1.0 if speed >= 0.0 else -1.0
+    car.rotation.y -= current_steer_angle * delta * speed_factor * direction_sign * 1.15
     var forward := -car.global_transform.basis.z
-    car.velocity.x = forward.x * speed
-    car.velocity.z = forward.z * speed
+    var desired_velocity := Vector3(forward.x * speed, 0.0, forward.z * speed)
+    car.velocity.x = move_toward(car.velocity.x, desired_velocity.x, lateral_grip * delta)
+    car.velocity.z = move_toward(car.velocity.z, desired_velocity.z, lateral_grip * delta)
     car.move_and_slide()
 
     # Move the Javanrud traffic toward the player and recycle cars beyond the road.
