@@ -107,7 +107,61 @@ func _refresh_professional_hud() -> void:
         else:
             hud_status_label.text = "آماده حرکت"
 
+
+var minimap_panel: PanelContainer
+var minimap_draw: Control
+
+func _build_minimap() -> void:
+    var ui := get_node_or_null("UI")
+    if not is_instance_valid(ui):
+        return
+    minimap_panel = PanelContainer.new()
+    minimap_panel.name = "MiniMapPanel"
+    minimap_panel.position = Vector2(-190, 18)
+    minimap_panel.anchor_left = 1.0
+    minimap_panel.anchor_right = 1.0
+    minimap_panel.size = Vector2(172, 172)
+    ui.add_child(minimap_panel)
+    var panel_style := StyleBoxFlat.new()
+    panel_style.bg_color = Color(0.025, 0.035, 0.05, 0.86)
+    panel_style.set_corner_radius_all(12)
+    panel_style.set_border_width_all(2)
+    panel_style.border_color = Color(0.25, 0.65, 0.9, 0.9)
+    minimap_panel.add_theme_stylebox_override("panel", panel_style)
+    minimap_draw = Control.new()
+    minimap_draw.name = "MiniMapDrawing"
+    minimap_draw.custom_minimum_size = Vector2(160, 160)
+    minimap_draw.draw.connect(_draw_minimap)
+    minimap_panel.add_child(minimap_draw)
+
+func _draw_minimap() -> void:
+    if not is_instance_valid(minimap_draw):
+        return
+    var rect := minimap_draw.size
+    var center := rect * 0.5
+    minimap_draw.draw_circle(center, 68.0, Color(0.08, 0.12, 0.15, 0.95))
+    minimap_draw.draw_arc(center, 68.0, 0.0, TAU, 64, Color(0.3, 0.65, 0.82), 2.0)
+    # Schematic road grid, not a surveyed map.
+    for offset in [-42.0, 0.0, 42.0]:
+        minimap_draw.draw_line(Vector2(10, center.y + offset * 0.35), Vector2(rect.x - 10, center.y + offset * 0.35), Color(0.48, 0.5, 0.52), 3.0)
+        minimap_draw.draw_line(Vector2(center.x + offset * 0.35, 10), Vector2(center.x + offset * 0.35, rect.y - 10), Color(0.48, 0.5, 0.52), 3.0)
+    if is_instance_valid(PlayerCar):
+        var heading := -PlayerCar.global_transform.basis.z
+        var angle := atan2(heading.x, heading.z)
+        var points := PackedVector2Array([
+            center + Vector2(sin(angle), -cos(angle)) * 11.0,
+            center + Vector2(sin(angle + 2.5), -cos(angle + 2.5)) * 9.0,
+            center + Vector2(sin(angle - 2.5), -cos(angle - 2.5)) * 9.0
+        ])
+        minimap_draw.draw_colored_polygon(points, Color(0.25, 0.85, 0.45))
+    minimap_draw.draw_string(ThemeDB.fallback_font, Vector2(12, 18), "نقشه", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE)
+
+func _refresh_minimap() -> void:
+    if is_instance_valid(minimap_draw):
+        minimap_draw.queue_redraw()
+
 func _ready() -> void:
+    _build_minimap()
     _build_hud_panel()
     _create_camera_mode_button()
     _setup_daylight()
@@ -1875,4 +1929,5 @@ func _build_garage_building() -> void:
     garage.add_to_group("player_garage")
 
 func _process(delta: float) -> void:
+    _refresh_minimap()
     _refresh_professional_hud()
