@@ -92,12 +92,16 @@ func _animate_cabin_controls(delta: float) -> void:
 var engine_audio_player: AudioStreamPlayer3D
 var engine_audio_generator: AudioStreamGeneratorPlayback
 var engine_audio_phase := 0.0
+var engine_sound_frequency_scale := 1.0
+var engine_sound_body := 0.28
+var engine_sound_pulse := 0.12
 var effect_audio_player: AudioStreamPlayer3D
 var horn_active := false
 var skid_sound_clock := 0.0
 
 func apply_vehicle_profile(model_name: String, power: float, speed_limit: float, steering: float) -> void:
     vehicle_model_name = model_name
+    _configure_engine_sound()
     acceleration = power
     max_speed = speed_limit
     steering_speed = steering
@@ -108,6 +112,7 @@ func _ready() -> void:
     _build_car_body()
     _build_detailed_cabin()
     _find_cabin_controls()
+    _configure_engine_sound()
     _setup_engine_audio()
     _setup_effect_audio()
     floor_snap_length = 0.35
@@ -1063,22 +1068,49 @@ func _update_engine_audio(delta: float) -> void:
     var sample_rate := 22050.0
     var target_fill := int(sample_rate * 0.12)
     var rpm_ratio := clampf(engine_rpm / 6000.0, 0.12, 1.0)
-    var frequency := 42.0 + rpm_ratio * 105.0
-    var amplitude := 0.035 + rpm_ratio * 0.075
+    var load := clampf(throttle_input + absf(speed) / maxf(max_speed, 1.0) * 0.35, 0.0, 1.0)
+    var frequency := (38.0 + rpm_ratio * 118.0) * engine_sound_frequency_scale
+    var amplitude := (0.025 + rpm_ratio * 0.072 + load * 0.018)
     if vehicle_health <= 0.0 or fuel_liters <= 0.0:
         amplitude *= 0.12
-    while engine_audio_generator.get_frames_available() > 0 and engine_audio_generator.get_skips() < 0:
-        break
     var frames_to_push := mini(engine_audio_generator.get_frames_available(), target_fill)
     for i in range(frames_to_push):
         engine_audio_phase += TAU * frequency / sample_rate
         if engine_audio_phase > TAU:
             engine_audio_phase -= TAU
         var fundamental := sin(engine_audio_phase)
-        var harmonic := sin(engine_audio_phase * 2.0) * 0.28
-        var pulse := sin(engine_audio_phase * 0.5) * 0.12
-        var sample := (fundamental + harmonic + pulse) * amplitude
+        var harmonic := sin(engine_audio_phase * 2.0) * engine_sound_body
+        var upper_harmonic := sin(engine_audio_phase * 3.0) * 0.075
+        var pulse := sin(engine_audio_phase * 0.5) * engine_sound_pulse
+        var exhaust := sin(engine_audio_phase * 4.0) * (0.025 + load * 0.035)
+        var sample := (fundamental + harmonic + upper_harmonic + pulse + exhaust) * amplitude
         engine_audio_generator.push_frame(Vector2(sample, sample))
+
+func _configure_engine_sound() -> void:
+    var model := vehicle_model_name.to_lower()
+    engine_sound_frequency_scale = 1.0
+    engine_sound_body = 0.28
+    engine_sound_pulse = 0.12
+    if model.contains("206") or model.contains("پژو"):
+        engine_sound_frequency_scale = 1.08
+        engine_sound_body = 0.23
+        engine_sound_pulse = 0.09
+    elif model.contains("سمند") or model.contains("دنا"):
+        engine_sound_frequency_scale = 0.94
+        engine_sound_body = 0.34
+        engine_sound_pulse = 0.15
+    elif model.contains("وانت") or model.contains("پیکان"):
+        engine_sound_frequency_scale = 0.82
+        engine_sound_body = 0.42
+        engine_sound_pulse = 0.19
+    elif model.contains("تیبا"):
+        engine_sound_frequency_scale = 1.02
+        engine_sound_body = 0.30
+        engine_sound_pulse = 0.11
+    elif model.contains("405"):
+        engine_sound_frequency_scale = 0.98
+        engine_sound_body = 0.32
+        engine_sound_pulse = 0.14
 
 
 func _setup_effect_audio() -> void:
