@@ -1,11 +1,11 @@
 extends Node3D
 
-# Clean foundation for the independent Oramanat driving game.
-# All scenery and vehicle assets will be added in later development stages.
+# Regional road prototype: clear daytime only.
+const MAP_DATA_PATH := "res://data/region_map.json"
 
 func _ready() -> void:
     _setup_daylight()
-    _create_test_road()
+    _build_regional_roads()
 
 func _setup_daylight() -> void:
     var world := WorldEnvironment.new()
@@ -33,27 +33,74 @@ func _setup_daylight() -> void:
     sun.shadow_enabled = true
     add_child(sun)
 
-func _create_test_road() -> void:
+func _build_regional_roads() -> void:
+    if not FileAccess.file_exists(MAP_DATA_PATH):
+        push_warning("Regional map data was not found.")
+        return
+
+    var parsed = JSON.parse_string(FileAccess.get_file_as_string(MAP_DATA_PATH))
+    if typeof(parsed) != TYPE_DICTIONARY:
+        push_warning("Regional map data is invalid.")
+        return
+
+    var positions: Dictionary = {}
+    for settlement in parsed.get("settlements", []):
+        positions[settlement["id"]] = Vector3(
+            settlement["position"][0],
+            settlement["position"][1],
+            settlement["position"][2]
+        )
+
+    var road_index := 0
+    for route in parsed.get("roads", []):
+        var from_id: String = route["from"]
+        var to_id: String = route["to"]
+        if not positions.has(from_id) or not positions.has(to_id):
+            continue
+        _create_curved_road(
+            positions[from_id],
+            positions[to_id],
+            str(route.get("class", "local")),
+            road_index
+        )
+        road_index += 1
+
+func _create_curved_road(start: Vector3, finish: Vector3, road_class: String, seed_index: int) -> void:
+    var width := 8.0
+    if road_class == "main":
+        width = 11.0
+    elif road_class == "mountain":
+        width = 7.0
+
+    var direction := finish - start
+    var side := Vector3(-direction.z, 0.0, direction.x).normalized()
+    var bend := side * (float((seed_index % 3) - 1) * minf(direction.length() * 0.10, 22.0))
+    var control := (start + finish) * 0.5 + bend
+    var previous := start
+
+    # Short segments approximate a smooth mountain-road curve.
+    for step in range(1, 25):
+        var t := float(step) / 24.0
+        var point := start.lerp(control, t).lerp(control.lerp(finish, t), t)
+        _add_road_segment(previous, point, width, road_class)
+        previous = point
+
+func _add_road_segment(a: Vector3, b: Vector3, width: float, road_class: String) -> void:
+    var delta := b - a
+    var length := delta.length()
+    if length < 0.1:
+        return
+
     var road := MeshInstance3D.new()
-    road.name = "TemporaryTestRoad"
-    var road_mesh := BoxMesh.new()
-    road_mesh.size = Vector3(12.0, 0.25, 180.0)
-    road.mesh = road_mesh
-    road.position = Vector3(0.0, -0.15, -75.0)
+    road.name = "RegionalRoad"
+    var mesh := BoxMesh.new()
+    mesh.size = Vector3(width, 0.28, length + 0.35)
+    road.mesh = mesh
+    road.position = (a + b) * 0.5 + Vector3(0.0, -0.12, 0.0)
+    road.rotation.y = atan2(delta.x, delta.z)
 
-    var road_material := StandardMaterial3D.new()
-    road_material.albedo_color = Color(0.18, 0.19, 0.20)
-    road_material.roughness = 0.96
-    road.material_override = road_material
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color(0.16, 0.17, 0.18)
+    material.roughness = 0.98
+    road.material_override = material
     add_child(road)
-
-    for z in range(-160, 10, 12):
-        var marking := MeshInstance3D.new()
-        var marking_mesh := BoxMesh.new()
-        marking_mesh.size = Vector3(0.16, 0.03, 4.5)
-        marking.mesh = marking_mesh
-        marking.position = Vector3(0.0, 0.0, float(z))
-        var marking_material := StandardMaterial3D.new()
-        marking_material.albedo_color = Color(0.92, 0.88, 0.72)
-        marking.material_override = marking_material
-        add_child(marking)
