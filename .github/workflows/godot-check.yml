@@ -1,0 +1,28 @@
+name: Godot project check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: دریافت فایل‌های پروژه
+        uses: actions/checkout@v4
+
+      - name: نصب Godot 4.2.2
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.2.2
+          use-dotnet: false
+          include-templates: false
+
+      - name: بررسی خطاهای پروژه و اسکریپت‌ها
+        run: godot --headless --path . --editor --quit
+
+      - name: اجرای آزمایشی صحنه اصلی
+        run: godot --headless --path . --quit-after 3
