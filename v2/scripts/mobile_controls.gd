@@ -22,6 +22,7 @@ func _ready() -> void:
     _make_button("تعمیر خودرو", Vector2(-218, -380), Vector2(96, 62), "repair")
     _make_button("ماموریت", Vector2(-110, -380), Vector2(96, 62), "mission")
     _make_button("مسابقه", Vector2(-110, -460), Vector2(96, 62), "race")
+    _make_button("بوق", Vector2(-218, -460), Vector2(96, 62), "horn")
 
 func _process(_delta: float) -> void:
     if is_instance_valid(car):
@@ -80,6 +81,8 @@ func _press(action: String) -> void:
             var race_manager := get_tree().current_scene
             if race_manager and race_manager.has_method("start_race_event"):
                 race_manager.start_race_event()
+        "horn":
+            if is_instance_valid(car): car.honk()
 
 func _release(action: String) -> void:
     match action:
@@ -95,3 +98,5 @@ func _release(action: String) -> void:
             clutch = 0.0
         "handbrake":
             if is_instance_valid(car): car.set_handbrake(false)
+        "horn":
+            if is_instance_valid(car): car.stop_honk()
