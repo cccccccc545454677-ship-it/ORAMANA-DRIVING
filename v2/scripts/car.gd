@@ -30,6 +30,7 @@ var _brake_lamp_nodes: Array[MeshInstance3D] = []
 var _indicator_nodes: Array[MeshInstance3D] = []
 var vehicle_model_name := "پراید"
 var vehicle_health := 100.0
+var mission_coins := 0
 var fuel_liters := 35.0
 const FUEL_CAPACITY := 45.0
 var _fuel_warning_clock := 0.0
@@ -383,3 +384,7 @@ func repair_vehicle() -> bool:
 
 func apply_vehicle_damage(amount: float) -> void:
     vehicle_health = clampf(vehicle_health - maxf(amount, 0.0), 0.0, 100.0)
+
+
+func add_mission_reward(amount: int) -> void:
+    mission_coins += maxi(amount, 0)
