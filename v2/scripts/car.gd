@@ -16,6 +16,9 @@ var clutch_engagement := 1.0
 var clutch_wear := 0.0
 var engine_stalled := false
 var gear := 0 # -1 reverse, 0 neutral, 1..5 forward
+var gear_shift_cooldown := 0.0
+var gear_shift_count := 0
+const GEAR_TORQUE_MULTIPLIERS := [0.0, 1.00, 0.78, 0.62, 0.50, 0.42]
 var speed := 0.0
 var engine_rpm := 850.0
 var steering_wheel_mesh: MeshInstance3D
@@ -159,6 +162,7 @@ func _apply_driving_physics(delta: float) -> void:
     previous_vertical_speed = velocity.y
 
 func _physics_process(delta: float) -> void:
+    gear_shift_cooldown = maxf(gear_shift_cooldown - delta, 0.0)
     _update_engine_audio(delta)
     _update_tire_effects(delta)
     _animate_cabin_controls(delta)
@@ -181,7 +185,7 @@ func _physics_process(delta: float) -> void:
         var free_rev_target := 850.0 + throttle_input * 5200.0
         engine_rpm = move_toward(engine_rpm, free_rev_target, 2600.0 * delta)
     else:
-        var engine_load_rpm := lerpf(850.0 + throttle_input * 1800.0, maxf(coupled_rpm, 850.0), clutch_engagement)
+        var engine_load_rpm := lerpf(850.0 + throttle_input * 2200.0, clampf(coupled_rpm, 850.0, 6500.0), clutch_engagement)
         engine_rpm = move_toward(engine_rpm, engine_load_rpm, (1800.0 + clutch_engagement * 2200.0) * delta)
         if clutch_engagement > 0.78 and throttle_input < 0.12 and absf(speed) < 2.2 and gear > 0:
             engine_rpm = move_toward(engine_rpm, 0.0, 2400.0 * delta)
@@ -195,7 +199,7 @@ func _physics_process(delta: float) -> void:
         if gear == -1:
             drive_force = -throttle_input * acceleration * 0.48
         else:
-            drive_force = throttle_input * acceleration / (0.65 + float(gear) * 0.22)
+            drive_force = throttle_input * acceleration * GEAR_TORQUE_MULTIPLIERS[gear]
         drive_force *= clutch_engagement
         if absf(speed) >= gear_limit and gear != -1 and signf(drive_force) == signf(speed):
             drive_force = 0.0
@@ -212,7 +216,7 @@ func _physics_process(delta: float) -> void:
     else:
         speed = move_toward(speed, 0.0, (1.2 if clutch_engagement < 0.05 else 2.0) * delta)
 
-    speed = clampf(speed, -10.0, max_speed)
+    speed = clampf(speed, -10.0, minf(max_speed, gear_limit if gear > 0 else max_speed))
     rotation.y -= steering_input * steering_speed * delta * clampf(absf(speed) / 8.0, 0.0, 1.0)
     if is_instance_valid(steering_wheel_mesh):
         steering_wheel_mesh.rotation.z = steering_input * 0.78
@@ -247,12 +251,32 @@ func set_handbrake(active: bool) -> void:
     handbrake_input = active
 
 func shift_up() -> void:
-    if clutch_input > 0.72:
-        gear = mini(gear + 1, 5)
+    if clutch_input < 0.72 or gear_shift_cooldown > 0.0:
+        return
+    _set_manual_gear(mini(gear + 1, 5))
 
 func shift_down() -> void:
-    if clutch_input > 0.72:
-        gear = maxi(gear - 1, -1)
+    if clutch_input < 0.72 or gear_shift_cooldown > 0.0:
+        return
+    _set_manual_gear(maxi(gear - 1, -1))
+
+func _set_manual_gear(target_gear: int) -> void:
+    if target_gear < -1 or target_gear > 5 or target_gear == gear:
+        return
+    # Prevent selecting reverse while rolling forward, or a forward gear while reversing.
+    if target_gear == -1 and speed > 1.0:
+        return
+    if target_gear >= 1 and speed < -1.0:
+        return
+    var previous_gear := gear
+    gear = target_gear
+    gear_shift_count += 1
+    gear_shift_cooldown = 0.22
+    # A shift briefly settles engine speed instead of instantly snapping RPM.
+    if gear == 0:
+        engine_rpm = maxf(engine_rpm, 850.0)
+    elif previous_gear != gear:
+        engine_rpm = maxf(engine_rpm, 700.0)
 
 
 func _add_cabin_detail(parent: Node3D, part_name: String, mesh: Mesh, position: Vector3, material: Material) -> MeshInstance3D:
