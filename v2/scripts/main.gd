@@ -543,7 +543,9 @@ func _build_javanrud_city() -> void:
         [Vector3(0.0, -0.22, 0.0), Vector3(0.0, -0.22, 210.0), 12.0],
         [Vector3(-180.0, -0.22, 0.0), Vector3(180.0, -0.22, 0.0), 10.0],
         [Vector3(-180.0, -0.22, -105.0), Vector3(180.0, -0.22, -105.0), 8.0],
-        [Vector3(-180.0, -0.22, 105.0), Vector3(180.0, -0.22, 105.0), 8.0]
+        [Vector3(-180.0, -0.22, 105.0), Vector3(180.0, -0.22, 105.0), 8.0],
+        [Vector3(-90.0, -0.22, -210.0), Vector3(-90.0, -0.22, 210.0), 8.0],
+        [Vector3(90.0, -0.22, -210.0), Vector3(90.0, -0.22, 210.0), 8.0]
     ]
     for spec in road_specs:
         var a: Vector3 = spec[0]
@@ -564,6 +566,89 @@ func _build_javanrud_city() -> void:
         _add_city_strip(Vector3(0.0, -0.02, z), Vector3(0.0, -0.02, -210.0), 1.5, sidewalk)
     for x in [-5.8, 5.8]:
         _add_city_strip(Vector3(x, -0.02, 0.0), Vector3(-180.0, -0.02, 0.0), 1.4, sidewalk)
+
+    # Additional neighborhood streets make the town grid less sparse.
+    for x in [-94.5, -85.5, 85.5, 94.5]:
+        _add_city_strip(Vector3(x, -0.01, -210.0), Vector3(x, -0.01, 210.0), 1.1, sidewalk)
+    for z in [-109.5, -100.5, 100.5, 109.5]:
+        _add_city_strip(Vector3(-180.0, -0.01, z), Vector3(180.0, -0.01, z), 1.1, sidewalk)
+
+    # Dashed center markings and stop lines clarify the main driving lanes.
+    var marking_material := _city_material(Color(0.88, 0.84, 0.68))
+    for z in range(-190, 191, 24):
+        _add_city_strip(Vector3(0.0, -0.105, float(z)), Vector3(0.0, -0.105, float(z) + 10.0), 0.20, marking_material)
+    for x in range(-160, 161, 24):
+        _add_city_strip(Vector3(float(x), -0.105, 0.0), Vector3(float(x) + 10.0, -0.105, 0.0), 0.20, marking_material)
+
+    # Pedestrian crossings at the central and outer intersections.
+    var crossing_material := _city_material(Color(0.88, 0.87, 0.80))
+    for crossing_z in [-105.0, 0.0, 105.0]:
+        for stripe_index in range(7):
+            var stripe := MeshInstance3D.new()
+            var stripe_mesh := BoxMesh.new()
+            stripe_mesh.size = Vector3(0.72, 0.035, 5.0)
+            stripe.mesh = stripe_mesh
+            stripe.position = Vector3(-4.2 + float(stripe_index) * 1.4, -0.105, crossing_z - 10.0)
+            stripe.material_override = crossing_material
+            add_child(stripe)
+    for crossing_x in [-90.0, 0.0, 90.0]:
+        for stripe_index in range(7):
+            var stripe := MeshInstance3D.new()
+            var stripe_mesh := BoxMesh.new()
+            stripe_mesh.size = Vector3(5.0, 0.035, 0.72)
+            stripe.mesh = stripe_mesh
+            stripe.position = Vector3(crossing_x - 10.0, -0.105, -4.2 + float(stripe_index) * 1.4)
+            stripe.material_override = crossing_material
+            add_child(stripe)
+
+    # Small planted median islands mark the central junctions.
+    for junction_z in [-105.0, 105.0]:
+        var island := MeshInstance3D.new()
+        var island_mesh := BoxMesh.new()
+        island_mesh.size = Vector3(2.2, 0.22, 8.0)
+        island.mesh = island_mesh
+        island.position = Vector3(0.0, 0.03, junction_z + 15.0)
+        island.material_override = _city_material(Color(0.31, 0.43, 0.28))
+        add_child(island)
+
+    # Repeated street lamps along the two main avenues.
+    for lamp_z in range(-180, 181, 60):
+        for lamp_x in [-8.0, 8.0]:
+            var lamp_pole := MeshInstance3D.new()
+            var pole_mesh := CylinderMesh.new()
+            pole_mesh.top_radius = 0.07
+            pole_mesh.bottom_radius = 0.12
+            pole_mesh.height = 5.8
+            lamp_pole.mesh = pole_mesh
+            lamp_pole.position = Vector3(lamp_x, 2.9, float(lamp_z))
+            lamp_pole.material_override = _city_material(Color(0.22, 0.23, 0.23))
+            add_child(lamp_pole)
+            var lamp_globe := MeshInstance3D.new()
+            var globe_mesh := SphereMesh.new()
+            globe_mesh.radial_segments = 6
+            globe_mesh.rings = 4
+            lamp_globe.mesh = globe_mesh
+            lamp_globe.scale = Vector3(0.28, 0.22, 0.28)
+            lamp_globe.position = Vector3(lamp_x, 5.85, float(lamp_z))
+            lamp_globe.material_override = _city_material(Color(0.95, 0.84, 0.61))
+            add_child(lamp_globe)
+
+    # A larger central town square with a paved center and planted corners.
+    var town_square := MeshInstance3D.new()
+    var town_square_mesh := BoxMesh.new()
+    town_square_mesh.size = Vector3(30.0, 0.22, 24.0)
+    town_square.mesh = town_square_mesh
+    town_square.position = Vector3(35.0, 0.05, 18.0)
+    town_square.material_override = _city_material(Color(0.55, 0.54, 0.48))
+    add_child(town_square)
+    for garden_offset in [Vector3(-11.0, 0.22, -8.0), Vector3(11.0, 0.22, -8.0), Vector3(-11.0, 0.22, 8.0), Vector3(11.0, 0.22, 8.0)]:
+        var garden := MeshInstance3D.new()
+        var garden_mesh := BoxMesh.new()
+        garden_mesh.size = Vector3(5.0, 0.22, 4.0)
+        garden.mesh = garden_mesh
+        garden.position = Vector3(35.0, 0.0, 18.0) + garden_offset
+        garden.material_override = _city_material(Color(0.25, 0.42, 0.24))
+        add_child(garden)
 
     var facade_colors := [
         Color(0.72, 0.65, 0.53), Color(0.79, 0.74, 0.64),
