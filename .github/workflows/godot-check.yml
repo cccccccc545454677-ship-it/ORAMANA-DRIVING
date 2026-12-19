@@ -2,7 +2,7 @@ name: Godot project check
 
 on:
   push:
-    branches: [main]
+    branches: [main, v2-professional-foundation]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -24,11 +24,11 @@ jobs:
       - name: بررسی خطاهای پروژه و اسکریپت‌ها
         run: |
           set -o pipefail
-          godot --headless --path . --editor --quit 2>&1 | tee /tmp/godot-editor.log
+          godot --headless --path v2 --editor --quit 2>&1 | tee /tmp/godot-editor.log
           if grep -E 'SCRIPT ERROR:|ERROR: Failed to load script' /tmp/godot-editor.log; then exit 1; fi
 
       - name: اجرای آزمایشی صحنه اصلی
         run: |
           set -o pipefail
-          godot --headless --path . --quit-after 3 2>&1 | tee /tmp/godot-runtime.log
+          godot --headless --path v2 --quit-after 3 2>&1 | tee /tmp/godot-runtime.log
           if grep -E 'SCRIPT ERROR:|ERROR: Failed to load script' /tmp/godot-runtime.log; then exit 1; fi
