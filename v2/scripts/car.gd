@@ -621,3 +621,27 @@ func _update_tire_effects(delta: float) -> void:
     if skid_sound_clock == 0.0 and absf(speed) > 13.0 and (absf(steering_input) > 0.65 or handbrake_input):
         _play_effect_sound(950.0, 0.3, 0.12, "skid")
         skid_sound_clock = 0.55
+
+
+func get_save_data() -> Dictionary:
+    return {
+        "fuel_liters": fuel_liters,
+        "vehicle_health": vehicle_health,
+        "mission_coins": mission_coins,
+        "position_x": global_position.x,
+        "position_y": global_position.y,
+        "position_z": global_position.z,
+        "rotation_y": rotation.y
+    }
+
+func load_save_data(data: Dictionary) -> void:
+    fuel_liters = clampf(float(data.get("fuel_liters", fuel_liters)), 0.0, FUEL_CAPACITY)
+    vehicle_health = clampf(float(data.get("vehicle_health", vehicle_health)), 0.0, 100.0)
+    mission_coins = int(data.get("mission_coins", mission_coins))
+    global_position = Vector3(
+        float(data.get("position_x", global_position.x)),
+        float(data.get("position_y", global_position.y)),
+        float(data.get("position_z", global_position.z))
+    )
+    rotation.y = float(data.get("rotation_y", rotation.y))
+
