@@ -7,6 +7,7 @@ func _ready() -> void:
     _setup_daylight()
     _build_terrain_floor()
     _build_regional_roads()
+    _build_javanrud_city()
     _build_mountain_scenery()
     _spawn_player_car()
     _show_main_menu()
@@ -235,3 +236,142 @@ func _show_main_menu() -> void:
     menu.name = "MainMenu"
     menu.set_script(load("res://scripts/main_menu.gd"))
     add_child(menu)
+
+
+# Procedural first-pass town center for Javanrud. Layout is illustrative, not surveyed.
+func _build_javanrud_city() -> void:
+    var asphalt := _city_material(Color(0.13, 0.14, 0.15))
+    var sidewalk := _city_material(Color(0.57, 0.57, 0.53))
+    var road_specs := [
+        [Vector3(0.0, -0.22, 0.0), Vector3(0.0, -0.22, -210.0), 12.0],
+        [Vector3(0.0, -0.22, 0.0), Vector3(0.0, -0.22, 210.0), 12.0],
+        [Vector3(-180.0, -0.22, 0.0), Vector3(180.0, -0.22, 0.0), 10.0],
+        [Vector3(-180.0, -0.22, -105.0), Vector3(180.0, -0.22, -105.0), 8.0],
+        [Vector3(-180.0, -0.22, 105.0), Vector3(180.0, -0.22, 105.0), 8.0]
+    ]
+    for spec in road_specs:
+        var a: Vector3 = spec[0]
+        var b: Vector3 = spec[1]
+        var width: float = spec[2]
+        var delta := b - a
+        var road := MeshInstance3D.new()
+        var road_mesh := BoxMesh.new()
+        road_mesh.size = Vector3(width, 0.18, delta.length()) if absf(delta.z) > absf(delta.x) else Vector3(delta.length(), 0.18, width)
+        road.mesh = road_mesh
+        road.material_override = asphalt
+        road.position = (a + b) * 0.5
+        road.rotation.y = atan2(delta.x, delta.z)
+        add_child(road)
+
+    # Sidewalk strips on both sides of the two main town streets.
+    for z in [-6.8, 6.8]:
+        _add_city_strip(Vector3(0.0, -0.02, z), Vector3(0.0, -0.02, -210.0), 1.5, sidewalk)
+    for x in [-5.8, 5.8]:
+        _add_city_strip(Vector3(x, -0.02, 0.0), Vector3(-180.0, -0.02, 0.0), 1.4, sidewalk)
+
+    var facade_colors := [
+        Color(0.72, 0.65, 0.53), Color(0.79, 0.74, 0.64),
+        Color(0.61, 0.66, 0.65), Color(0.76, 0.70, 0.59),
+        Color(0.68, 0.62, 0.56)
+    ]
+    var building_index := 0
+    for z in [-155.0, -52.0, 52.0, 155.0]:
+        for x in [-112.0, -62.0, 62.0, 112.0]:
+            var is_shop := building_index % 3 == 0
+            var height := 8.0 + float(building_index % 3) * 2.0
+            _make_javanrud_building(
+                Vector3(x, 0.0, z),
+                Vector3(27.0, height, 25.0),
+                facade_colors[building_index % facade_colors.size()],
+                is_shop,
+                building_index
+            )
+            building_index += 1
+
+    # A small central public square and a readable town sign.
+    _add_city_strip(Vector3(0.0, 0.02, 48.0), Vector3(0.0, 0.02, 8.0), 24.0, _city_material(Color(0.48, 0.50, 0.45)))
+    var sign := Label3D.new()
+    sign.text = "جوانرود"
+    sign.font_size = 64
+    sign.position = Vector3(0.0, 5.5, -18.0)
+    sign.modulate = Color(1.0, 0.88, 0.48)
+    sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    add_child(sign)
+
+func _city_material(color: Color) -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.roughness = 0.92
+    return material
+
+func _add_city_strip(center_a: Vector3, center_b: Vector3, width: float, material: Material) -> void:
+    var delta := center_b - center_a
+    var strip := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = Vector3(width, 0.16, delta.length()) if absf(delta.z) > absf(delta.x) else Vector3(delta.length(), 0.16, width)
+    strip.mesh = mesh
+    strip.material_override = material
+    strip.position = (center_a + center_b) * 0.5
+    strip.rotation.y = atan2(delta.x, delta.z)
+    add_child(strip)
+
+func _make_javanrud_building(center: Vector3, dimensions: Vector3, facade: Color, is_shop: bool, index: int) -> void:
+    var building := StaticBody3D.new()
+    building.name = "JavanrudShop" if is_shop else "JavanrudHouse"
+    building.position = center + Vector3(0.0, dimensions.y * 0.5, 0.0)
+    var body_mesh := BoxMesh.new()
+    body_mesh.size = dimensions
+    var body := MeshInstance3D.new()
+    body.mesh = body_mesh
+    var wall_material := _city_material(facade)
+    body.material_override = wall_material
+    building.add_child(body)
+
+    var collision := CollisionShape3D.new()
+    var collision_box := BoxShape3D.new()
+    collision_box.size = dimensions
+    collision.shape = collision_box
+    building.add_child(collision)
+
+    var roof := MeshInstance3D.new()
+    var roof_mesh := BoxMesh.new()
+    roof_mesh.size = Vector3(dimensions.x + 1.0, 0.7, dimensions.z + 1.0)
+    roof.mesh = roof_mesh
+    roof.position = Vector3(0.0, dimensions.y * 0.5 + 0.35, 0.0)
+    roof.material_override = _city_material(Color(0.34, 0.29, 0.25))
+    building.add_child(roof)
+
+    var window_material := _city_material(Color(0.13, 0.29, 0.38))
+    for side in [-1.0, 1.0]:
+        var window := MeshInstance3D.new()
+        var window_mesh := BoxMesh.new()
+        window_mesh.size = Vector3(4.0, 2.0, 0.18)
+        window.mesh = window_mesh
+        window.position = Vector3(side * 6.0, 0.8, -dimensions.z * 0.5 - 0.12)
+        window.material_override = window_material
+        building.add_child(window)
+
+    var door := MeshInstance3D.new()
+    var door_mesh := BoxMesh.new()
+    door_mesh.size = Vector3(2.2, 3.8, 0.2)
+    door.mesh = door_mesh
+    door.position = Vector3(0.0, -dimensions.y * 0.5 + 1.9, -dimensions.z * 0.5 - 0.14)
+    door.material_override = _city_material(Color(0.25, 0.17, 0.11))
+    building.add_child(door)
+
+    if is_shop:
+        var awning := MeshInstance3D.new()
+        var awning_mesh := BoxMesh.new()
+        awning_mesh.size = Vector3(dimensions.x * 0.72, 0.8, 2.0)
+        awning.mesh = awning_mesh
+        awning.position = Vector3(0.0, -dimensions.y * 0.5 + 3.8, -dimensions.z * 0.5 - 1.0)
+        awning.material_override = _city_material(Color(0.62, 0.20, 0.12))
+        building.add_child(awning)
+        var shop_label := Label3D.new()
+        shop_label.text = ["فروشگاه", "سوپرمارکت", "خدمات", "بازارچه"][index % 4]
+        shop_label.font_size = 24
+        shop_label.position = Vector3(0.0, -dimensions.y * 0.5 + 5.4, -dimensions.z * 0.5 - 1.2)
+        shop_label.modulate = Color(1.0, 0.94, 0.78)
+        building.add_child(shop_label)
+
+    add_child(building)
