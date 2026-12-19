@@ -139,6 +139,17 @@ func _make_world() -> void:
         _box("Traffic light yellow", Vector3(x, 5.4, -105.72), Vector3(0.34, 0.34, 0.08), Color(1.0, 0.68, 0.02), false)
         _box("Traffic light green", Vector3(x, 4.85, -105.72), Vector3(0.34, 0.34, 0.08), Color(0.04, 0.78, 0.16), false)
 
+    # Javanrud roadside fuel station (visual prototype).
+    _box("Fuel station forecourt", Vector3(-19.0, -0.02, -168.0), Vector3(18.0, 0.18, 22.0), Color(0.34, 0.34, 0.31), true)
+    _box("Fuel station shop", Vector3(-25.0, 1.8, -176.0), Vector3(7.0, 3.6, 6.0), Color(0.82, 0.78, 0.66), true)
+    _box("Fuel station red canopy", Vector3(-16.5, 4.0, -168.0), Vector3(10.0, 0.35, 8.0), Color(0.78, 0.06, 0.04), true)
+    for pump_x in [-19.5, -14.5]:
+        _box("Fuel pump base", Vector3(pump_x, 1.0, -168.0), Vector3(1.0, 2.0, 1.0), Color(0.88, 0.88, 0.84), true)
+        _box("Fuel pump display", Vector3(pump_x, 1.55, -167.45), Vector3(0.62, 0.42, 0.08), Color(0.08, 0.12, 0.14), false)
+        _box("Fuel pump hose", Vector3(pump_x + 0.42, 1.0, -168.0), Vector3(0.08, 0.85, 0.08), Color(0.025, 0.025, 0.025), false)
+    _box("Fuel station sign post", Vector3(-10.5, 3.0, -174.0), Vector3(0.18, 6.0, 0.18), Color(0.28, 0.28, 0.27), true)
+    _box("Fuel station sign", Vector3(-10.5, 5.7, -174.0), Vector3(3.2, 1.4, 0.2), Color(0.08, 0.34, 0.18), false)
+
     # More varied low-rise buildings along the road.
     for i in range(6):
         var zpos := -35.0 - float(i) * 31.0
