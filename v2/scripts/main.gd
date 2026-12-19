@@ -48,7 +48,67 @@ func _update_camera_modes(delta: float) -> void:
         cam.global_position = cam.global_position.lerp(desired, minf(delta * 5.0, 1.0))
         cam.look_at(PlayerCar.global_position + Vector3.UP * 1.1, Vector3.UP)
 
+
+var hud_speed_label: Label
+var hud_gear_label: Label
+var hud_location_label: Label
+var hud_status_label: Label
+var hud_panel: PanelContainer
+
+func _build_hud_panel() -> void:
+    var ui := get_node_or_null("UI")
+    if not is_instance_valid(ui):
+        return
+    hud_panel = PanelContainer.new()
+    hud_panel.name = "ProfessionalHUD"
+    hud_panel.position = Vector2(18, 18)
+    hud_panel.size = Vector2(250, 132)
+    ui.add_child(hud_panel)
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.025, 0.035, 0.05, 0.82)
+    style.set_corner_radius_all(14)
+    style.set_border_width_all(2)
+    style.border_color = Color(0.25, 0.65, 0.9, 0.9)
+    style.content_margin_left = 14
+    style.content_margin_right = 14
+    style.content_margin_top = 8
+    style.content_margin_bottom = 8
+    hud_panel.add_theme_stylebox_override("panel", style)
+    var column := VBoxContainer.new()
+    column.add_theme_constant_override("separation", 5)
+    hud_panel.add_child(column)
+    hud_location_label = Label.new()
+    hud_location_label.text = "رانندگی اورامانات"
+    hud_location_label.add_theme_font_size_override("font_size", 17)
+    column.add_child(hud_location_label)
+    hud_speed_label = Label.new()
+    hud_speed_label.text = "سرعت: ۰ km/h"
+    hud_speed_label.add_theme_font_size_override("font_size", 23)
+    column.add_child(hud_speed_label)
+    hud_gear_label = Label.new()
+    hud_gear_label.text = "دنده: N"
+    column.add_child(hud_gear_label)
+    hud_status_label = Label.new()
+    hud_status_label.text = "آماده حرکت"
+    column.add_child(hud_status_label)
+
+func _refresh_professional_hud() -> void:
+    if not is_instance_valid(PlayerCar):
+        return
+    if is_instance_valid(hud_speed_label):
+        hud_speed_label.text = "سرعت: %d km/h" % int(absf(PlayerCar.speed) * 3.6)
+    if is_instance_valid(hud_gear_label):
+        hud_gear_label.text = "دنده: %s" % str(PlayerCar.current_gear)
+    if is_instance_valid(hud_status_label):
+        if PlayerCar.fuel_liters <= 5.0:
+            hud_status_label.text = "هشدار: بنزین کم"
+        elif PlayerCar.vehicle_health <= 25.0:
+            hud_status_label.text = "هشدار: خودرو آسیب دیده"
+        else:
+            hud_status_label.text = "آماده حرکت"
+
 func _ready() -> void:
+    _build_hud_panel()
     _create_camera_mode_button()
     _setup_daylight()
     _build_terrain_floor()
@@ -1813,3 +1873,6 @@ func _build_garage_building() -> void:
     sign.font_size = 48
     garage.add_child(sign)
     garage.add_to_group("player_garage")
+
+func _process(delta: float) -> void:
+    _refresh_professional_hud()
