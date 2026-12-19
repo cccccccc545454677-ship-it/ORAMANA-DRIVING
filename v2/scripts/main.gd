@@ -303,6 +303,7 @@ func _ready() -> void:
     _build_garage_building()
     _build_mountain_scenery()
     _spawn_player_car()
+    _build_parking_showroom()
     _setup_mission_system()
     _setup_race_system()
     _show_main_menu()
@@ -592,6 +593,73 @@ func _build_mountain_scenery() -> void:
                 )
                 scrub.material_override = vegetation_material
                 add_child(scrub)
+
+
+func _build_parking_showroom() -> void:
+    # Compact 3D display pad around the player car for the opening parking menu.
+    var showroom := Node3D.new()
+    showroom.name = "ThreeDParkingShowroom"
+    add_child(showroom)
+
+    var floor_material := StandardMaterial3D.new()
+    floor_material.albedo_color = Color(0.10, 0.14, 0.17)
+    floor_material.roughness = 0.82
+    var floor := MeshInstance3D.new()
+    floor.name = "ShowroomFloor"
+    var floor_mesh := BoxMesh.new()
+    floor_mesh.size = Vector3(22.0, 0.18, 18.0)
+    floor.mesh = floor_mesh
+    floor.position = Vector3(0.0, 0.08, 0.0)
+    floor.material_override = floor_material
+    showroom.add_child(floor)
+
+    var trim_material := StandardMaterial3D.new()
+    trim_material.albedo_color = Color(0.12, 0.48, 0.66)
+    trim_material.emission_enabled = true
+    trim_material.emission = Color(0.04, 0.20, 0.28)
+    var rear_strip := MeshInstance3D.new()
+    var strip_mesh := BoxMesh.new()
+    strip_mesh.size = Vector3(20.0, 0.12, 0.22)
+    rear_strip.mesh = strip_mesh
+    rear_strip.position = Vector3(0.0, 0.20, -8.55)
+    rear_strip.material_override = trim_material
+    showroom.add_child(rear_strip)
+
+    var back_wall := MeshInstance3D.new()
+    var wall_mesh := BoxMesh.new()
+    wall_mesh.size = Vector3(22.0, 4.5, 0.35)
+    back_wall.mesh = wall_mesh
+    back_wall.position = Vector3(0.0, 2.25, -9.0)
+    var wall_material := StandardMaterial3D.new()
+    wall_material.albedo_color = Color(0.055, 0.085, 0.11)
+    wall_material.roughness = 0.9
+    back_wall.material_override = wall_material
+    showroom.add_child(back_wall)
+
+    var sign := Label3D.new()
+    sign.text = "پارکینگ خودروها"
+    sign.position = Vector3(0.0, 3.2, -8.78)
+    sign.font_size = 64
+    sign.modulate = Color(0.45, 0.82, 0.98)
+    sign.outline_size = 8
+    showroom.add_child(sign)
+
+    for x in [-9.0, 9.0]:
+        var post := MeshInstance3D.new()
+        var post_mesh := BoxMesh.new()
+        post_mesh.size = Vector3(0.22, 3.6, 0.22)
+        post.mesh = post_mesh
+        post.position = Vector3(x, 1.8, -8.55)
+        post.material_override = trim_material
+        showroom.add_child(post)
+
+    var key_light := OmniLight3D.new()
+    key_light.name = "ParkingDisplayLight"
+    key_light.position = Vector3(0.0, 5.2, 2.5)
+    key_light.light_color = Color(0.78, 0.88, 1.0)
+    key_light.light_energy = 1.15
+    key_light.omni_range = 17.0
+    showroom.add_child(key_light)
 
 
 func _spawn_player_car() -> void:
