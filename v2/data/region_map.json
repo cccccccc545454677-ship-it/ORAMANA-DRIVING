@@ -128,464 +128,1396 @@
       ]
     },
     {
-      "id": "javanrud_village_01",
-      "name": "بیاشوش",
+      "id": "javanrud_village_001",
+      "name": "ایمان",
       "type": "village",
       "position": [
-        430,
+        500,
         0,
         0
-      ]
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_02",
-      "name": "شروینه",
+      "id": "javanrud_village_002",
+      "name": "بادکان",
       "type": "village",
       "position": [
-        -387,
+        -424,
         0,
-        355
-      ]
+        388
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_03",
-      "name": "سفیدبرگ",
-      "type": "village",
-      "position": [
-        54,
-        0,
-        -618
-      ]
-    },
-    {
-      "id": "javanrud_village_04",
-      "name": "سرابس",
-      "type": "village",
-      "position": [
-        435,
-        0,
-        567
-      ]
-    },
-    {
-      "id": "javanrud_village_05",
-      "name": "بیوند سفلی",
-      "type": "village",
-      "position": [
-        -423,
-        0,
-        -75
-      ]
-    },
-    {
-      "id": "javanrud_village_06",
-      "name": "بیوله",
-      "type": "village",
-      "position": [
-        443,
-        0,
-        -282
-      ]
-    },
-    {
-      "id": "javanrud_village_07",
-      "name": "یاری",
-      "type": "village",
-      "position": [
-        -161,
-        0,
-        599
-      ]
-    },
-    {
-      "id": "javanrud_village_08",
-      "name": "سراب برده زنجیر علیا",
-      "type": "village",
-      "position": [
-        -330,
-        0,
-        -635
-      ]
-    },
-    {
-      "id": "javanrud_village_09",
-      "name": "دهتوت سفلی",
-      "type": "village",
-      "position": [
-        404,
-        0,
-        148
-      ]
-    },
-    {
-      "id": "javanrud_village_10",
-      "name": "سررود علیا",
-      "type": "village",
-      "position": [
-        -485,
-        0,
-        200
-      ]
-    },
-    {
-      "id": "javanrud_village_11",
-      "name": "بانی میران",
-      "type": "village",
-      "position": [
-        263,
-        0,
-        -562
-      ]
-    },
-    {
-      "id": "javanrud_village_12",
+      "id": "javanrud_village_003",
       "name": "بانی گلان",
       "type": "village",
       "position": [
-        214,
+        57,
         0,
-        682
-      ]
+        -648
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_13",
-      "name": "بانی گمکان",
+      "id": "javanrud_village_004",
+      "name": "بانی گمکان / کانی سواران",
       "type": "village",
       "position": [
-        -372,
+        441,
         0,
-        -216
-      ]
+        575
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_14",
-      "name": "برده رش سفلی",
+      "id": "javanrud_village_005",
+      "name": "بانی لوان",
       "type": "village",
       "position": [
-        513,
+        -788,
         0,
-        -113
-      ]
+        -139
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_15",
+      "id": "javanrud_village_006",
+      "name": "بانی میران",
+      "type": "village",
+      "position": [
+        738,
+        0,
+        -470
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_007",
       "name": "برده رش علیا",
       "type": "village",
       "position": [
-        -357,
+        -130,
         0,
-        507
-      ]
+        483
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_16",
-      "name": "بوزی",
+      "id": "javanrud_village_008",
+      "name": "بیاشوش",
       "type": "village",
       "position": [
-        -92,
+        -265,
         0,
-        -709
-      ]
+        -510
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_17",
+      "id": "javanrud_village_009",
+      "name": "بیوله",
+      "type": "village",
+      "position": [
+        611,
+        0,
+        223
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_010",
+      "name": "بیوندسفلی",
+      "type": "village",
+      "position": [
+        -670,
+        0,
+        277
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_011",
+      "name": "بیوندعلیا",
+      "type": "village",
+      "position": [
+        339,
+        0,
+        -725
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_012",
+      "name": "پاونوان",
+      "type": "village",
+      "position": [
+        262,
+        0,
+        835
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_013",
+      "name": "پویینه",
+      "type": "village",
+      "position": [
+        -433,
+        0,
+        -251
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_014",
       "name": "تازه‌آباد لاباغ",
       "type": "village",
       "position": [
-        329,
+        562,
         0,
-        277
-      ]
+        -123
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_18",
-      "name": "تازه‌آباد بانی عزیزی",
+      "id": "javanrud_village_015",
+      "name": "تازه‌آبادبانی عزیزی",
       "type": "village",
       "position": [
-        -525,
+        -374,
         0,
-        22
-      ]
+        532
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_19",
-      "name": "تازه‌آباد میرکی",
+      "id": "javanrud_village_016",
+      "name": "تازه‌آبادمیرکی",
       "type": "village",
       "position": [
-        439,
+        -93,
         0,
-        -437
-      ]
+        -719
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_20",
-      "name": "حسین‌آباد تخته",
+      "id": "javanrud_village_017",
+      "name": "تپه بور",
       "type": "village",
       "position": [
-        -33,
+        612,
         0,
-        714
-      ]
+        516
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_21",
-      "name": "خیل فیات کی‌کن",
+      "id": "javanrud_village_018",
+      "name": "ترکه پان",
       "type": "village",
       "position": [
-        -276,
+        -874,
         0,
-        -330
-      ]
+        36
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_22",
-      "name": "ده خلیفه",
+      "id": "javanrud_village_019",
+      "name": "ترکه سفلی",
       "type": "village",
       "position": [
-        520,
+        354,
         0,
-        70
-      ]
+        -353
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_23",
-      "name": "زیلان",
+      "id": "javanrud_village_020",
+      "name": "ترکه علیا",
       "type": "village",
       "position": [
-        -509,
+        -27,
         0,
-        354
-      ]
+        574
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_24",
-      "name": "سرآب برده زنجیر سفلی",
+      "id": "javanrud_village_021",
+      "name": "چشمه بلورک",
       "type": "village",
       "position": [
-        157,
+        -416,
         0,
-        -698
-      ]
+        -499
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_25",
-      "name": "سول‌آباد",
+      "id": "javanrud_village_022",
+      "name": "چشمه سفید",
       "type": "village",
       "position": [
-        214,
+        719,
         0,
-        373
-      ]
+        97
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_26",
-      "name": "سیاران نهرآب",
+      "id": "javanrud_village_023",
+      "name": "چشمه گدار /چشمه زیلان",
       "type": "village",
       "position": [
-        -500,
+        -657,
         0,
-        -160
-      ]
+        457
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_27",
-      "name": "شورواش سفلی",
+      "id": "javanrud_village_024",
+      "name": "چمن زار علیا",
       "type": "village",
       "position": [
-        563,
+        192,
         0,
-        -260
-      ]
+        -854
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_28",
-      "name": "شورواش علیا",
+      "id": "javanrud_village_025",
+      "name": "چمن زارسفلی",
       "type": "village",
       "position": [
-        -276,
+        249,
         0,
-        660
-      ]
+        434
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_29",
-      "name": "فولادی سفلی",
+      "id": "javanrud_village_026",
+      "name": "چوگل‌آباد",
       "type": "village",
       "position": [
-        -146,
+        -548,
         0,
-        -405
-      ]
+        -175
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_30",
-      "name": "فولادی علیا",
+      "id": "javanrud_village_027",
+      "name": "حوض سیدمراد",
       "type": "village",
       "position": [
-        465,
+        590,
         0,
-        244
-      ]
+        -273
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_31",
-      "name": "قلانگه",
-      "type": "village",
-      "position": [
-        -600,
-        0,
-        158
-      ]
-    },
-    {
-      "id": "javanrud_village_32",
-      "name": "نهرآب ده‌رش",
-      "type": "village",
-      "position": [
-        387,
-        0,
-        -601
-      ]
-    },
-    {
-      "id": "javanrud_village_33",
-      "name": "چشمه‌میران",
-      "type": "village",
-      "position": [
-        73,
-        0,
-        424
-      ]
-    },
-    {
-      "id": "javanrud_village_34",
-      "name": "صفی‌آباد",
-      "type": "village",
-      "position": [
-        -415,
-        0,
-        -321
-      ]
-    },
-    {
-      "id": "javanrud_village_35",
-      "name": "قلعه‌جه",
-      "type": "village",
-      "position": [
-        618,
-        0,
-        -51
-      ]
-    },
-    {
-      "id": "javanrud_village_36",
-      "name": "دولتا",
-      "type": "village",
-      "position": [
-        -486,
-        0,
-        525
-      ]
-    },
-    {
-      "id": "javanrud_village_37",
-      "name": "قلاجی",
-      "type": "village",
-      "position": [
-        2,
-        0,
-        -430
-      ]
-    },
-    {
-      "id": "javanrud_village_38",
-      "name": "مل‌رش",
-      "type": "village",
-      "position": [
-        353,
-        0,
-        389
-      ]
-    },
-    {
-      "id": "javanrud_village_39",
-      "name": "داره‌رش",
-      "type": "village",
-      "position": [
-        -617,
-        0,
-        -57
-      ]
-    },
-    {
-      "id": "javanrud_village_40",
-      "name": "لاش‌باخان",
-      "type": "village",
-      "position": [
-        570,
-        0,
-        -432
-      ]
-    },
-    {
-      "id": "javanrud_village_41",
-      "name": "کلاش‌لولم",
-      "type": "village",
-      "position": [
-        -77,
-        0,
-        423
-      ]
-    },
-    {
-      "id": "javanrud_village_42",
-      "name": "کلاش‌هوش",
+      "id": "javanrud_village_028",
+      "name": "خانم‌آباد",
       "type": "village",
       "position": [
         -280,
         0,
+        669
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_029",
+      "name": "خیل فیات کی کن",
+      "type": "village",
+      "position": [
+        -271,
+        0,
+        -753
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_030",
+      "name": "دره یاب",
+      "type": "village",
+      "position": [
+        775,
+        0,
+        407
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_031",
+      "name": "ده رش بازان",
+      "type": "village",
+      "position": [
+        -483,
+        0,
+        127
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_032",
+      "name": "ده سرخ",
+      "type": "village",
+      "position": [
+        311,
+        0,
+        -484
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_033",
+      "name": "دهتوت سفلی",
+      "type": "village",
+      "position": [
+        110,
+        0,
+        641
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_034",
+      "name": "دوروله بالا",
+      "type": "village",
+      "position": [
+        -573,
+        0,
         -444
-      ]
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_43",
-      "name": "بانیلوان",
+      "id": "javanrud_village_035",
+      "name": "دوروله پایین",
       "type": "village",
       "position": [
-        598,
+        797,
         0,
-        164
-      ]
+        -66
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_44",
-      "name": "مرتا",
+      "id": "javanrud_village_036",
+      "name": "دولتا",
       "type": "village",
       "position": [
-        -636,
+        -594,
         0,
-        326
-      ]
+        642
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_45",
-      "name": "مزران",
+      "id": "javanrud_village_037",
+      "name": "زلان",
       "type": "village",
       "position": [
-        149,
+        2,
         0,
-        -403
-      ]
+        -500
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     },
     {
-      "id": "javanrud_village_46",
+      "id": "javanrud_village_038",
       "name": "زیران",
       "type": "village",
       "position": [
-        198,
+        386,
         0,
-        486
-      ]
+        426
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_039",
+      "name": "ساروخان",
+      "type": "village",
+      "position": [
+        -647,
+        0,
+        -60
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_040",
+      "name": "سراب برده زنجیرسفلی",
+      "type": "village",
+      "position": [
+        578,
+        0,
+        -438
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_041",
+      "name": "سراب برده زنجیرعلیا",
+      "type": "village",
+      "position": [
+        -143,
+        0,
+        787
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_042",
+      "name": "سرابس",
+      "type": "village",
+      "position": [
+        -466,
+        0,
+        -741
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_043",
+      "name": "سرخ بان سفلی",
+      "type": "village",
+      "position": [
+        482,
+        0,
+        132
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_044",
+      "name": "سرخ بان علیا",
+      "type": "village",
+      "position": [
+        -512,
+        0,
+        263
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_045",
+      "name": "سررودسفلی",
+      "type": "village",
+      "position": [
+        226,
+        0,
+        -609
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_046",
+      "name": "سررودعلیا",
+      "type": "village",
+      "position": [
+        273,
+        0,
+        671
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_047",
+      "name": "سفیدبرگ",
+      "type": "village",
+      "position": [
+        -723,
+        0,
+        -343
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_048",
+      "name": "سیاران نهراب",
+      "type": "village",
+      "position": [
+        836,
+        0,
+        -258
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_049",
+      "name": "شروینه",
+      "type": "village",
+      "position": [
+        -253,
+        0,
+        431
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_050",
+      "name": "شورواش سفلی",
+      "type": "village",
+      "position": [
+        -121,
+        0,
+        -562
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_051",
+      "name": "شورواش علیا",
+      "type": "village",
+      "position": [
+        530,
+        0,
+        376
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_052",
+      "name": "صفی‌آباد",
+      "type": "village",
+      "position": [
+        -719,
+        0,
+        90
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_053",
+      "name": "عزیزاباد",
+      "type": "village",
+      "position": [
+        519,
+        0,
+        -609
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_054",
+      "name": "علی اقای هزارخانی",
+      "type": "village",
+      "position": [
+        32,
+        0,
+        874
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_055",
+      "name": "علی‌آبادساسل",
+      "type": "village",
+      "position": [
+        -351,
+        0,
+        -356
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_056",
+      "name": "علی‌آبادکهنه",
+      "type": "village",
+      "position": [
+        574,
+        0,
+        29
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_057",
+      "name": "فولادی سفلی",
+      "type": "village",
+      "position": [
+        -501,
+        0,
+        414
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_058",
+      "name": "فولادی علیا",
+      "type": "village",
+      "position": [
+        100,
+        0,
+        -718
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_059",
+      "name": "قلاجی",
+      "type": "village",
+      "position": [
+        454,
+        0,
+        659
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_060",
+      "name": "قلانگه",
+      "type": "village",
+      "position": [
+        -853,
+        0,
+        -196
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_061",
+      "name": "کانی ساتیار",
+      "type": "village",
+      "position": [
+        435,
+        0,
+        -246
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_062",
+      "name": "کانی گل سفلی",
+      "type": "village",
+      "position": [
+        -177,
+        0,
+        547
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_063",
+      "name": "کانی گل علیا",
+      "type": "village",
+      "position": [
+        -270,
+        0,
+        -591
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_064",
+      "name": "کانی گوهر",
+      "type": "village",
+      "position": [
+        667,
+        0,
+        283
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_065",
+      "name": "کلاش قوه",
+      "type": "village",
+      "position": [
+        -754,
+        0,
+        267
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_066",
+      "name": "کلاش هوش",
+      "type": "village",
+      "position": [
+        411,
+        0,
+        -773
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_067",
+      "name": "کلور",
+      "type": "village",
+      "position": [
+        125,
+        0,
+        484
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_068",
+      "name": "کلی",
+      "type": "village",
+      "position": [
+        -482,
+        0,
+        -313
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_069",
+      "name": "کوری",
+      "type": "village",
+      "position": [
+        641,
+        0,
+        -107
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_070",
+      "name": "کولسه",
+      "type": "village",
+      "position": [
+        -447,
+        0,
+        571
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_071",
+      "name": "گردک",
+      "type": "village",
+      "position": [
+        -62,
+        0,
+        -798
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_072",
+      "name": "گل باغی",
+      "type": "village",
+      "position": [
+        639,
+        0,
+        597
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_073",
+      "name": "گلی",
+      "type": "village",
+      "position": [
+        -500,
+        0,
+        -5
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_074",
+      "name": "گنانی",
+      "type": "village",
+      "position": [
+        428,
+        0,
+        -384
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_075",
+      "name": "گنداب وسطی",
+      "type": "village",
+      "position": [
+        -63,
+        0,
+        647
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_076",
+      "name": "گویله",
+      "type": "village",
+      "position": [
+        -435,
+        0,
+        -580
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_077",
+      "name": "لاقلعه",
+      "type": "village",
+      "position": [
+        786,
+        0,
+        147
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_078",
+      "name": "لمه",
+      "type": "village",
+      "position": [
+        -743,
+        0,
+        462
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_079",
+      "name": "لولم",
+      "type": "village",
+      "position": [
+        135,
+        0,
+        -482
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_080",
+      "name": "محمود‌آباد /حوض خله",
+      "type": "village",
+      "position": [
+        260,
+        0,
+        513
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_081",
+      "name": "مره تا",
+      "type": "village",
+      "position": [
+        -608,
+        0,
+        -229
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_082",
+      "name": "مزران",
+      "type": "village",
+      "position": [
+        673,
+        0,
+        -270
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_083",
+      "name": "مله رش",
+      "type": "village",
+      "position": [
+        -346,
+        0,
+        721
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_084",
+      "name": "میرعبدلی سفلی",
+      "type": "village",
+      "position": [
+        -254,
+        0,
+        -837
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_085",
+      "name": "میرعبدلی علیا",
+      "type": "village",
+      "position": [
+        430,
+        0,
+        255
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_086",
+      "name": "نهراب ده رش",
+      "type": "village",
+      "position": [
+        -563,
+        0,
+        118
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_087",
+      "name": "نویل",
+      "type": "village",
+      "position": [
+        379,
+        0,
+        -528
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_088",
+      "name": "هانولان",
+      "type": "village",
+      "position": [
+        86,
+        0,
+        720
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_089",
+      "name": "هشت پشتوله",
+      "type": "village",
+      "position": [
+        -607,
+        0,
+        -522
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_090",
+      "name": "یاری",
+      "type": "village",
+      "position": [
+        875,
+        0,
+        -28
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_091",
+      "name": "ترکه تازه‌آباد",
+      "type": "village",
+      "position": [
+        -358,
+        0,
+        349
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_092",
+      "name": "چاقوگل",
+      "type": "village",
+      "position": [
+        32,
+        0,
+        -574
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_093",
+      "name": "خوش مکان سفلی",
+      "type": "village",
+      "position": [
+        412,
+        0,
+        503
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_094",
+      "name": "خوش مکان علیا",
+      "type": "village",
+      "position": [
+        -718,
+        0,
+        -104
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_095",
+      "name": "خیل نقده",
+      "type": "village",
+      "position": [
+        661,
+        0,
+        -450
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_096",
+      "name": "دریدول",
+      "type": "village",
+      "position": [
+        -200,
+        0,
+        852
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_097",
+      "name": "دهتوت علیا",
+      "type": "village",
+      "position": [
+        -244,
+        0,
+        -436
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_098",
+      "name": "شیخ الکرم",
+      "type": "village",
+      "position": [
+        546,
+        0,
+        180
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_099",
+      "name": "علی یعقوب",
+      "type": "village",
+      "position": [
+        -593,
+        0,
+        267
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_100",
+      "name": "قلیجان",
+      "type": "village",
+      "position": [
+        286,
+        0,
+        -666
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_101",
+      "name": "مزرعه بالاخانی",
+      "type": "village",
+      "position": [
+        263,
+        0,
+        755
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_102",
+      "name": "مزرعه بانی توان بزرگ",
+      "type": "village",
+      "position": [
+        -771,
+        0,
+        -415
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_103",
+      "name": "مزرعه بانی توان کوچک",
+      "type": "village",
+      "position": [
+        485,
+        0,
+        -123
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_104",
+      "name": "مزرعه بنیه",
+      "type": "village",
+      "position": [
+        -316,
+        0,
+        481
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_105",
+      "name": "مزرعه بولینی",
+      "type": "village",
+      "position": [
+        -104,
+        0,
+        -642
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_106",
+      "name": "مزرعه تاریکه",
+      "type": "village",
+      "position": [
+        569,
+        0,
+        449
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_107",
+      "name": "مزرعه حوض علی",
+      "type": "village",
+      "position": [
+        -798,
+        0,
+        58
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_108",
+      "name": "مزرعه رشک ابی",
+      "type": "village",
+      "position": [
+        600,
+        0,
+        -636
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_109",
+      "name": "مزرعه ساسل",
+      "type": "village",
+      "position": [
+        -7,
+        0,
+        500
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_110",
+      "name": "مزرعه شیربدر",
+      "type": "village",
+      "position": [
+        -382,
+        0,
+        -430
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_111",
+      "name": "مزرعه قادراباد",
+      "type": "village",
+      "position": [
+        647,
+        0,
+        66
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_112",
+      "name": "مزرعه قلاچنان",
+      "type": "village",
+      "position": [
+        -582,
+        0,
+        433
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_113",
+      "name": "مزرعه کچل‌آباد",
+      "type": "village",
+      "position": [
+        151,
+        0,
+        -786
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_114",
+      "name": "مزرعه لااش",
+      "type": "village",
+      "position": [
+        459,
+        0,
+        745
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_115",
+      "name": "یوسف خانی سفلی",
+      "type": "village",
+      "position": [
+        -481,
+        0,
+        -137
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
+    },
+    {
+      "id": "javanrud_village_116",
+      "name": "یوسف خانی علیا",
+      "type": "village",
+      "position": [
+        514,
+        0,
+        -258
+      ],
+      "county": "جوانرود",
+      "location_accuracy": "approximate"
     }
   ],
   "roads": [
@@ -645,5 +1577,10 @@
       "class": "local"
     }
   ],
-  "notes": "Initial expandable regional layout. Coordinates and village coverage are placeholders, not surveyed geographic data; add verified settlements and road geometry in later stages."
+  "notes": "Initial expandable regional layout. Coordinates and village coverage are placeholders, not surveyed geographic data; add verified settlements and road geometry in later stages.",
+  "metadata": {
+    "javanrud_village_source": "IranGaah list of 116 villages, accessed 2026-12-20",
+    "javanrud_village_count": 116,
+    "note": "Village coordinates are provisional placeholders and must be replaced with verified geographic coordinates."
+  }
 }
