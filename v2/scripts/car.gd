@@ -5,11 +5,16 @@ class_name OramanatCar
 @export var acceleration := 20.0
 @export var max_speed := 42.0
 @export var steering_speed := 1.65
-@export var brake_strength := 30.0
+@export var brake_strength := 16.0
+@export var abs_enabled := true
 
 var throttle_input := 0.0
 var steering_input := 0.0
 var brake_input := false
+var brake_pressure := 0.0
+var abs_active := false
+var brake_temperature := 0.0
+var brake_clock := 0.0
 var handbrake_input := false
 var clutch_input := 0.0
 var clutch_engagement := 1.0
@@ -140,6 +145,8 @@ func _apply_driving_physics(delta: float) -> void:
     var grip := lerpf(8.5, 3.8, speed_ratio)
     if handbrake_input:
         grip *= 0.22
+    elif abs_active:
+        grip *= 0.78
     lateral_speed = move_toward(lateral_speed, 0.0, grip * delta)
     velocity += right * (lateral_speed - velocity.dot(right))
 
@@ -209,12 +216,23 @@ func _physics_process(delta: float) -> void:
     if clutch_slip > 0.05 and throttle_input > 0.35:
         clutch_wear = clampf(clutch_wear + clutch_slip * throttle_input * 0.0015 * delta, 0.0, 1.0)
 
+    brake_clock += delta
+    var requested_brake := clampf(brake_pressure if brake_input else 0.0, 0.0, 1.0)
+    # ABS pulses under hard braking at speed to reduce sustained wheel lock.
+    abs_active = abs_enabled and requested_brake > 0.82 and absf(speed) > 5.0 and fposmod(brake_clock, 0.12) < 0.035
     if handbrake_input:
-        speed = move_toward(speed, 0.0, brake_strength * 1.8 * delta)
-    elif brake_input:
-        speed = move_toward(speed, 0.0, brake_strength * delta)
+        # Handbrake acts more gently on the rear axle than the service brake.
+        speed = move_toward(speed, 0.0, brake_strength * 0.72 * delta)
+    elif requested_brake > 0.01:
+        var abs_factor := 0.62 if abs_active else 1.0
+        var braking_force := brake_strength * requested_brake * abs_factor
+        speed = move_toward(speed, 0.0, braking_force * delta)
+        brake_temperature = clampf(brake_temperature + requested_brake * absf(speed) * 0.0018 * delta, 0.0, 1.0)
     else:
-        speed = move_toward(speed, 0.0, (1.2 if clutch_engagement < 0.05 else 2.0) * delta)
+        brake_temperature = move_toward(brake_temperature, 0.0, 0.025 * delta)
+        # Engine braking when the clutch is coupled and accelerator is released.
+        var engine_braking := 2.0 if clutch_engagement > 0.75 and gear != 0 and throttle_input < 0.05 else 0.0
+        speed = move_toward(speed, 0.0, (1.2 if clutch_engagement < 0.05 else engine_braking) * delta)
 
     speed = clampf(speed, -10.0, minf(max_speed, gear_limit if gear > 0 else max_speed))
     rotation.y -= steering_input * steering_speed * delta * clampf(absf(speed) / 8.0, 0.0, 1.0)
@@ -238,17 +256,22 @@ func _physics_process(delta: float) -> void:
     velocity.z = forward.z * speed
     velocity.y -= 24.0 * delta
     move_and_slide()
-    brake_lights_on = brake_input or handbrake_input
+    brake_lights_on = (brake_input and brake_pressure > 0.05) or handbrake_input
     _update_lights(delta)
 
 func set_drive_input(throttle: float, steering: float, braking: bool, clutch: float) -> void:
     throttle_input = clampf(throttle, 0.0, 1.0)
     steering_input = clampf(steering, -1.0, 1.0)
     brake_input = braking
+    brake_pressure = 1.0 if braking else 0.0
     clutch_input = clampf(clutch, 0.0, 1.0)
 
 func set_handbrake(active: bool) -> void:
     handbrake_input = active
+
+func set_brake_pressure(amount: float) -> void:
+    brake_pressure = clampf(amount, 0.0, 1.0)
+    brake_input = brake_pressure > 0.01
 
 func shift_up() -> void:
     if clutch_input < 0.72 or gear_shift_cooldown > 0.0:
