@@ -847,6 +847,8 @@ func _add_market_shop(center: Vector3, shop_name: String, shop_color: Color) -> 
 func _add_service_station(center: Vector3, station_name: String, station_color: Color) -> void:
     var station := StaticBody3D.new()
     station.name = "RoadsideServiceStation"
+    station.add_to_group("fuel_stations")
+    station.set_meta("station_name", station_name)
     station.position = center
 
     var forecourt := MeshInstance3D.new()
@@ -892,13 +894,36 @@ func _add_service_station(center: Vector3, station_name: String, station_color: 
             station.add_child(post)
 
     for pump_x in [2.0, 7.0]:
-        var pump := MeshInstance3D.new()
+        var pump := Node3D.new()
+        pump.name = "FuelPump"
+        pump.position = Vector3(pump_x, 0.0, -2.0)
+        station.add_child(pump)
+
+        var pump_body := MeshInstance3D.new()
         var pump_mesh := BoxMesh.new()
         pump_mesh.size = Vector3(1.0, 1.8, 0.8)
-        pump.mesh = pump_mesh
-        pump.position = Vector3(pump_x, 1.0, -2.0)
-        pump.material_override = _city_material(Color(0.82, 0.82, 0.77))
-        station.add_child(pump)
+        pump_body.mesh = pump_mesh
+        pump_body.position.y = 1.0
+        pump_body.material_override = _city_material(Color(0.82, 0.82, 0.77))
+        pump.add_child(pump_body)
+
+        var display := MeshInstance3D.new()
+        var display_mesh := BoxMesh.new()
+        display_mesh.size = Vector3(0.62, 0.38, 0.045)
+        display.mesh = display_mesh
+        display.position = Vector3(0.0, 1.35, -0.42)
+        display.material_override = _city_material(Color(0.08, 0.16, 0.12))
+        pump.add_child(display)
+
+        var hose := MeshInstance3D.new()
+        var hose_mesh := CylinderMesh.new()
+        hose_mesh.top_radius = 0.035
+        hose_mesh.bottom_radius = 0.035
+        hose_mesh.height = 1.15
+        hose.mesh = hose_mesh
+        hose.position = Vector3(0.48, 0.95, 0.0)
+        hose.material_override = _city_material(Color(0.035, 0.04, 0.045))
+        pump.add_child(hose)
 
     var sign := Label3D.new()
     sign.text = station_name
