@@ -13,6 +13,9 @@ var touch_accel := false
 var touch_brake := false
 var touch_left := false
 var touch_right := false
+var touch_clutch := false
+var current_gear := 1
+var gear_limits := [0.0, 12.0, 22.0, 32.0, 42.0, 52.0]
 
 func _ready() -> void:
     _make_world()
@@ -33,8 +36,9 @@ func _physics_process(delta: float) -> void:
     if touch_left: steering = -1.0
     if touch_right: steering = 1.0
 
-    if accel_input > 0.0:
-        speed = move_toward(speed, max_speed, acceleration * delta)
+    if accel_input > 0.0 and not touch_clutch:
+        var gear_max := min(max_speed, gear_limits[clampi(current_gear, 1, 5)])
+        speed = move_toward(speed, gear_max, acceleration * delta)
     elif brake_input > 0.0:
         speed = move_toward(speed, 0.0, braking * delta)
     else:
@@ -177,6 +181,9 @@ func _make_hud() -> void:
     _touch_button(controls, "گاز", "accel")
     _touch_button(controls, "ترمز", "brake")
     _touch_button(controls, "راست", "right")
+    _touch_button(controls, "کلاچ", "clutch")
+    _touch_button(controls, "دنده +", "gear_up")
+    _touch_button(controls, "دنده -", "gear_down")
 
     set_process(true)
     speed_label.set_meta("hud_speed", true)
@@ -200,6 +207,13 @@ func _touch_button(parent: HBoxContainer, caption: String, action: String) -> vo
         "right":
             button.button_down.connect(func(): touch_right = true)
             button.button_up.connect(func(): touch_right = false)
+        "clutch":
+            button.button_down.connect(func(): touch_clutch = true)
+            button.button_up.connect(func(): touch_clutch = false)
+        "gear_up":
+            button.pressed.connect(func(): current_gear = mini(current_gear + 1, 5))
+        "gear_down":
+            button.pressed.connect(func(): current_gear = maxi(current_gear - 1, 1))
 
 func _process(_delta: float) -> void:
     var label := get_node_or_null("CanvasLayer/SpeedLabel")
