@@ -57,25 +57,31 @@ func _physics_process(delta: float) -> void:
     if touch_left: steering = -1.0
     if touch_right: steering = 1.0
 
+    # Progressive throttle, braking and reverse: the car must stop before reversing.
     if accel_input > 0.0 and not touch_clutch:
         var gear_max: float = minf(max_speed, float(gear_limits[clampi(current_gear, 1, 5)]))
-        speed = move_toward(speed, gear_max, acceleration * delta)
+        var drive_force: float = acceleration * (1.0 - clampf(absf(speed) / maxf(gear_max, 1.0), 0.0, 0.72))
+        speed = move_toward(speed, gear_max, drive_force * delta)
     elif brake_input > 0.0:
-        if speed > 1.0:
+        if speed > 0.35:
             speed = move_toward(speed, 0.0, braking * delta)
-        elif speed <= 1.0:
-            speed = move_toward(speed, -reverse_speed, acceleration * 0.55 * delta)
+        else:
+            speed = move_toward(speed, -reverse_speed, acceleration * 0.42 * delta)
     else:
-        speed = move_toward(speed, 0.0, 5.0 * delta)
+        speed = move_toward(speed, 0.0, 2.8 * delta)
 
-    var speed_factor := clampf(abs(speed) / 14.0, 0.0, 1.0)
+    # Steering becomes smoother at high speed; lateral grip reduces sideways sliding.
+    var speed_factor := clampf(absf(speed) / 18.0, 0.0, 1.0)
     current_steer_angle = move_toward(current_steer_angle, steering, steering_response * delta)
     var direction_sign := 1.0 if speed >= 0.0 else -1.0
-    car.rotation.y -= current_steer_angle * delta * speed_factor * direction_sign * 1.15
+    var turn_rate := lerpf(1.65, 0.72, speed_factor)
+    car.rotation.y -= current_steer_angle * delta * speed_factor * direction_sign * turn_rate
     var forward := -car.global_transform.basis.z
     var desired_velocity := Vector3(forward.x * speed, 0.0, forward.z * speed)
-    car.velocity.x = move_toward(car.velocity.x, desired_velocity.x, lateral_grip * delta)
-    car.velocity.z = move_toward(car.velocity.z, desired_velocity.z, lateral_grip * delta)
+    var grip := lerpf(lateral_grip * 1.8, lateral_grip * 0.85, speed_factor)
+    car.velocity.x = move_toward(car.velocity.x, desired_velocity.x, grip * delta)
+    car.velocity.z = move_toward(car.velocity.z, desired_velocity.z, grip * delta)
+    car.velocity.y = 0.0
     car.move_and_slide()
     for wheel in player_wheels:
         wheel.rotate_object_local(Vector3.RIGHT, speed * delta / 0.38)
