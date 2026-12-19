@@ -1106,7 +1106,7 @@ func _build_lights() -> void:
         _brake_glow_lights.append(brake_glow)
 
         _indicator_nodes.append(_make_lamp("FrontIndicator", Vector3(x * 1.25, 0.90, -1.86), Vector3(0.16, 0.12, 0.04), Color(1.0, 0.38, 0.015)))
-        _indicator_nodes.append(_make_lamp("RearIndicator", Vector3(x * 1.25, 0.90, 1.87), Vector3(0.16, 0.12, 0.04), Color(1.0, 0.38, 0.015))))
+        _indicator_nodes.append(_make_lamp("RearIndicator", Vector3(x * 1.25, 0.90, 1.87), Vector3(0.16, 0.12, 0.04), Color(1.0, 0.38, 0.015)))
 
 func _set_lamp_energy(lamp: MeshInstance3D, energy: float) -> void:
     var material := lamp.material_override as StandardMaterial3D
