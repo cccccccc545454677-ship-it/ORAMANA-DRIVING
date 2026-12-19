@@ -20,6 +20,7 @@ func _ready() -> void:
     _spawn_regional_pedestrians()
     _build_regional_fuel_stations()
     _build_regional_repair_shops()
+    _build_garage_building()
     _build_mountain_scenery()
     _spawn_player_car()
     _setup_mission_system()
@@ -1738,3 +1739,31 @@ func _process_race(delta: float) -> void:
             race_label.text = result_text
         if player.has_method("add_mission_reward"):
             player.add_mission_reward(1000)
+
+
+func _build_garage_building() -> void:
+    var garage := StaticBody3D.new()
+    garage.name = "PlayerGarage"
+    garage.position = Vector3(0.0, 0.0, 18.0)
+    add_child(garage)
+    var floor_mesh := MeshInstance3D.new()
+    var floor_box := BoxMesh.new()
+    floor_box.size = Vector3(22.0, 0.25, 16.0)
+    floor_mesh.mesh = floor_box
+    floor_mesh.position = Vector3(0.0, 0.12, 0.0)
+    var floor_mat := StandardMaterial3D.new()
+    floor_mat.albedo_color = Color(0.24, 0.27, 0.29)
+    floor_mesh.material_override = floor_mat
+    garage.add_child(floor_mesh)
+    var floor_collision := CollisionShape3D.new()
+    var floor_shape := BoxShape3D.new()
+    floor_shape.size = floor_box.size
+    floor_collision.shape = floor_shape
+    floor_collision.position = floor_mesh.position
+    garage.add_child(floor_collision)
+    var sign := Label3D.new()
+    sign.text = "گاراژ رانندگی اورامانات"
+    sign.position = Vector3(0.0, 3.2, -7.5)
+    sign.font_size = 48
+    garage.add_child(sign)
+    garage.add_to_group("player_garage")
