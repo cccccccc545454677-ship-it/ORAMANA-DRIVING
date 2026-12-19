@@ -245,33 +245,45 @@ var save_status_label: Label
 var save_timer := 0.0
 
 func _save_game_progress() -> void:
+    var vehicle_data: Dictionary = {}
+    if is_instance_valid(PlayerCar) and PlayerCar.has_method("get_save_data"):
+        vehicle_data = PlayerCar.get_save_data()
     var data := {
-        "version": 1,
+        "version": 2,
         "last_city": "جوانرود",
-        "vehicle": PlayerCar.get_save_data() if is_instance_valid(PlayerCar) else {},
+        "vehicle": vehicle_data,
         "saved_at": Time.get_datetime_string_from_system()
     }
     var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-    if file:
-        file.store_var(data)
-        file.close()
+    if file == null:
+        push_warning("Could not open progress save file: %s" % error_string(FileAccess.get_open_error()))
+        return
+    file.store_var(data)
+    file.flush()
+    var save_error := file.get_error()
+    file.close()
+    if save_error != OK:
+        push_warning("Progress save failed: %s" % error_string(save_error))
 
 func _load_game_progress() -> void:
     if not FileAccess.file_exists(SAVE_PATH):
         return
     var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-    if not file:
+    if file == null:
+        push_warning("Could not open progress save file for reading.")
         return
     var data = file.get_var()
     file.close()
     if typeof(data) != TYPE_DICTIONARY:
+        push_warning("Progress save data is invalid.")
         return
-    if is_instance_valid(PlayerCar) and data.has("vehicle") and typeof(data.vehicle) == TYPE_DICTIONARY:
-        PlayerCar.load_save_data(data.vehicle)
-
-func _notification(what: int) -> void:
-    if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
-        _save_game_progress()
+    var save_version := int(data.get("version", 0))
+    if save_version < 1 or save_version > 2:
+        push_warning("Progress save version is not supported.")
+        return
+    if is_instance_valid(PlayerCar) and data.has("vehicle") and typeof(data["vehicle"]) == TYPE_DICTIONARY:
+        if PlayerCar.has_method("load_save_data"):
+            PlayerCar.load_save_data(data["vehicle"])
 
 
 func _apply_mobile_quality_settings() -> void:
