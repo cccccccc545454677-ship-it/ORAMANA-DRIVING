@@ -2133,5 +2133,707 @@
       ]
     },
     "status": "نام‌ها با دو فهرست اینترنتی تطبیق داده شده‌اند؛ فهرست نهایی رسمی و بدون اختلاف هنوز تأیید نشده است. نام‌های کاندیدا عمداً به نقشه بازی اضافه نشده‌اند تا مکان‌های اشتباه ساخته نشود."
+  },
+  "road_network": {
+    "javanrud_village_connections": {
+      "algorithm": "minimum_spanning_tree_nearest_edge",
+      "settlement_count": 116,
+      "connection_count": 115,
+      "status": "provisional_visual_network",
+      "coordinate_basis": "placeholder local positions; NOT verified geographic coordinates",
+      "warning": "These are gameplay placeholder connectors, not real road alignments. Replace with road centerlines from verified OpenStreetMap or official GIS data before calling the network geographically accurate.",
+      "edges": [
+        {
+          "from": "javanrud_village_001",
+          "to": "javanrud_village_056",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 79.5
+        },
+        {
+          "from": "javanrud_village_056",
+          "to": "javanrud_village_111",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 81.8
+        },
+        {
+          "from": "javanrud_village_111",
+          "to": "javanrud_village_022",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 78.4
+        },
+        {
+          "from": "javanrud_village_022",
+          "to": "javanrud_village_077",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 83.6
+        },
+        {
+          "from": "javanrud_village_001",
+          "to": "javanrud_village_103",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 123.9
+        },
+        {
+          "from": "javanrud_village_103",
+          "to": "javanrud_village_014",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 77
+        },
+        {
+          "from": "javanrud_village_014",
+          "to": "javanrud_village_069",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 80.6
+        },
+        {
+          "from": "javanrud_village_103",
+          "to": "javanrud_village_061",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 132.8
+        },
+        {
+          "from": "javanrud_village_061",
+          "to": "javanrud_village_116",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 79.9
+        },
+        {
+          "from": "javanrud_village_116",
+          "to": "javanrud_village_027",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 77.5
+        },
+        {
+          "from": "javanrud_village_027",
+          "to": "javanrud_village_082",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 83.1
+        },
+        {
+          "from": "javanrud_village_001",
+          "to": "javanrud_village_043",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 133.2
+        },
+        {
+          "from": "javanrud_village_043",
+          "to": "javanrud_village_098",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 80
+        },
+        {
+          "from": "javanrud_village_098",
+          "to": "javanrud_village_009",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 77.9
+        },
+        {
+          "from": "javanrud_village_009",
+          "to": "javanrud_village_064",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 82.1
+        },
+        {
+          "from": "javanrud_village_043",
+          "to": "javanrud_village_085",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 133.5
+        },
+        {
+          "from": "javanrud_village_061",
+          "to": "javanrud_village_019",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 134.2
+        },
+        {
+          "from": "javanrud_village_019",
+          "to": "javanrud_village_074",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 80.2
+        },
+        {
+          "from": "javanrud_village_019",
+          "to": "javanrud_village_032",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 137.9
+        },
+        {
+          "from": "javanrud_village_032",
+          "to": "javanrud_village_087",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 81
+        },
+        {
+          "from": "javanrud_village_032",
+          "to": "javanrud_village_045",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 151.2
+        },
+        {
+          "from": "javanrud_village_045",
+          "to": "javanrud_village_100",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 82.8
+        },
+        {
+          "from": "javanrud_village_100",
+          "to": "javanrud_village_011",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 79.3
+        },
+        {
+          "from": "javanrud_village_011",
+          "to": "javanrud_village_066",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 86.5
+        },
+        {
+          "from": "javanrud_village_045",
+          "to": "javanrud_village_079",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 156.2
+        },
+        {
+          "from": "javanrud_village_079",
+          "to": "javanrud_village_037",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 134.2
+        },
+        {
+          "from": "javanrud_village_037",
+          "to": "javanrud_village_092",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 79.8
+        },
+        {
+          "from": "javanrud_village_092",
+          "to": "javanrud_village_003",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 78.1
+        },
+        {
+          "from": "javanrud_village_003",
+          "to": "javanrud_village_058",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 82.2
+        },
+        {
+          "from": "javanrud_village_058",
+          "to": "javanrud_village_113",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 85
+        },
+        {
+          "from": "javanrud_village_113",
+          "to": "javanrud_village_024",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 79.4
+        },
+        {
+          "from": "javanrud_village_037",
+          "to": "javanrud_village_050",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 137.7
+        },
+        {
+          "from": "javanrud_village_050",
+          "to": "javanrud_village_105",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 81.8
+        },
+        {
+          "from": "javanrud_village_105",
+          "to": "javanrud_village_016",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 77.8
+        },
+        {
+          "from": "javanrud_village_016",
+          "to": "javanrud_village_071",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 84.9
+        },
+        {
+          "from": "javanrud_village_050",
+          "to": "javanrud_village_063",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 151.8
+        },
+        {
+          "from": "javanrud_village_063",
+          "to": "javanrud_village_008",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 81.2
+        },
+        {
+          "from": "javanrud_village_008",
+          "to": "javanrud_village_097",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 76.9
+        },
+        {
+          "from": "javanrud_village_097",
+          "to": "javanrud_village_055",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 133.6
+        },
+        {
+          "from": "javanrud_village_055",
+          "to": "javanrud_village_110",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 80.2
+        },
+        {
+          "from": "javanrud_village_110",
+          "to": "javanrud_village_021",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 76.9
+        },
+        {
+          "from": "javanrud_village_021",
+          "to": "javanrud_village_076",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 83.2
+        },
+        {
+          "from": "javanrud_village_055",
+          "to": "javanrud_village_013",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 133.2
+        },
+        {
+          "from": "javanrud_village_013",
+          "to": "javanrud_village_068",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 79
+        },
+        {
+          "from": "javanrud_village_013",
+          "to": "javanrud_village_115",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 123.7
+        },
+        {
+          "from": "javanrud_village_115",
+          "to": "javanrud_village_026",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 77
+        },
+        {
+          "from": "javanrud_village_026",
+          "to": "javanrud_village_081",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 80.7
+        },
+        {
+          "from": "javanrud_village_115",
+          "to": "javanrud_village_073",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 133.4
+        },
+        {
+          "from": "javanrud_village_073",
+          "to": "javanrud_village_031",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 133.1
+        },
+        {
+          "from": "javanrud_village_031",
+          "to": "javanrud_village_086",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 80.5
+        },
+        {
+          "from": "javanrud_village_031",
+          "to": "javanrud_village_044",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 139.1
+        },
+        {
+          "from": "javanrud_village_044",
+          "to": "javanrud_village_099",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 81.1
+        },
+        {
+          "from": "javanrud_village_099",
+          "to": "javanrud_village_010",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 77.6
+        },
+        {
+          "from": "javanrud_village_010",
+          "to": "javanrud_village_065",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 84.6
+        },
+        {
+          "from": "javanrud_village_044",
+          "to": "javanrud_village_057",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 151.4
+        },
+        {
+          "from": "javanrud_village_057",
+          "to": "javanrud_village_002",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 81.3
+        },
+        {
+          "from": "javanrud_village_002",
+          "to": "javanrud_village_091",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 76.7
+        },
+        {
+          "from": "javanrud_village_057",
+          "to": "javanrud_village_112",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 83.2
+        },
+        {
+          "from": "javanrud_village_112",
+          "to": "javanrud_village_023",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 78.7
+        },
+        {
+          "from": "javanrud_village_023",
+          "to": "javanrud_village_078",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 86.1
+        },
+        {
+          "from": "javanrud_village_091",
+          "to": "javanrud_village_049",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 133.2
+        },
+        {
+          "from": "javanrud_village_049",
+          "to": "javanrud_village_104",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 80.4
+        },
+        {
+          "from": "javanrud_village_104",
+          "to": "javanrud_village_015",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 77.2
+        },
+        {
+          "from": "javanrud_village_015",
+          "to": "javanrud_village_070",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 82.8
+        },
+        {
+          "from": "javanrud_village_049",
+          "to": "javanrud_village_007",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 133.5
+        },
+        {
+          "from": "javanrud_village_007",
+          "to": "javanrud_village_062",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 79.4
+        },
+        {
+          "from": "javanrud_village_007",
+          "to": "javanrud_village_109",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 124.2
+        },
+        {
+          "from": "javanrud_village_109",
+          "to": "javanrud_village_020",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 76.7
+        },
+        {
+          "from": "javanrud_village_020",
+          "to": "javanrud_village_075",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 81.4
+        },
+        {
+          "from": "javanrud_village_109",
+          "to": "javanrud_village_067",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 133
+        },
+        {
+          "from": "javanrud_village_067",
+          "to": "javanrud_village_025",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 133.7
+        },
+        {
+          "from": "javanrud_village_025",
+          "to": "javanrud_village_080",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 79.8
+        },
+        {
+          "from": "javanrud_village_025",
+          "to": "javanrud_village_038",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 137.2
+        },
+        {
+          "from": "javanrud_village_038",
+          "to": "javanrud_village_093",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 81.3
+        },
+        {
+          "from": "javanrud_village_093",
+          "to": "javanrud_village_004",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 77.6
+        },
+        {
+          "from": "javanrud_village_004",
+          "to": "javanrud_village_059",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 85
+        },
+        {
+          "from": "javanrud_village_059",
+          "to": "javanrud_village_114",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 86.1
+        },
+        {
+          "from": "javanrud_village_026",
+          "to": "javanrud_village_039",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 151.7
+        },
+        {
+          "from": "javanrud_village_039",
+          "to": "javanrud_village_094",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 83.5
+        },
+        {
+          "from": "javanrud_village_094",
+          "to": "javanrud_village_005",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 78.3
+        },
+        {
+          "from": "javanrud_village_005",
+          "to": "javanrud_village_060",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 86.5
+        },
+        {
+          "from": "javanrud_village_038",
+          "to": "javanrud_village_051",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 152.4
+        },
+        {
+          "from": "javanrud_village_051",
+          "to": "javanrud_village_106",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 82.8
+        },
+        {
+          "from": "javanrud_village_106",
+          "to": "javanrud_village_017",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 79.6
+        },
+        {
+          "from": "javanrud_village_017",
+          "to": "javanrud_village_072",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 85.4
+        },
+        {
+          "from": "javanrud_village_020",
+          "to": "javanrud_village_033",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 152.5
+        },
+        {
+          "from": "javanrud_village_033",
+          "to": "javanrud_village_088",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 82.6
+        },
+        {
+          "from": "javanrud_village_086",
+          "to": "javanrud_village_052",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 158.5
+        },
+        {
+          "from": "javanrud_village_052",
+          "to": "javanrud_village_107",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 85.2
+        },
+        {
+          "from": "javanrud_village_107",
+          "to": "javanrud_village_018",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 79.1
+        },
+        {
+          "from": "javanrud_village_080",
+          "to": "javanrud_village_046",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 158.5
+        },
+        {
+          "from": "javanrud_village_046",
+          "to": "javanrud_village_101",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 84.6
+        },
+        {
+          "from": "javanrud_village_101",
+          "to": "javanrud_village_012",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 80
+        },
+        {
+          "from": "javanrud_village_074",
+          "to": "javanrud_village_040",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 159.4
+        },
+        {
+          "from": "javanrud_village_040",
+          "to": "javanrud_village_095",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 83.9
+        },
+        {
+          "from": "javanrud_village_095",
+          "to": "javanrud_village_006",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 79.6
+        },
+        {
+          "from": "javanrud_village_068",
+          "to": "javanrud_village_034",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 159.5
+        },
+        {
+          "from": "javanrud_village_034",
+          "to": "javanrud_village_089",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 85.1
+        },
+        {
+          "from": "javanrud_village_062",
+          "to": "javanrud_village_028",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 159.7
+        },
+        {
+          "from": "javanrud_village_028",
+          "to": "javanrud_village_083",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 84
+        },
+        {
+          "from": "javanrud_village_075",
+          "to": "javanrud_village_041",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 161.2
+        },
+        {
+          "from": "javanrud_village_041",
+          "to": "javanrud_village_096",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 86.5
+        },
+        {
+          "from": "javanrud_village_069",
+          "to": "javanrud_village_035",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 161.3
+        },
+        {
+          "from": "javanrud_village_035",
+          "to": "javanrud_village_090",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 86.8
+        },
+        {
+          "from": "javanrud_village_087",
+          "to": "javanrud_village_053",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 161.7
+        },
+        {
+          "from": "javanrud_village_053",
+          "to": "javanrud_village_108",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 85.4
+        },
+        {
+          "from": "javanrud_village_081",
+          "to": "javanrud_village_047",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 161.9
+        },
+        {
+          "from": "javanrud_village_047",
+          "to": "javanrud_village_102",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 86.5
+        },
+        {
+          "from": "javanrud_village_063",
+          "to": "javanrud_village_029",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 162
+        },
+        {
+          "from": "javanrud_village_029",
+          "to": "javanrud_village_084",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 85.7
+        },
+        {
+          "from": "javanrud_village_088",
+          "to": "javanrud_village_054",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 163.2
+        },
+        {
+          "from": "javanrud_village_070",
+          "to": "javanrud_village_036",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 163.2
+        },
+        {
+          "from": "javanrud_village_082",
+          "to": "javanrud_village_048",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 163.4
+        },
+        {
+          "from": "javanrud_village_076",
+          "to": "javanrud_village_042",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 164
+        },
+        {
+          "from": "javanrud_village_064",
+          "to": "javanrud_village_030",
+          "road_type": "provisional_connector",
+          "estimated_length_game_units": 164.4
+        }
+      ]
+    }
   }
 }
