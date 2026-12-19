@@ -23,6 +23,11 @@ var audio_phase := 0.0
 var horn_active := false
 var world_environment: WorldEnvironment
 var sun_light: DirectionalLight3D
+var mission_label: Label
+var mission_index := 0
+var mission_targets := [-45.0, -112.0, -168.0]
+var mission_names := ["مأموریت ۱: رانندگی در خیابان جوانرود", "مأموریت ۲: رسیدن به چهارراه", "مأموریت ۳: رسیدن به پمپ بنزین"]
+var mission_complete := false
 
 func _ready() -> void:
     _make_world()
@@ -310,6 +315,13 @@ func _make_hud() -> void:
     quality_button.pressed.connect(_show_graphics_settings)
     layer.add_child(quality_button)
 
+    mission_label = Label.new()
+    mission_label.name = "MissionLabel"
+    mission_label.text = mission_names[0]
+    mission_label.position = Vector2(24, 155)
+    mission_label.add_theme_font_size_override("font_size", 20)
+    layer.add_child(mission_label)
+
     var speed_label := Label.new()
     speed_label.name = "SpeedLabel"
     speed_label.position = Vector2(24, 58)
@@ -421,6 +433,7 @@ func _process(_delta: float) -> void:
     var label := get_node_or_null("CanvasLayer/SpeedLabel")
     if label:
         label.text = "سرعت: %d" % int(abs(speed) * 3.6)
+    _update_mission()
     if engine_playback != null:
         var sample_rate := 22050.0
         var engine_frequency := 48.0 + abs(speed) * 2.2
@@ -434,3 +447,22 @@ func _process(_delta: float) -> void:
             if audio_phase > TAU:
                 audio_phase = fmod(audio_phase, TAU)
             engine_playback.push_frame(Vector2(sample, sample))
+
+func _update_mission() -> void:
+    if car == null or mission_complete or mission_label == null:
+        return
+    if mission_index >= mission_targets.size():
+        mission_complete = true
+        mission_label.text = "همه مأموریت‌های آزمایشی انجام شد!"
+        return
+    var target_z: float = mission_targets[mission_index]
+    var travelled: float = maxf(0.0, 8.0 - car.global_position.z)
+    var required: float = 8.0 - target_z
+    mission_label.text = "%s | پیشرفت: %d%%" % [mission_names[mission_index], int(clampf(travelled / required * 100.0, 0.0, 100.0))]
+    if car.global_position.z <= target_z:
+        mission_index += 1
+        if mission_index >= mission_targets.size():
+            mission_complete = true
+            mission_label.text = "آفرین! همه مأموریت‌های جوانرود تمام شد."
+        else:
+            mission_label.text = "مأموریت انجام شد! " + mission_names[mission_index]
