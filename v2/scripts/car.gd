@@ -29,6 +29,7 @@ var _tail_lamp_nodes: Array[MeshInstance3D] = []
 var _brake_lamp_nodes: Array[MeshInstance3D] = []
 var _indicator_nodes: Array[MeshInstance3D] = []
 var vehicle_model_name := "پراید"
+var vehicle_health := 100.0
 var fuel_liters := 35.0
 const FUEL_CAPACITY := 45.0
 var _fuel_warning_clock := 0.0
@@ -59,6 +60,8 @@ func _physics_process(delta: float) -> void:
         var target_rpm := 850.0 + absf(speed) * (420.0 / float(maxi(gear, 1)))
         engine_rpm = move_toward(engine_rpm, maxf(target_rpm, 850.0), 3000.0 * delta)
 
+    if vehicle_health <= 0.0:
+        throttle_input = 0.0
     var drive_force := 0.0
     if not clutch_engaged and gear != 0 and fuel_liters > 0.0:
         if gear == -1:
@@ -68,7 +71,7 @@ func _physics_process(delta: float) -> void:
         if absf(speed) >= gear_limit and gear != -1 and signf(drive_force) == signf(speed):
             drive_force = 0.0
     speed += drive_force * delta
-    if throttle_input > 0.05 and not clutch_engaged and gear != 0 and fuel_liters > 0.0:
+    if throttle_input > 0.05 and not clutch_engaged and gear != 0 and fuel_liters > 0.0 and vehicle_health > 0.0:
         fuel_liters = maxf(0.0, fuel_liters - (0.0015 + throttle_input * 0.0045) * delta)
 
     if handbrake_input:
@@ -367,3 +370,16 @@ func try_refuel() -> bool:
             fuel_liters = FUEL_CAPACITY
             return true
     return false
+
+
+func repair_vehicle() -> bool:
+    if absf(speed) > 0.5:
+        return false
+    for garage in get_tree().get_nodes_in_group("repair_garages"):
+        if is_instance_valid(garage) and global_position.distance_to(garage.global_position) <= 18.0:
+            vehicle_health = 100.0
+            return true
+    return false
+
+func apply_vehicle_damage(amount: float) -> void:
+    vehicle_health = clampf(vehicle_health - maxf(amount, 0.0), 0.0, 100.0)
