@@ -806,6 +806,102 @@ func _build_paveh_city() -> void:
             )
             building_index += 1
 
+    # Additional narrow streets follow the hillside contours.
+    _add_paveh_road(Vector3(-390.0, 5.0, -350.0), Vector3(-300.0, 7.0, -420.0), 5.5, street_material)
+    _add_paveh_road(Vector3(-300.0, 7.0, -420.0), Vector3(-205.0, 9.0, -455.0), 5.5, street_material)
+    _add_paveh_road(Vector3(-205.0, 9.0, -455.0), Vector3(-120.0, 11.0, -410.0), 5.5, street_material)
+    _add_paveh_road(Vector3(-355.0, 3.5, -280.0), Vector3(-250.0, 5.0, -250.0), 5.0, street_material)
+
+    # Stone retaining walls support the stepped streets and upper terraces.
+    for wall_index in range(5):
+        var retaining_wall := MeshInstance3D.new()
+        var retaining_mesh := BoxMesh.new()
+        retaining_mesh.size = Vector3(48.0, 2.2, 1.0)
+        retaining_wall.mesh = retaining_mesh
+        retaining_wall.position = Vector3(
+            -345.0 + float(wall_index) * 55.0,
+            1.0 + float(wall_index) * 2.2,
+            -325.0 - float(wall_index) * 27.0
+        )
+        retaining_wall.rotation.y = -0.55
+        retaining_wall.material_override = _city_material(Color(0.43, 0.41, 0.36))
+        add_child(retaining_wall)
+
+    # Stairways connect the different house terraces on the steep slope.
+    for stair_index in range(4):
+        for step_index in range(9):
+            var hillside_step := MeshInstance3D.new()
+            var step_mesh := BoxMesh.new()
+            step_mesh.size = Vector3(3.0, 0.22, 1.1)
+            hillside_step.mesh = step_mesh
+            hillside_step.position = Vector3(
+                -350.0 + float(stair_index) * 48.0,
+                1.0 + float(step_index) * 0.34 + float(stair_index) * 1.4,
+                -270.0 - float(step_index) * 3.0 - float(stair_index) * 36.0
+            )
+            hillside_step.material_override = terrace_material
+            add_child(hillside_step)
+
+    # Small roadside sidewalks and stone edge barriers on exposed bends.
+    for path_index in range(5):
+        var path := MeshInstance3D.new()
+        var path_mesh := BoxMesh.new()
+        path_mesh.size = Vector3(1.15, 0.14, 34.0)
+        path.mesh = path_mesh
+        path.position = Vector3(-390.0 + float(path_index) * 62.0, 0.18 + float(path_index), -340.0 - float(path_index) * 24.0)
+        path.rotation.y = -0.55
+        path.material_override = terrace_material
+        add_child(path)
+
+    # A compact mountain-town square with planted edges and benches.
+    var paveh_square := MeshInstance3D.new()
+    var square_mesh := BoxMesh.new()
+    square_mesh.size = Vector3(24.0, 0.25, 19.0)
+    paveh_square.mesh = square_mesh
+    paveh_square.position = Vector3(-245.0, 6.1, -385.0)
+    paveh_square.material_override = _city_material(Color(0.55, 0.53, 0.47))
+    add_child(paveh_square)
+
+    for garden_side in [-1.0, 1.0]:
+        var square_garden := MeshInstance3D.new()
+        var garden_mesh := BoxMesh.new()
+        garden_mesh.size = Vector3(3.2, 0.22, 14.0)
+        square_garden.mesh = garden_mesh
+        square_garden.position = Vector3(-245.0 + garden_side * 9.0, 6.34, -385.0)
+        square_garden.material_override = _city_material(Color(0.24, 0.42, 0.25))
+        add_child(square_garden)
+
+        var square_bench := MeshInstance3D.new()
+        var bench_mesh := BoxMesh.new()
+        bench_mesh.size = Vector3(4.0, 0.35, 0.65)
+        square_bench.mesh = bench_mesh
+        square_bench.position = Vector3(-245.0 + garden_side * 4.0, 6.7, -378.0)
+        square_bench.material_override = _city_material(Color(0.39, 0.24, 0.14))
+        add_child(square_bench)
+
+    # Warm street lamps are placed along the main hillside route.
+    for lamp_index in range(6):
+        var lamp_position := Vector3(-390.0 + float(lamp_index) * 45.0, 0.0, -335.0 - float(lamp_index) * 23.0)
+        var lamp_pole := MeshInstance3D.new()
+        var pole_mesh := CylinderMesh.new()
+        pole_mesh.top_radius = 0.06
+        pole_mesh.bottom_radius = 0.11
+        pole_mesh.height = 5.0
+        lamp_pole.mesh = pole_mesh
+        lamp_pole.position = lamp_position + Vector3(0.0, 2.5, 0.0)
+        lamp_pole.material_override = _city_material(Color(0.22, 0.23, 0.23))
+        add_child(lamp_pole)
+
+        var lamp_head := MeshInstance3D.new()
+        var head_mesh := SphereMesh.new()
+        head_mesh.radial_segments = 6
+        head_mesh.rings = 4
+        lamp_head.mesh = head_mesh
+        lamp_head.scale = Vector3(0.28, 0.22, 0.28)
+        lamp_head.position = lamp_position + Vector3(0.0, 5.1, 0.0)
+        lamp_head.material_override = _city_material(Color(0.95, 0.84, 0.61))
+        add_child(lamp_head)
+
     var town_label := Label3D.new()
     town_label.text = "پاوه"
     town_label.font_size = 68
