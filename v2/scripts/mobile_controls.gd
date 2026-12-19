@@ -5,6 +5,10 @@ var throttle := 0.0
 var steering := 0.0
 var braking := false
 var clutch := 0.0
+var left_pressed := false
+var right_pressed := false
+var control_buttons: Array[Button] = []
+var layout_scale := 1.0
 
 func _ready() -> void:
     _make_button("چپ", Vector2(24, -120), Vector2(86, 76), "left")
@@ -23,10 +27,26 @@ func _ready() -> void:
     _make_button("ماموریت", Vector2(-110, -380), Vector2(96, 62), "mission")
     _make_button("مسابقه", Vector2(-110, -460), Vector2(96, 62), "race")
     _make_button("بوق", Vector2(-218, -460), Vector2(96, 62), "horn")
+    get_viewport().size_changed.connect(_layout_mobile_controls)
+    _layout_mobile_controls()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+    var target_steering := (-1.0 if left_pressed else 0.0) + (1.0 if right_pressed else 0.0)
+    target_steering = clampf(target_steering, -1.0, 1.0)
+    steering = move_toward(steering, target_steering, delta * 5.5)
     if is_instance_valid(car):
         car.set_drive_input(throttle, steering, braking, clutch)
+        car.set_brake_pressure(1.0 if braking else 0.0)
+
+func _layout_mobile_controls() -> void:
+    var viewport_size := get_viewport().get_visible_rect().size
+    layout_scale = clampf(minf(viewport_size.x / 900.0, viewport_size.y / 520.0), 0.72, 1.0)
+    for button in control_buttons:
+        button.scale = Vector2.ONE * layout_scale
+        button.pivot_offset = button.size * 0.5
+        if viewport_size.y < 560.0:
+            button.offset_top = minf(button.offset_top + 70.0, -48.0)
+            button.offset_bottom = minf(button.offset_bottom + 70.0, 12.0)
 
 func _make_button(label_text: String, offset: Vector2, size: Vector2, action: String) -> void:
     var button := Button.new()
@@ -43,13 +63,14 @@ func _make_button(label_text: String, offset: Vector2, size: Vector2, action: St
     button.offset_bottom = offset.y + size.y
     button.add_theme_font_size_override("font_size", 20)
     add_child(button)
+    control_buttons.append(button)
     button.button_down.connect(_press.bind(action))
     button.button_up.connect(_release.bind(action))
 
 func _press(action: String) -> void:
     match action:
-        "left": steering = -1.0
-        "right": steering = 1.0
+        "left": left_pressed = true
+        "right": right_pressed = true
         "gas": throttle = 1.0
         "brake": braking = true
         "clutch": clutch = 1.0
@@ -86,10 +107,8 @@ func _press(action: String) -> void:
 
 func _release(action: String) -> void:
     match action:
-        "left":
-            if steering < 0.0: steering = 0.0
-        "right":
-            if steering > 0.0: steering = 0.0
+        "left": left_pressed = false
+        "right": right_pressed = false
         "gas":
             throttle = 0.0
         "brake":
