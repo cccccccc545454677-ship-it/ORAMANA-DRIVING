@@ -71,3 +71,14 @@
 - فرمان و چرخ‌های جلوی متحرک
 
 **هنوز مدل‌ها و صداهای نهایی، نقشه دقیق، منوها، ترافیک، مأموریت‌ها، APK و تست روی گوشی تکمیل نشده‌اند. این نسخه هنوز بازی کامل نیست.**
+
+
+## Mobile performance and build-size policy
+- Use Godot GL Compatibility for broad Android device support.
+- Prefer shared materials and reusable procedural meshes over duplicated assets.
+- Keep texture sizes appropriate for mobile; use compressed GPU texture formats for Android exports.
+- Avoid importing unused source assets into the Android export.
+- Keep optional audio and visual content modular where practical.
+- Profile frame time, memory, APK/AAB size, and loading time on a real Android device before changing quality settings.
+- The 400 MB target is not a quality metric by itself. Reach a larger package only through useful, licensed, optimized game content; do not add padding or duplicate files.
+- No performance or package-size result is claimed until an Android export is built and tested.
