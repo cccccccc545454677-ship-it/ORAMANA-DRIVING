@@ -21,6 +21,7 @@ var touch_clutch := false
 var current_gear := 1
 var gear_limits := [0.0, 12.0, 22.0, 32.0, 42.0, 52.0]
 var traffic_cars: Array[Node3D] = []
+var pedestrians: Array[Node3D] = []
 var engine_player: AudioStreamPlayer
 var engine_playback: AudioStreamGeneratorPlayback
 var audio_phase := 0.0
@@ -82,12 +83,26 @@ func _physics_process(delta: float) -> void:
         if traffic_car.position.z > 22.0:
             traffic_car.position.z = -220.0
 
+    # Pedestrians walk safely along Javanrud sidewalks.
+    for pedestrian in pedestrians:
+        pedestrian.position.z += 1.1 * delta
+        if pedestrian.position.z > 18.0:
+            pedestrian.position.z = -220.0
+
 func _make_world() -> void:
     var env := WorldEnvironment.new()
     world_environment = env
     var environment := Environment.new()
     environment.background_mode = Environment.BG_SKY
-    environment.sky = Sky.new()
+    var clear_sky := Sky.new()
+    var sky_material := ProceduralSkyMaterial.new()
+    sky_material.sky_top_color = Color(0.12, 0.43, 0.82)
+    sky_material.sky_horizon_color = Color(0.62, 0.82, 0.98)
+    sky_material.ground_bottom_color = Color(0.28, 0.32, 0.25)
+    sky_material.ground_horizon_color = Color(0.62, 0.72, 0.58)
+    sky_material.use_debanding = true
+    clear_sky.sky_material = sky_material
+    environment.sky = clear_sky
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     environment.ambient_light_color = Color(0.72, 0.78, 0.84)
     environment.ambient_light_energy = 0.8
@@ -167,6 +182,16 @@ func _make_world() -> void:
         _decorate_traffic_car(opposite_car, Color(0.72, 0.18, 0.12))
         add_child(opposite_car)
         traffic_cars.append(opposite_car)
+
+    # Walking pedestrians on Javanrud sidewalks (independent prototype models).
+    for pedestrian_index in range(6):
+        var pedestrian := Node3D.new()
+        pedestrian.name = "JavanrudPedestrian_%d" % pedestrian_index
+        var side := -1.0 if pedestrian_index % 2 == 0 else 1.0
+        pedestrian.position = Vector3(side * 11.35, 0.0, -30.0 - float(pedestrian_index) * 32.0)
+        _make_pedestrian(pedestrian, pedestrian_index)
+        add_child(pedestrian)
+        pedestrians.append(pedestrian)
 
     # Prototype Javanrud intersection with traffic lights and crosswalk markings.
     _box("Javanrud cross street", Vector3(0, -0.13, -112.0), Vector3(48, 0.28, 12), Color(0.16, 0.17, 0.18), true)
@@ -427,6 +452,50 @@ func _make_car() -> void:
     box_shape.size = Vector3(2.0, 1.1, 4.0)
     shape.shape = box_shape
     car.add_child(shape)
+
+func _make_pedestrian(person: Node3D, variant: int) -> void:
+    var shirt_colors := [Color(0.12, 0.28, 0.68), Color(0.68, 0.18, 0.12), Color(0.16, 0.42, 0.24)]
+    var shirt := MeshInstance3D.new()
+    var torso := CapsuleMesh.new()
+    torso.radius = 0.22
+    torso.height = 0.85
+    shirt.mesh = torso
+    shirt.position = Vector3(0.0, 1.05, 0.0)
+    var shirt_material := StandardMaterial3D.new()
+    shirt_material.albedo_color = shirt_colors[variant % shirt_colors.size()]
+    shirt.material_override = shirt_material
+    person.add_child(shirt)
+
+    var head := MeshInstance3D.new()
+    var head_mesh := SphereMesh.new()
+    head_mesh.radius = 0.17
+    head_mesh.height = 0.34
+    head.mesh = head_mesh
+    head.position = Vector3(0.0, 1.62, 0.0)
+    var skin := StandardMaterial3D.new()
+    skin.albedo_color = Color(0.72, 0.52, 0.38)
+    head.material_override = skin
+    person.add_child(head)
+
+    for side in [-1.0, 1.0]:
+        var leg := MeshInstance3D.new()
+        var leg_mesh := BoxMesh.new()
+        leg_mesh.size = Vector3(0.15, 0.58, 0.18)
+        leg.mesh = leg_mesh
+        leg.position = Vector3(side * 0.12, 0.34, 0.0)
+        var leg_material := StandardMaterial3D.new()
+        leg_material.albedo_color = Color(0.12, 0.14, 0.18)
+        leg.material_override = leg_material
+        person.add_child(leg)
+
+        var arm := MeshInstance3D.new()
+        var arm_mesh := BoxMesh.new()
+        arm_mesh.size = Vector3(0.13, 0.55, 0.15)
+        arm.mesh = arm_mesh
+        arm.position = Vector3(side * 0.29, 1.08, 0.0)
+        arm.rotation.z = side * -0.12
+        arm.material_override = shirt_material
+        person.add_child(arm)
 
 func _decorate_traffic_car(vehicle: Node3D, body_color: Color) -> void:
     # Add wheels, glass, bumpers and lamps to the low-poly traffic sedans.
