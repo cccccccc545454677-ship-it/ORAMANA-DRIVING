@@ -60,7 +60,7 @@ func _update_camera_modes(delta: float) -> void:
         cam.rotation = cam.rotation.lerp(Vector3(-0.025, -steering_look, 0.0), minf(delta * 5.0, 1.0))
         cam.fov = lerpf(cam.fov, 72.0 + clampf(absf(PlayerCar.velocity.length()) * 0.12, 0.0, 7.0), minf(delta * 2.5, 1.0))
     else:
-        var desired := PlayerCar.global_position + PlayerCar.global_transform.basis * camera_current_offset
+        var desired: Vector3 = PlayerCar.global_position + PlayerCar.global_transform.basis * camera_current_offset
         cam.global_position = cam.global_position.lerp(desired, minf(delta * 5.0, 1.0))
         cam.look_at(PlayerCar.global_position + Vector3.UP * 1.1, Vector3.UP)
         cam.fov = lerpf(cam.fov, 70.0, minf(delta * 2.5, 1.0))
@@ -2084,10 +2084,10 @@ func _build_salas_city() -> void:
             index += 1
 
     # Additional low-rise neighborhood streets and village-edge access.
-    _add_salas_road(Vector3(420.0, 0.0, -180.0), Vector3(500.0, 0.2, -225.0), 7.0, street_material)
-    _add_salas_road(Vector3(500.0, 0.2, -225.0), Vector3(575.0, 0.3, -180.0), 6.5, street_material)
-    _add_salas_road(Vector3(455.0, 0.0, -125.0), Vector3(535.0, 0.1, -95.0), 6.0, street_material)
-    _add_salas_road(Vector3(535.0, 0.1, -95.0), Vector3(610.0, 0.2, -135.0), 6.0, street_material)
+    _add_salas_road(Vector3(420.0, 0.0, -180.0), Vector3(500.0, 0.2, -225.0), 7.0, road_material)
+    _add_salas_road(Vector3(500.0, 0.2, -225.0), Vector3(575.0, 0.3, -180.0), 6.5, road_material)
+    _add_salas_road(Vector3(455.0, 0.0, -125.0), Vector3(535.0, 0.1, -95.0), 6.0, road_material)
+    _add_salas_road(Vector3(535.0, 0.1, -95.0), Vector3(610.0, 0.2, -135.0), 6.0, road_material)
 
     # Sidewalks and curb strips keep the compact town center readable.
     for sidewalk_index in range(5):
@@ -2097,7 +2097,7 @@ func _build_salas_city() -> void:
         town_sidewalk.mesh = sidewalk_mesh
         town_sidewalk.position = Vector3(435.0 + float(sidewalk_index) * 32.0, 0.14, -195.0 - float(sidewalk_index) * 6.0)
         town_sidewalk.rotation.y = -0.5
-        town_sidewalk.material_override = terrace_material
+        town_sidewalk.material_override = sidewalk_material
         add_child(town_sidewalk)
 
     # Central traffic island and pedestrian crossing.
