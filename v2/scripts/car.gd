@@ -51,6 +51,7 @@ const GEAR_LIMITS := [0.0, 12.0, 22.0, 32.0, 42.0, 52.0]
 
 func _ready() -> void:
     _build_car_body()
+    _build_detailed_cabin()
     _setup_engine_audio()
     _setup_effect_audio()
     floor_snap_length = 0.35
@@ -133,6 +134,66 @@ func shift_up() -> void:
 func shift_down() -> void:
     if clutch_input > 0.5:
         gear = maxi(gear - 1, -1)
+
+
+func _add_cabin_detail(parent: Node3D, part_name: String, mesh: Mesh, position: Vector3, material: Material) -> MeshInstance3D:
+    var part := MeshInstance3D.new()
+    part.name = part_name
+    part.mesh = mesh
+    part.position = position
+    part.material_override = material
+    parent.add_child(part)
+    return part
+
+func _build_detailed_cabin() -> void:
+    var cabin := get_node_or_null("Cabin") as Node3D
+    if not is_instance_valid(cabin):
+        return
+    var dark_mat := StandardMaterial3D.new()
+    dark_mat.albedo_color = Color(0.055, 0.065, 0.075)
+    var seat_mat := StandardMaterial3D.new()
+    seat_mat.albedo_color = Color(0.12, 0.14, 0.16)
+    var trim_mat := StandardMaterial3D.new()
+    trim_mat.albedo_color = Color(0.28, 0.30, 0.31)
+    var glass_mat := StandardMaterial3D.new()
+    glass_mat.albedo_color = Color(0.12, 0.22, 0.29, 0.48)
+    glass_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    glass_mat.roughness = 0.18
+    var dash_mesh := BoxMesh.new()
+    dash_mesh.size = Vector3(1.7, 0.16, 0.34)
+    _add_cabin_detail(cabin, "DashboardTop", dash_mesh, Vector3(0.0, 0.82, -0.55), dark_mat)
+    var console_mesh := BoxMesh.new()
+    console_mesh.size = Vector3(0.32, 0.42, 0.32)
+    _add_cabin_detail(cabin, "CenterConsole", console_mesh, Vector3(0.0, 0.52, -0.10), trim_mat)
+    var screen_mesh := BoxMesh.new()
+    screen_mesh.size = Vector3(0.23, 0.13, 0.025)
+    _add_cabin_detail(cabin, "CenterDisplay", screen_mesh, Vector3(0.0, 0.72, -0.285), glass_mat)
+    var seat_mesh := BoxMesh.new()
+    seat_mesh.size = Vector3(0.62, 0.20, 0.62)
+    var back_mesh := BoxMesh.new()
+    back_mesh.size = Vector3(0.62, 0.72, 0.18)
+    for side in [-1.0, 1.0]:
+        var x := side * 0.48
+        _add_cabin_detail(cabin, "SeatBase" + str(side), seat_mesh, Vector3(x, 0.40, 0.30), seat_mat)
+        _add_cabin_detail(cabin, "SeatBack" + str(side), back_mesh, Vector3(x, 0.83, 0.52), seat_mat)
+        _add_cabin_detail(cabin, "HeadRest" + str(side), BoxMesh.new(), Vector3(x, 1.25, 0.55), seat_mat).mesh.size = Vector3(0.34, 0.22, 0.16)
+    var mirror_mesh := BoxMesh.new()
+    mirror_mesh.size = Vector3(0.38, 0.12, 0.08)
+    _add_cabin_detail(cabin, "RearViewMirror", mirror_mesh, Vector3(0.0, 1.38, -0.92), dark_mat)
+    var roof_mesh := BoxMesh.new()
+    roof_mesh.size = Vector3(1.45, 0.07, 1.45)
+    _add_cabin_detail(cabin, "InteriorRoofLiner", roof_mesh, Vector3(0.0, 1.52, 0.0), trim_mat)
+    var door_mesh := BoxMesh.new()
+    door_mesh.size = Vector3(0.08, 0.42, 1.1)
+    for side in [-1.0, 1.0]:
+        _add_cabin_detail(cabin, "DoorTrim" + str(side), door_mesh, Vector3(side * 0.86, 0.60, 0.05), trim_mat)
+    var pedal_mesh := BoxMesh.new()
+    pedal_mesh.size = Vector3(0.12, 0.04, 0.20)
+    for i in range(3):
+        _add_cabin_detail(cabin, "Pedal" + str(i), pedal_mesh, Vector3(-0.34 + float(i) * 0.18, 0.24, -0.67), dark_mat)
+    var instrument_mesh := BoxMesh.new()
+    instrument_mesh.size = Vector3(0.48, 0.18, 0.06)
+    _add_cabin_detail(cabin, "InstrumentCluster", instrument_mesh, Vector3(-0.40, 0.91, -0.74), dark_mat)
 
 func _build_car_body() -> void:
     var body_material := _material(Color(0.72, 0.08, 0.06))
