@@ -1404,6 +1404,79 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
         irrigation.material_override = _city_material(Color(0.20, 0.38, 0.43))
         add_child(irrigation)
 
+    # Mountain spring and a narrow winding stream in selected settlements.
+    if seed_index % 4 == 0:
+        var water_material := _city_material(Color(0.20, 0.48, 0.58))
+        var bank_material := _city_material(Color(0.39, 0.36, 0.29))
+        var stream_points: Array[Vector3] = []
+        for point_index in range(9):
+            var t := float(point_index) / 8.0
+            var bend := sin(t * PI * 2.0 + float(seed_index)) * 5.0
+            stream_points.append(center + Vector3(
+                -half_span * 1.15 + bend,
+                -0.22 - t * 0.45,
+                -half_span * 1.2 + t * half_span * 2.4
+            ))
+
+        # Short water segments follow the valley line and remain lightweight.
+        for point_index in range(stream_points.size() - 1):
+            var a := stream_points[point_index]
+            var b := stream_points[point_index + 1]
+            var mid := a.lerp(b, 0.5)
+            var direction := b - a
+            var stream_piece := MeshInstance3D.new()
+            var stream_mesh := BoxMesh.new()
+            stream_mesh.size = Vector3(2.6, 0.10, direction.length() + 0.25)
+            stream_piece.mesh = stream_mesh
+            stream_piece.position = mid
+            stream_piece.look_at(a, Vector3.UP)
+            stream_piece.material_override = water_material
+            add_child(stream_piece)
+
+            # Natural banks on both sides of the stream.
+            for bank_side in [-1.0, 1.0]:
+                var bank := MeshInstance3D.new()
+                var bank_mesh := BoxMesh.new()
+                bank_mesh.size = Vector3(0.55, 0.42, direction.length() + 0.35)
+                bank.mesh = bank_mesh
+                bank.position = mid + Vector3(bank_side * 1.55, 0.12, 0.0)
+                bank.look_at(a, Vector3.UP)
+                bank.material_override = bank_material
+                add_child(bank)
+
+        # A small spring pool at the upper end of the stream.
+        var spring := MeshInstance3D.new()
+        var spring_mesh := CylinderMesh.new()
+        spring_mesh.top_radius = 2.0
+        spring_mesh.bottom_radius = 2.25
+        spring_mesh.height = 0.18
+        spring.mesh = spring_mesh
+        spring.position = stream_points[0] + Vector3(0.0, 0.02, 0.0)
+        spring.material_override = water_material
+        add_child(spring)
+
+        var spring_label := Label3D.new()
+        spring_label.text = "چشمه"
+        spring_label.font_size = 22
+        spring_label.position = stream_points[0] + Vector3(0.0, 1.5, -2.6)
+        spring_label.modulate = Color(0.78, 0.92, 0.96)
+        spring_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+        add_child(spring_label)
+
+        # Low-poly rocks around the spring head and stream bends.
+        for rock_index in range(12):
+            var t := float(rock_index) / 11.0
+            var point := stream_points[int(round(t * float(stream_points.size() - 1)))]
+            var rock := MeshInstance3D.new()
+            var rock_mesh := SphereMesh.new()
+            rock_mesh.radial_segments = 6
+            rock_mesh.rings = 4
+            rock.mesh = rock_mesh
+            rock.scale = Vector3(0.55, 0.32, 0.7)
+            rock.position = point + Vector3(2.0 if rock_index % 2 == 0 else -2.0, 0.0, 0.0)
+            rock.material_override = bank_material
+            add_child(rock)
+
     var sign := Label3D.new()
     sign.text = village_name
     sign.font_size = 38 if is_town else 32
