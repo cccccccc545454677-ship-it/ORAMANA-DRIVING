@@ -1321,37 +1321,58 @@ func _play_effect_sound(frequency: float, duration: float, volume: float, tone: 
         return
     var generator := AudioStreamGenerator.new()
     generator.mix_rate = 22050.0
-    generator.buffer_length = maxf(duration + 0.05, 0.12)
+    generator.buffer_length = maxf(duration + 0.08, 0.16)
     effect_audio_player.stream = generator
     effect_audio_player.play()
     var playback := effect_audio_player.get_stream_playback() as AudioStreamGeneratorPlayback
     if not is_instance_valid(playback):
         return
-    var count := int(22050.0 * duration)
+    var sample_rate := 22050.0
+    var count := int(sample_rate * duration)
     var phase := 0.0
+    var noise_state := 9173
+    var previous_noise := 0.0
     for i in range(mini(count, playback.get_frames_available())):
-        var t := float(i) / 22050.0
-        var envelope := 1.0 - float(i) / float(maxi(count, 1))
+        var t := float(i) / sample_rate
+        var progress := clampf(float(i) / float(maxi(count, 1)), 0.0, 1.0)
+        var envelope := pow(1.0 - progress, 1.35)
         var sample := 0.0
         if tone == "horn":
-            sample = sin(phase) * 0.7 + sin(phase * 1.5) * 0.3
+            var wobble := 1.0 + 0.012 * sin(TAU * 3.2 * t)
+            var horn_phase := phase * wobble
+            sample = sin(horn_phase) * 0.62 + sin(horn_phase * 1.26 + 0.18) * 0.28 + sin(horn_phase * 2.0) * 0.10
         elif tone == "brake":
-            sample = (randf() * 2.0 - 1.0) * 0.45
+            # Brief friction squeal that rises slightly then fades, mixed with filtered tire noise.
+            var squeal_frequency := frequency * (0.82 + 0.32 * sin(progress * PI))
+            phase += TAU * squeal_frequency / sample_rate
+            noise_state = int((noise_state * 1103515245 + 12345) & 0x7fffffff)
+            var white_noise := float(noise_state) / 1073741824.0 - 1.0
+            previous_noise = previous_noise * 0.78 + white_noise * 0.22
+            sample = sin(phase) * 0.48 + sin(phase * 2.03) * 0.12 + previous_noise * 0.22
         else:
-            sample = sin(phase) * 0.4 + (randf() * 2.0 - 1.0) * 0.35
-        playback.push_frame(Vector2(sample * volume * envelope, sample * volume * envelope))
-        phase += TAU * frequency / 22050.0
+            phase += TAU * frequency / sample_rate
+            noise_state = int((noise_state * 1103515245 + 12345) & 0x7fffffff)
+            var white_noise := float(noise_state) / 1073741824.0 - 1.0
+            previous_noise = previous_noise * 0.68 + white_noise * 0.32
+            sample = sin(phase) * 0.24 + previous_noise * 0.62
+        if tone == "horn":
+            phase += TAU * frequency / sample_rate
+        sample = tanh(sample * 1.4) * volume * envelope
+        playback.push_frame(Vector2(sample, sample))
+
 
 func honk() -> void:
     if not horn_active:
         horn_active = true
-        _play_effect_sound(420.0, 0.65, 0.22, "horn")
+        _play_effect_sound(420.0, 0.65, 0.24, "horn")
+
 
 func stop_honk() -> void:
     horn_active = false
 
+
 func play_brake_sound() -> void:
-    _play_effect_sound(180.0, 0.22, 0.14, "brake")
+    _play_effect_sound(520.0, 0.32, 0.19, "brake")
 
 func _update_tire_effects(delta: float) -> void:
     skid_sound_clock = maxf(0.0, skid_sound_clock - delta)
