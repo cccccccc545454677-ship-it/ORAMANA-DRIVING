@@ -10,6 +10,7 @@ class_name OramanatCar
 var throttle_input := 0.0
 var steering_input := 0.0
 var brake_input := false
+var handbrake_input := false
 var clutch_input := 0.0
 var gear := 0 # -1 reverse, 0 neutral, 1..5 forward
 var speed := 0.0
@@ -45,7 +46,9 @@ func _physics_process(delta: float) -> void:
             drive_force = 0.0
     speed += drive_force * delta
 
-    if brake_input:
+    if handbrake_input:
+        speed = move_toward(speed, 0.0, brake_strength * 1.8 * delta)
+    elif brake_input:
         speed = move_toward(speed, 0.0, brake_strength * delta)
     else:
         speed = move_toward(speed, 0.0, (1.2 if clutch_engaged else 2.0) * delta)
@@ -63,6 +66,9 @@ func set_drive_input(throttle: float, steering: float, braking: bool, clutch: fl
     steering_input = clampf(steering, -1.0, 1.0)
     brake_input = braking
     clutch_input = clampf(clutch, 0.0, 1.0)
+
+func set_handbrake(active: bool) -> void:
+    handbrake_input = active
 
 func shift_up() -> void:
     if clutch_input > 0.5:
