@@ -443,66 +443,72 @@ func _build_terrain_floor() -> void:
     add_child(floor_body)
 
 func _build_mountain_scenery() -> void:
-    var rng := RandomNumberGenerator.new()
-    rng.seed = 24681357
+    var rock_materials: Array[Material] = []
+    for rock_color in [
+        Color(0.31, 0.34, 0.32),
+        Color(0.39, 0.40, 0.36),
+        Color(0.48, 0.46, 0.40),
+        Color(0.27, 0.30, 0.29)
+    ]:
+        var material := StandardMaterial3D.new()
+        material.albedo_color = rock_color
+        material.roughness = 1.0
+        rock_materials.append(material)
 
-    var rock_material := StandardMaterial3D.new()
-    rock_material.albedo_color = Color(0.34, 0.38, 0.34)
-    rock_material.roughness = 1.0
+    var vegetation_material := StandardMaterial3D.new()
+    vegetation_material.albedo_color = Color(0.20, 0.31, 0.19)
+    vegetation_material.roughness = 1.0
 
-    var tree_material := StandardMaterial3D.new()
-    tree_material.albedo_color = Color(0.16, 0.34, 0.19)
-    tree_material.roughness = 1.0
-
-    var trunk_material := StandardMaterial3D.new()
-    trunk_material.albedo_color = Color(0.28, 0.19, 0.12)
-
-    # Low-poly mountain forms placed around the settlement corridor.
-    for i in range(34):
+    # Layered low-poly mountain silhouettes surrounding the regional roads.
+    for i in range(18):
         var hill := MeshInstance3D.new()
-        hill.name = "DistantMountain"
+        hill.name = "LayeredMountainMass"
         var hill_mesh := SphereMesh.new()
-        hill_mesh.radial_segments = 8
-        hill_mesh.rings = 4
+        hill_mesh.radial_segments = 10
+        hill_mesh.rings = 6
         hill.mesh = hill_mesh
-        var scale_x := rng.randf_range(24.0, 55.0)
-        var scale_y := rng.randf_range(18.0, 42.0)
-        var scale_z := rng.randf_range(24.0, 55.0)
-        hill.scale = Vector3(scale_x, scale_y, scale_z)
-        hill.position = Vector3(
-            rng.randf_range(-620.0, 420.0),
-            scale_y * 0.55 - 3.0,
-            rng.randf_range(-700.0, 440.0)
-        )
-        hill.material_override = rock_material
+        var width := 44.0 + float((i * 7) % 29)
+        var height := 18.0 + float((i * 11) % 25)
+        var depth := 34.0 + float((i * 5) % 24)
+        hill.scale = Vector3(width, height, depth)
+        hill.position = Vector3(-520.0 + float(i) * 62.0, height * 0.38, -300.0 + float((i % 3) * 220))
+        hill.material_override = rock_materials[i % rock_materials.size()]
         add_child(hill)
 
-    # Small roadside tree groups; visual prototypes without collision yet.
-    for i in range(90):
-        var x := rng.randf_range(-560.0, 360.0)
-        var z := rng.randf_range(-620.0, 360.0)
-        var trunk_height := rng.randf_range(2.2, 4.0)
+        # Exposed angular rock faces near the foot of selected ridges.
+        for rock_index in range(3):
+            var outcrop := MeshInstance3D.new()
+            outcrop.name = "AngularRockOutcrop"
+            var rock_mesh := SphereMesh.new()
+            rock_mesh.radial_segments = 6
+            rock_mesh.rings = 3
+            outcrop.mesh = rock_mesh
+            outcrop.scale = Vector3(5.0 + float(rock_index), 3.0 + float(i % 3), 4.0)
+            outcrop.position = hill.position + Vector3(
+                -width * 0.45 + float(rock_index) * width * 0.42,
+                -height * 0.16 + float(rock_index % 2) * 2.0,
+                depth * 0.58
+            )
+            outcrop.material_override = rock_materials[(i + rock_index + 1) % rock_materials.size()]
+            add_child(outcrop)
 
-        var trunk := MeshInstance3D.new()
-        var trunk_mesh := CylinderMesh.new()
-        trunk_mesh.top_radius = 0.18
-        trunk_mesh.bottom_radius = 0.28
-        trunk_mesh.height = trunk_height
-        trunk.mesh = trunk_mesh
-        trunk.position = Vector3(x, trunk_height * 0.5, z)
-        trunk.material_override = trunk_material
-        add_child(trunk)
-
-        var crown := MeshInstance3D.new()
-        var crown_mesh := SphereMesh.new()
-        crown_mesh.radial_segments = 7
-        crown_mesh.rings = 4
-        crown.mesh = crown_mesh
-        var crown_size := rng.randf_range(1.7, 2.8)
-        crown.scale = Vector3(crown_size, crown_size * 1.25, crown_size)
-        crown.position = Vector3(x, trunk_height + crown_size * 0.55, z)
-        crown.material_override = tree_material
-        add_child(crown)
+        # Sparse scrub patches on selected mountain slopes.
+        if i % 2 == 0:
+            for scrub_index in range(4):
+                var scrub := MeshInstance3D.new()
+                scrub.name = "MountainScrub"
+                var scrub_mesh := SphereMesh.new()
+                scrub_mesh.radial_segments = 5
+                scrub_mesh.rings = 3
+                scrub.mesh = scrub_mesh
+                scrub.scale = Vector3(2.2, 1.2, 2.0)
+                scrub.position = hill.position + Vector3(
+                    -width * 0.28 + float(scrub_index) * width * 0.18,
+                    -height * 0.08,
+                    depth * 0.42
+                )
+                scrub.material_override = vegetation_material
+                add_child(scrub)
 
 
 func _spawn_player_car() -> void:
