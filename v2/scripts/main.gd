@@ -7,6 +7,7 @@ func _ready() -> void:
     _setup_daylight()
     _build_regional_roads()
     _build_mountain_scenery()
+    _spawn_player_car()
 
 func _setup_daylight() -> void:
     var world := WorldEnvironment.new()
@@ -166,3 +167,26 @@ func _build_mountain_scenery() -> void:
         crown.position = Vector3(x, trunk_height + crown_size * 0.55, z)
         crown.material_override = tree_material
         add_child(crown)
+
+
+func _spawn_player_car() -> void:
+    var car := CharacterBody3D.new()
+    car.name = "PlayerCar"
+    car.set_script(load("res://scripts/car.gd"))
+    car.position = Vector3(0.0, 1.2, 0.0)
+    add_child(car)
+
+    var camera := Camera3D.new()
+    camera.name = "FollowCamera"
+    camera.position = Vector3(0.0, 4.8, 9.5)
+    camera.rotation_degrees = Vector3(-18.0, 0.0, 0.0)
+    car.add_child(camera)
+    camera.current = true
+    camera.position = Vector3(0.0, 4.8, 9.5)
+    camera.look_at(car.position + Vector3(0.0, 1.0, -4.0), Vector3.UP)
+
+    var controls_script = load("res://scripts/mobile_controls.gd")
+    var controls = CanvasLayer.new()
+    controls.set_script(controls_script)
+    controls.car = car
+    add_child(controls)
