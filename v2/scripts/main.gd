@@ -445,7 +445,6 @@ func _setup_daylight() -> void:
     sun.shadow_enabled = true
     sun.directional_shadow_max_distance = 90.0
     sun.directional_shadow_blend_splits = true
-    sun.directional_shadow_normal_bias = 1.35
     sun.shadow_bias = 0.06
     sun.shadow_normal_bias = 1.4
     add_child(sun)
