@@ -1256,23 +1256,30 @@ func _update_engine_audio(delta: float) -> void:
         return
     var sample_rate := 22050.0
     var target_fill := int(sample_rate * 0.12)
-    var rpm_ratio := clampf(engine_rpm / 6000.0, 0.12, 1.0)
-    var load := clampf(throttle_input + absf(speed) / maxf(max_speed, 1.0) * 0.35, 0.0, 1.0)
-    var frequency := (38.0 + rpm_ratio * 118.0) * engine_sound_frequency_scale
-    var amplitude := (0.025 + rpm_ratio * 0.072 + load * 0.018)
-    if vehicle_health <= 0.0 or fuel_liters <= 0.0:
-        amplitude *= 0.12
+    var rpm_ratio := clampf(engine_rpm / 6500.0, 0.08, 1.0)
+    var load := clampf(throttle_input + absf(speed) / maxf(max_speed, 1.0) * 0.32, 0.0, 1.0)
+    var idle_blend := 1.0 - clampf(rpm_ratio * 2.4, 0.0, 1.0)
+    var frequency := (34.0 + rpm_ratio * 142.0 + load * 9.0) * engine_sound_frequency_scale
+    var amplitude := 0.022 + rpm_ratio * 0.064 + load * 0.025
+    if engine_stalled or vehicle_health <= 0.0 or fuel_liters <= 0.0:
+        amplitude *= 0.035
+    # Slightly soften the engine at idle and let it become fuller under throttle.
+    var body_amount := engine_sound_body * (0.72 + load * 0.55)
+    var exhaust_amount := 0.018 + load * 0.052
     var frames_to_push := mini(engine_audio_generator.get_frames_available(), target_fill)
     for i in range(frames_to_push):
         engine_audio_phase += TAU * frequency / sample_rate
-        if engine_audio_phase > TAU:
-            engine_audio_phase -= TAU
+        if engine_audio_phase > TAU * 1024.0:
+            engine_audio_phase = fmod(engine_audio_phase, TAU)
         var fundamental := sin(engine_audio_phase)
-        var harmonic := sin(engine_audio_phase * 2.0) * engine_sound_body
-        var upper_harmonic := sin(engine_audio_phase * 3.0) * 0.075
-        var pulse := sin(engine_audio_phase * 0.5) * engine_sound_pulse
-        var exhaust := sin(engine_audio_phase * 4.0) * (0.025 + load * 0.035)
-        var sample := (fundamental + harmonic + upper_harmonic + pulse + exhaust) * amplitude
+        var second_harmonic := sin(engine_audio_phase * 2.0 + 0.12) * body_amount
+        var third_harmonic := sin(engine_audio_phase * 3.0) * (0.045 + load * 0.035)
+        var fourth_harmonic := sin(engine_audio_phase * 4.0 + 0.3) * exhaust_amount
+        var low_idle_rumble := sin(engine_audio_phase * 0.5) * engine_sound_pulse * idle_blend
+        var firing_pulse := pow(maxf(0.0, sin(engine_audio_phase * 0.5 + 0.35)), 5.0) * (0.035 + load * 0.045)
+        var sample := (fundamental + second_harmonic + third_harmonic + fourth_harmonic + low_idle_rumble + firing_pulse) * amplitude
+        # A gentle soft clip keeps generated samples from becoming harsh.
+        sample = tanh(sample * 1.7) * 0.72
         engine_audio_generator.push_frame(Vector2(sample, sample))
 
 func _configure_engine_sound() -> void:
