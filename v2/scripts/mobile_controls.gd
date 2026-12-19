@@ -9,6 +9,9 @@ var left_pressed := false
 var right_pressed := false
 var control_buttons: Array[Button] = []
 var layout_scale := 1.0
+var steering_sensitivity := 1.0
+var sensitivity_slider: HSlider
+var sensitivity_label: Label
 
 func _ready() -> void:
     _make_button("چپ", Vector2(24, -120), Vector2(86, 76), "left")
@@ -29,14 +32,43 @@ func _ready() -> void:
     _make_button("بوق", Vector2(-218, -460), Vector2(96, 62), "horn")
     get_viewport().size_changed.connect(_layout_mobile_controls)
     _layout_mobile_controls()
+    _build_steering_sensitivity_control()
 
 func _process(delta: float) -> void:
     var target_steering := (-1.0 if left_pressed else 0.0) + (1.0 if right_pressed else 0.0)
-    target_steering = clampf(target_steering, -1.0, 1.0)
+    target_steering = clampf(target_steering * steering_sensitivity, -1.0, 1.0)
     steering = move_toward(steering, target_steering, delta * 5.5)
     if is_instance_valid(car):
         car.set_drive_input(throttle, steering, braking, clutch)
         car.set_brake_pressure(1.0 if braking else 0.0)
+
+
+func _build_steering_sensitivity_control() -> void:
+    var panel := PanelContainer.new()
+    panel.name = "SteeringSensitivityPanel"
+    panel.position = Vector2(250.0, 18.0)
+    panel.size = Vector2(250.0, 66.0)
+    add_child(panel)
+    var column := VBoxContainer.new()
+    column.add_theme_constant_override("separation", 2)
+    panel.add_child(column)
+    sensitivity_label = Label.new()
+    sensitivity_label.text = "حساسیت فرمان: ۱۰۰٪"
+    sensitivity_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    column.add_child(sensitivity_label)
+    sensitivity_slider = HSlider.new()
+    sensitivity_slider.min_value = 0.5
+    sensitivity_slider.max_value = 1.5
+    sensitivity_slider.step = 0.05
+    sensitivity_slider.value = steering_sensitivity
+    sensitivity_slider.custom_minimum_size = Vector2(220.0, 24.0)
+    sensitivity_slider.value_changed.connect(_on_steering_sensitivity_changed)
+    column.add_child(sensitivity_slider)
+
+func _on_steering_sensitivity_changed(value: float) -> void:
+    steering_sensitivity = clampf(value, 0.5, 1.5)
+    if is_instance_valid(sensitivity_label):
+        sensitivity_label.text = "حساسیت فرمان: %d%%" % int(round(steering_sensitivity * 100.0))
 
 func _layout_mobile_controls() -> void:
     var viewport_size := get_viewport().get_visible_rect().size
