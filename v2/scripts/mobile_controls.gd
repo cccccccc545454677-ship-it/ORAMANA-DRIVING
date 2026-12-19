@@ -1,0 +1,54 @@
+extends CanvasLayer
+
+var car: OramanatCar
+var throttle := 0.0
+var steering := 0.0
+var braking := false
+
+func _ready() -> void:
+    _make_button("چپ", Vector2(24, -120), Vector2(92, 82), "left")
+    _make_button("راست", Vector2(126, -120), Vector2(92, 82), "right")
+    _make_button("گاز", Vector2(-126, -120), Vector2(102, 82), "gas")
+    _make_button("ترمز", Vector2(-246, -120), Vector2(102, 82), "brake")
+    _make_button("دنده عقب", Vector2(-126, -220), Vector2(102, 72), "reverse")
+
+func _process(_delta: float) -> void:
+    if is_instance_valid(car):
+        car.set_drive_input(throttle, steering, braking)
+
+func _make_button(label_text: String, offset: Vector2, size: Vector2, action: String) -> void:
+    var button := Button.new()
+    button.text = label_text
+    button.custom_minimum_size = size
+    button.size = size
+    button.anchor_left = 1.0 if offset.x < 0 else 0.0
+    button.anchor_right = button.anchor_left
+    button.anchor_top = 1.0
+    button.anchor_bottom = 1.0
+    button.offset_left = offset.x
+    button.offset_right = offset.x + size.x
+    button.offset_top = offset.y
+    button.offset_bottom = offset.y + size.y
+    button.add_theme_font_size_override("font_size", 22)
+    add_child(button)
+    button.button_down.connect(_press.bind(action))
+    button.button_up.connect(_release.bind(action))
+
+func _press(action: String) -> void:
+    match action:
+        "left": steering = -1.0
+        "right": steering = 1.0
+        "gas": throttle = 1.0
+        "reverse": throttle = -1.0
+        "brake": braking = true
+
+func _release(action: String) -> void:
+    match action:
+        "left":
+            if steering < 0.0: steering = 0.0
+        "right":
+            if steering > 0.0: steering = 0.0
+        "gas", "reverse":
+            throttle = 0.0
+        "brake":
+            braking = false
