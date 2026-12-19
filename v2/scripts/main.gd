@@ -12,6 +12,7 @@ func _ready() -> void:
     _build_ravansar_city()
     _build_salas_city()
     _build_regional_villages()
+    _add_architecture_details()
     _build_mountain_scenery()
     _spawn_player_car()
     _show_main_menu()
@@ -964,3 +965,66 @@ func _make_village_house(center: Vector3, dimensions: Vector3, facade: Color, se
         house.add_child(shop_sign)
 
     add_child(house)
+
+
+# Shared facade pass: doors, balconies, trim, stairs and rooftop details.
+func _add_architecture_details() -> void:
+    var wall_trim := _city_material(Color(0.88, 0.82, 0.70))
+    var dark_trim := _city_material(Color(0.25, 0.22, 0.19))
+    var door_material := _city_material(Color(0.27, 0.18, 0.12))
+    var metal_material := _city_material(Color(0.20, 0.23, 0.24))
+    var glass_material := _city_material(Color(0.10, 0.23, 0.31))
+    var ac_material := _city_material(Color(0.72, 0.74, 0.72))
+
+    for building in get_children():
+        if not building is StaticBody3D:
+            continue
+        var building_name := str(building.name)
+        if not (building_name.contains("House") or building_name.contains("Shop")):
+            continue
+
+        var collision: CollisionShape3D = null
+        for child in building.get_children():
+            if child is CollisionShape3D and child.shape is BoxShape3D:
+                collision = child
+                break
+        if collision == null:
+            continue
+
+        var dimensions: Vector3 = (collision.shape as BoxShape3D).size
+        var front_z := -dimensions.z * 0.5 - 0.16
+        var front_y := -dimensions.y * 0.5
+
+        # A clearly visible front door and small entrance landing.
+        _add_building_box(building, Vector3(2.0, 3.2, 0.16), Vector3(0.0, front_y + 1.6, front_z), door_material)
+        _add_building_box(building, Vector3(2.45, 0.18, 1.0), Vector3(0.0, front_y + 0.08, front_z - 0.45), dark_trim)
+
+        # Decorative horizontal floor bands make multi-storey facades read better.
+        if dimensions.y > 7.0:
+            _add_building_box(building, Vector3(dimensions.x + 0.25, 0.22, 0.22), Vector3(0.0, 0.0, front_z), wall_trim)
+            var balcony_y := 1.65
+            _add_building_box(building, Vector3(minf(dimensions.x * 0.68, 10.0), 0.18, 1.3), Vector3(0.0, balcony_y - 0.75, front_z - 0.72), dark_trim)
+            _add_building_box(building, Vector3(minf(dimensions.x * 0.68, 10.0), 0.12, 0.12), Vector3(0.0, balcony_y + 0.15, front_z - 1.25), metal_material)
+            for rail_x in [-3.8, -1.9, 0.0, 1.9, 3.8]:
+                if absf(rail_x) < dimensions.x * 0.34:
+                    _add_building_box(building, Vector3(0.10, 0.9, 0.10), Vector3(rail_x, balcony_y - 0.3, front_z - 1.25), metal_material)
+
+        # Small wall-mounted air-conditioning unit and paired facade lamps.
+        _add_building_box(building, Vector3(1.25, 0.65, 0.55), Vector3(dimensions.x * 0.34, 1.0, front_z - 0.28), ac_material)
+        for lamp_x in [-dimensions.x * 0.34, dimensions.x * 0.34]:
+            _add_building_box(building, Vector3(0.18, 0.48, 0.18), Vector3(lamp_x, 2.7, front_z - 0.2), wall_trim)
+
+        # A second pair of upper windows for taller homes.
+        if dimensions.y > 6.5:
+            for window_x in [-dimensions.x * 0.24, dimensions.x * 0.24]:
+                _add_building_box(building, Vector3(2.4, 1.55, 0.14), Vector3(window_x, 2.0, front_z - 0.12), glass_material)
+                _add_building_box(building, Vector3(2.55, 0.12, 0.25), Vector3(window_x, 1.18, front_z - 0.18), wall_trim)
+
+func _add_building_box(parent: Node3D, size: Vector3, local_position: Vector3, material: Material) -> void:
+    var detail := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = size
+    detail.mesh = mesh
+    detail.position = local_position
+    detail.material_override = material
+    parent.add_child(detail)
