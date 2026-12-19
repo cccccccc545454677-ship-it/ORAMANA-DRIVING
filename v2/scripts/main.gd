@@ -194,7 +194,20 @@ func _notification(what: int) -> void:
     if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
         _save_game_progress()
 
+
+func _apply_mobile_quality_settings() -> void:
+    # Keep a bright clear daytime look while reducing costly effects on phones.
+    RenderingServer.set_default_clear_color(Color(0.45, 0.72, 0.94, 1.0))
+    if ProjectSettings.has_setting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality"):
+        RenderingServer.directional_shadow_atlas_set_size(2048, true)
+    var viewport := get_viewport()
+    if is_instance_valid(viewport):
+        viewport.msaa_3d = Viewport.MSAA_DISABLED
+        viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+        viewport.use_taa = false
+
 func _ready() -> void:
+    _apply_mobile_quality_settings()
     call_deferred("_load_game_progress")
     _build_minimap()
     _build_hud_panel()
