@@ -1044,6 +1044,91 @@ func _build_ravansar_city() -> void:
             )
             index += 1
 
+    # Additional connected streets and neighborhood access lanes.
+    _add_ravansar_road(Vector3(185.0, 0.0, -250.0), Vector3(265.0, 0.2, -305.0), 7.0, street_material)
+    _add_ravansar_road(Vector3(265.0, 0.2, -305.0), Vector3(345.0, 0.4, -265.0), 7.0, street_material)
+    _add_ravansar_road(Vector3(225.0, 0.0, -190.0), Vector3(300.0, 0.1, -155.0), 6.0, street_material)
+    _add_ravansar_road(Vector3(300.0, 0.1, -155.0), Vector3(370.0, 0.2, -205.0), 6.0, street_material)
+
+    # Sidewalk strips and curb stones along the new neighborhood roads.
+    for sidewalk_index in range(6):
+        var sidewalk := MeshInstance3D.new()
+        var sidewalk_mesh := BoxMesh.new()
+        sidewalk_mesh.size = Vector3(2.2, 0.18, 27.0)
+        sidewalk.mesh = sidewalk_mesh
+        sidewalk.position = Vector3(205.0 + float(sidewalk_index) * 28.0, 0.16, -275.0 - float(sidewalk_index) * 5.0)
+        sidewalk.rotation.y = -0.55
+        sidewalk.material_override = terrace_material
+        add_child(sidewalk)
+
+    # Small planted median and pedestrian crossing near the town center.
+    var median := MeshInstance3D.new()
+    var median_mesh := BoxMesh.new()
+    median_mesh.size = Vector3(4.0, 0.3, 22.0)
+    median.mesh = median_mesh
+    median.position = Vector3(265.0, 0.22, -305.0)
+    median.material_override = _city_material(Color(0.25, 0.43, 0.24))
+    add_child(median)
+
+    for stripe_index in range(7):
+        var crossing_stripe := MeshInstance3D.new()
+        var stripe_mesh := BoxMesh.new()
+        stripe_mesh.size = Vector3(1.0, 0.06, 7.0)
+        crossing_stripe.mesh = stripe_mesh
+        crossing_stripe.position = Vector3(245.0 + float(stripe_index) * 2.0, 0.24, -298.0)
+        crossing_stripe.material_override = _city_material(Color(0.88, 0.87, 0.80))
+        add_child(crossing_stripe)
+
+    # A town park with paths, planted beds and seating.
+    var park_base := MeshInstance3D.new()
+    var park_mesh := BoxMesh.new()
+    park_mesh.size = Vector3(30.0, 0.24, 23.0)
+    park_base.mesh = park_mesh
+    park_base.position = Vector3(320.0, 0.18, -345.0)
+    park_base.material_override = _city_material(Color(0.31, 0.39, 0.29))
+    add_child(park_base)
+
+    for park_index in range(4):
+        var planted_bed := MeshInstance3D.new()
+        var bed_mesh := BoxMesh.new()
+        bed_mesh.size = Vector3(5.0, 0.28, 4.0)
+        planted_bed.mesh = bed_mesh
+        planted_bed.position = Vector3(310.0 + float(park_index % 2) * 13.0, 0.38, -352.0 + float(park_index / 2) * 12.0)
+        planted_bed.material_override = _city_material(Color(0.22, 0.45, 0.25))
+        add_child(planted_bed)
+
+    for bench_index in range(3):
+        var park_bench := MeshInstance3D.new()
+        var bench_mesh := BoxMesh.new()
+        bench_mesh.size = Vector3(3.8, 0.38, 0.65)
+        park_bench.mesh = bench_mesh
+        park_bench.position = Vector3(308.0 + float(bench_index) * 9.0, 0.48, -333.0)
+        park_bench.material_override = _city_material(Color(0.38, 0.24, 0.14))
+        add_child(park_bench)
+
+    # Street lighting around the central commercial streets.
+    for lamp_index in range(5):
+        var lamp_base := Vector3(205.0 + float(lamp_index) * 38.0, 0.0, -260.0 - float(lamp_index) * 8.0)
+        var lamp := MeshInstance3D.new()
+        var lamp_mesh := CylinderMesh.new()
+        lamp_mesh.top_radius = 0.06
+        lamp_mesh.bottom_radius = 0.10
+        lamp_mesh.height = 4.5
+        lamp.mesh = lamp_mesh
+        lamp.position = lamp_base + Vector3(0.0, 2.25, 0.0)
+        lamp.material_override = _city_material(Color(0.22, 0.23, 0.23))
+        add_child(lamp)
+
+        var lamp_globe := MeshInstance3D.new()
+        var globe_mesh := SphereMesh.new()
+        globe_mesh.radial_segments = 6
+        globe_mesh.rings = 4
+        lamp_globe.mesh = globe_mesh
+        lamp_globe.scale = Vector3(0.24, 0.2, 0.24)
+        lamp_globe.position = lamp_base + Vector3(0.0, 4.6, 0.0)
+        lamp_globe.material_override = _city_material(Color(0.96, 0.86, 0.65))
+        add_child(lamp_globe)
+
     var town_label := Label3D.new()
     town_label.text = "روانسر"
     town_label.font_size = 68
