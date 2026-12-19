@@ -54,6 +54,9 @@ var vehicle_model_name := "پراید"
 var vehicle_health := 100.0
 var _damage_visuals: Array[MeshInstance3D] = []
 var _damage_level := 0
+var crash_cooldown := 0.0
+var last_crash_intensity := 0.0
+var collision_count := 0
 var mission_coins := 0
 var fuel_liters := 35.0
 const FUEL_CAPACITY := 45.0
@@ -208,6 +211,8 @@ func _apply_driving_physics(delta: float) -> void:
     rotation.z = lerpf(rotation.z, body_roll_visual, minf(delta * 4.0, 1.0))
 
 func _physics_process(delta: float) -> void:
+    crash_cooldown = maxf(crash_cooldown - delta, 0.0)
+    last_crash_intensity = move_toward(last_crash_intensity, 0.0, delta * 2.5)
     gear_shift_cooldown = maxf(gear_shift_cooldown - delta, 0.0)
     _update_engine_audio(delta)
     _update_tire_effects(delta)
@@ -303,9 +308,38 @@ func _physics_process(delta: float) -> void:
     velocity.x = forward.x * speed + global_transform.basis.x.x * lateral_drift_speed
     velocity.z = forward.z * speed + global_transform.basis.x.z * lateral_drift_speed
     velocity.y -= 24.0 * delta
+    var impact_velocity := velocity
     move_and_slide()
+    _process_collision_damage(impact_velocity)
     brake_lights_on = (brake_input and brake_pressure > 0.05) or handbrake_input
     _update_lights(delta)
+
+func _process_collision_damage(impact_velocity: Vector3) -> void:
+    if crash_cooldown > 0.0:
+        return
+    var strongest_impact := 0.0
+    var strongest_normal := Vector3.ZERO
+    for collision_index in range(get_slide_collision_count()):
+        var collision := get_slide_collision(collision_index)
+        if collision == null:
+            continue
+        var impact_speed := absf(impact_velocity.dot(collision.get_normal()))
+        if impact_speed > strongest_impact:
+            strongest_impact = impact_speed
+            strongest_normal = collision.get_normal()
+    if strongest_impact < 5.0:
+        return
+    collision_count += 1
+    last_crash_intensity = clampf((strongest_impact - 5.0) / 18.0, 0.0, 1.0)
+    var damage_amount := pow(maxf(strongest_impact - 4.5, 0.0), 1.35) * 0.22
+    apply_vehicle_damage(damage_amount)
+    crash_cooldown = 0.65 if strongest_impact < 12.0 else 1.1
+    # Small rebound from the collision surface; avoid launching the car.
+    if strongest_impact > 8.0 and strongest_normal.length() > 0.5:
+        velocity += strongest_normal * minf(strongest_impact * 0.12, 2.2)
+        speed *= 0.82
+    if strongest_impact > 10.0:
+        _play_effect_sound(180.0 + strongest_impact * 18.0, 0.45, 0.22, "crash")
 
 func set_drive_input(throttle: float, steering: float, braking: bool, clutch: float) -> void:
     throttle_input = clampf(throttle, 0.0, 1.0)
@@ -1119,6 +1153,9 @@ func repair_vehicle() -> bool:
 
 func apply_vehicle_damage(amount: float) -> void:
     vehicle_health = clampf(vehicle_health - maxf(amount, 0.0), 0.0, 100.0)
+    if vehicle_health <= 0.0:
+        throttle_input = 0.0
+        engine_stalled = true
     _update_damage_visuals()
 
 func _build_damage_visuals() -> void:
