@@ -306,10 +306,10 @@ func _apply_mobile_quality_settings() -> void:
     # Keep a bright clear daytime look while reducing costly effects on phones.
     RenderingServer.set_default_clear_color(Color(0.45, 0.72, 0.94, 1.0))
     if ProjectSettings.has_setting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality"):
-        RenderingServer.directional_shadow_atlas_set_size(2048, true)
+        RenderingServer.directional_shadow_atlas_set_size(1024, true)
     # Balanced shadow quality for mobile: retain crisp silhouettes without expensive AA.
     if ProjectSettings.has_setting("rendering/lights_and_shadows/directional_shadow/size"):
-        ProjectSettings.set_setting("rendering/lights_and_shadows/directional_shadow/size", 2048)
+        ProjectSettings.set_setting("rendering/lights_and_shadows/directional_shadow/size", 1024)
     var viewport := get_viewport()
     if is_instance_valid(viewport):
         viewport.msaa_3d = Viewport.MSAA_DISABLED
@@ -443,7 +443,7 @@ func _setup_daylight() -> void:
     sun.light_energy = 1.18
     sun.light_indirect_energy = 1.0
     sun.shadow_enabled = true
-    sun.directional_shadow_max_distance = 180.0
+    sun.directional_shadow_max_distance = 90.0
     sun.directional_shadow_blend_splits = true
     sun.directional_shadow_bias = 0.045
     sun.directional_shadow_normal_bias = 1.35
