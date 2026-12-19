@@ -1609,6 +1609,95 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
             rock.material_override = bank_material
             add_child(rock)
 
+    # A modest village cemetery on the outer edge of selected settlements.
+    if seed_index % 3 == 1:
+        var cemetery_center := center + Vector3(-half_span * 0.92, 0.0, half_span * 0.72)
+        var cemetery_stone := _city_material(Color(0.43, 0.41, 0.36))
+        var cemetery_ground := MeshInstance3D.new()
+        var cemetery_ground_mesh := BoxMesh.new()
+        cemetery_ground_mesh.size = Vector3(19.0, 0.18, 14.0)
+        cemetery_ground.mesh = cemetery_ground_mesh
+        cemetery_ground.position = cemetery_center + Vector3(0.0, 0.08, 0.0)
+        cemetery_ground.material_override = _city_material(Color(0.52, 0.49, 0.41))
+        add_child(cemetery_ground)
+
+        # Low stone boundary walls with a visible entrance gap.
+        for wall_data in [
+            [Vector3(19.0, 0.9, 0.55), Vector3(0.0, 0.55, -7.0)],
+            [Vector3(19.0, 0.9, 0.55), Vector3(0.0, 0.55, 7.0)],
+            [Vector3(0.55, 0.9, 14.0), Vector3(-9.5, 0.55, 0.0)],
+            [Vector3(0.55, 0.9, 5.0), Vector3(9.5, 0.55, -4.5)],
+            [Vector3(0.55, 0.9, 5.0), Vector3(9.5, 0.55, 4.5)]
+        ]:
+            var cemetery_wall := MeshInstance3D.new()
+            var cemetery_wall_mesh := BoxMesh.new()
+            cemetery_wall_mesh.size = wall_data[0]
+            cemetery_wall.mesh = cemetery_wall_mesh
+            cemetery_wall.position = cemetery_center + wall_data[1]
+            cemetery_wall.material_override = cemetery_stone
+            add_child(cemetery_wall)
+
+        # Simple upright stone markers arranged in short rows.
+        for grave_index in range(8):
+            var grave := MeshInstance3D.new()
+            var grave_mesh := BoxMesh.new()
+            grave_mesh.size = Vector3(0.72, 0.95, 0.22)
+            grave.mesh = grave_mesh
+            grave.position = cemetery_center + Vector3(
+                -5.8 + float(grave_index % 4) * 3.8,
+                0.58,
+                -3.2 + float(grave_index / 4) * 6.0
+            )
+            grave.rotation.z = -0.08
+            grave.material_override = _city_material(Color(0.68, 0.66, 0.59))
+            add_child(grave)
+
+        var cemetery_label := Label3D.new()
+        cemetery_label.text = "قبرستان"
+        cemetery_label.font_size = 22
+        cemetery_label.position = cemetery_center + Vector3(0.0, 2.2, -8.5)
+        cemetery_label.modulate = Color(0.92, 0.88, 0.78)
+        cemetery_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+        add_child(cemetery_label)
+
+    # A small open-sided public shelter beside the shared village square.
+    if seed_index % 2 == 0:
+        var shelter_center := center + Vector3(half_span * 0.55, 0.0, half_span * 0.48 + 15.0)
+        var shelter_material := _city_material(Color(0.55, 0.49, 0.38))
+        var shelter_roof := MeshInstance3D.new()
+        var shelter_roof_mesh := BoxMesh.new()
+        shelter_roof_mesh.size = Vector3(8.0, 0.35, 5.0)
+        shelter_roof.mesh = shelter_roof_mesh
+        shelter_roof.position = shelter_center + Vector3(0.0, 3.0, 0.0)
+        shelter_roof.material_override = _city_material(Color(0.39, 0.31, 0.23))
+        add_child(shelter_roof)
+
+        for post_x in [-3.5, 3.5]:
+            for post_z in [-2.0, 2.0]:
+                var shelter_post := MeshInstance3D.new()
+                var shelter_post_mesh := BoxMesh.new()
+                shelter_post_mesh.size = Vector3(0.28, 3.0, 0.28)
+                shelter_post.mesh = shelter_post_mesh
+                shelter_post.position = shelter_center + Vector3(post_x, 1.5, post_z)
+                shelter_post.material_override = shelter_material
+                add_child(shelter_post)
+
+        var shelter_bench := MeshInstance3D.new()
+        var shelter_bench_mesh := BoxMesh.new()
+        shelter_bench_mesh.size = Vector3(4.0, 0.35, 0.65)
+        shelter_bench.mesh = shelter_bench_mesh
+        shelter_bench.position = shelter_center + Vector3(0.0, 0.85, 0.0)
+        shelter_bench.material_override = _city_material(Color(0.42, 0.25, 0.14))
+        add_child(shelter_bench)
+
+        var shelter_label := Label3D.new()
+        shelter_label.text = "فضای عمومی"
+        shelter_label.font_size = 20
+        shelter_label.position = shelter_center + Vector3(0.0, 4.0, -3.2)
+        shelter_label.modulate = Color(0.96, 0.91, 0.78)
+        shelter_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+        add_child(shelter_label)
+
     var sign := Label3D.new()
     sign.text = village_name
     sign.font_size = 38 if is_town else 32
