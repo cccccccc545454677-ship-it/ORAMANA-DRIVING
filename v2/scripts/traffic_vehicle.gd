@@ -2,10 +2,12 @@ extends CharacterBody3D
 class_name OramanatTrafficCar
 
 @export var cruise_speed := 8.0
+@export var paint_color := Color(0.68, 0.12, 0.08)
 var route_points: Array[Vector3] = []
 var route_index := 0
 
 func _ready() -> void:
+    add_to_group("traffic_vehicles")
     _build_visual_vehicle()
 
 func _physics_process(delta: float) -> void:
@@ -23,16 +25,32 @@ func _physics_process(delta: float) -> void:
         var direction := offset.normalized()
         var desired_yaw := atan2(-direction.x, -direction.z)
         rotation.y = lerp_angle(rotation.y, desired_yaw, 2.2 * delta)
-        velocity.x = direction.x * cruise_speed
-        velocity.z = direction.z * cruise_speed
+        var safe_speed := _get_safe_speed(direction)
+        velocity.x = direction.x * safe_speed
+        velocity.z = direction.z * safe_speed
     else:
         velocity.x = 0.0
         velocity.z = 0.0
     velocity.y -= 24.0 * delta
     move_and_slide()
 
+func _get_safe_speed(direction: Vector3) -> float:
+    var safe_speed := cruise_speed
+    var vehicles := get_tree().get_nodes_in_group("traffic_vehicles")
+    vehicles.append_array(get_tree().get_nodes_in_group("player_vehicle"))
+    for other in vehicles:
+        if other == self or not is_instance_valid(other):
+            continue
+        var offset := other.global_position - global_position
+        var distance := offset.length()
+        if distance < 10.0 and distance > 0.1:
+            var ahead := direction.dot(offset.normalized())
+            if ahead > 0.72:
+                safe_speed = minf(safe_speed, cruise_speed * clampf((distance - 2.5) / 7.5, 0.0, 1.0))
+    return safe_speed
+
 func _build_visual_vehicle() -> void:
-    var body_material := _traffic_material(Color(0.68, 0.12, 0.08))
+    var body_material := _traffic_material(paint_color)
     var glass_material := _traffic_material(Color(0.10, 0.20, 0.25))
     var tire_material := _traffic_material(Color(0.035, 0.035, 0.035))
 
