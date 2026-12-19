@@ -1878,7 +1878,7 @@ func start_delivery_mission() -> bool:
         mission_label.text = "ماموریت: برو به " + str(destination["name"])
     return true
 
-func _process(_delta: float) -> void:
+func _process_missions(_delta: float) -> void:
     _process_race(_delta)
     if not mission_active:
         return
@@ -1985,6 +1985,7 @@ func _build_garage_building() -> void:
     garage.add_to_group("player_garage")
 
 func _process(delta: float) -> void:
+    _process_missions(delta)
     save_timer += delta
     if save_timer >= 30.0:
         save_timer = 0.0
