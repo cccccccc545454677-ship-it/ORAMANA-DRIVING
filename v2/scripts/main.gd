@@ -8,6 +8,7 @@ func _ready() -> void:
     _build_terrain_floor()
     _build_regional_roads()
     _build_javanrud_city()
+    _build_paveh_city()
     _build_mountain_scenery()
     _spawn_player_car()
     _show_main_menu()
@@ -373,5 +374,137 @@ func _make_javanrud_building(center: Vector3, dimensions: Vector3, facade: Color
         shop_label.position = Vector3(0.0, -dimensions.y * 0.5 + 5.4, -dimensions.z * 0.5 - 1.2)
         shop_label.modulate = Color(1.0, 0.94, 0.78)
         building.add_child(shop_label)
+
+    add_child(building)
+
+
+# First-pass stylized Paveh district, arranged on a steep mountain slope.
+func _build_paveh_city() -> void:
+    var street_material := _city_material(Color(0.14, 0.15, 0.16))
+    var terrace_material := _city_material(Color(0.55, 0.55, 0.50))
+    var wall_colors := [
+        Color(0.77, 0.70, 0.58), Color(0.70, 0.68, 0.59),
+        Color(0.82, 0.76, 0.65), Color(0.62, 0.66, 0.62)
+    ]
+
+    # Main winding road and two connecting slope roads near Paveh's map marker.
+    _add_paveh_road(Vector3(-180.0, 0.0, -260.0), Vector3(-265.0, 1.0, -315.0), 10.0, street_material)
+    _add_paveh_road(Vector3(-265.0, 1.0, -315.0), Vector3(-335.0, 3.0, -385.0), 9.0, street_material)
+    _add_paveh_road(Vector3(-265.0, 1.0, -315.0), Vector3(-150.0, 5.0, -370.0), 8.0, street_material)
+    _add_paveh_road(Vector3(-335.0, 3.0, -385.0), Vector3(-405.0, 6.0, -330.0), 7.0, street_material)
+    _add_paveh_road(Vector3(-150.0, 5.0, -370.0), Vector3(-85.0, 8.0, -300.0), 7.0, street_material)
+
+    # Stepped terraces make the hillside settlement read as a mountain town.
+    var terrace_points := [
+        Vector3(-300.0, 0.5, -290.0), Vector3(-235.0, 3.0, -345.0),
+        Vector3(-175.0, 6.0, -405.0), Vector3(-365.0, 4.0, -365.0),
+        Vector3(-115.0, 9.0, -330.0)
+    ]
+    for i in range(terrace_points.size()):
+        var terrace := MeshInstance3D.new()
+        var terrace_mesh := BoxMesh.new()
+        terrace_mesh.size = Vector3(44.0, 0.8, 30.0)
+        terrace.mesh = terrace_mesh
+        terrace.position = terrace_points[i] + Vector3(0.0, -0.5, 0.0)
+        terrace.material_override = terrace_material
+        add_child(terrace)
+
+    # Compact houses placed in rows at increasing elevations.
+    var building_index := 0
+    for row in range(3):
+        for col in range(4):
+            var x := -365.0 + float(col) * 55.0 + float(row) * 18.0
+            var z := -300.0 - float(row) * 55.0
+            var y := float(row) * 3.0 + float(col % 2) * 1.0
+            var dimensions := Vector3(23.0, 7.0 + float((row + col) % 2) * 2.0, 19.0)
+            _make_paveh_house(
+                Vector3(x, y, z),
+                dimensions,
+                wall_colors[building_index % wall_colors.size()],
+                building_index % 4 == 0,
+                building_index
+            )
+            building_index += 1
+
+    var town_label := Label3D.new()
+    town_label.text = "پاوه"
+    town_label.font_size = 68
+    town_label.position = Vector3(-265.0, 16.0, -270.0)
+    town_label.modulate = Color(1.0, 0.88, 0.48)
+    town_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    add_child(town_label)
+
+func _add_paveh_road(start: Vector3, finish: Vector3, width: float, material: Material) -> void:
+    var delta := finish - start
+    var road := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = Vector3(width, 0.22, delta.length())
+    road.mesh = mesh
+    road.material_override = material
+    road.position = (start + finish) * 0.5 + Vector3(0.0, -0.2, 0.0)
+    road.rotation.y = atan2(delta.x, delta.z)
+    add_child(road)
+
+    var body := StaticBody3D.new()
+    body.position = road.position
+    body.rotation = road.rotation
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = mesh.size
+    collision.shape = shape
+    body.add_child(collision)
+    add_child(body)
+
+func _make_paveh_house(center: Vector3, dimensions: Vector3, facade: Color, shop: bool, index: int) -> void:
+    var building := StaticBody3D.new()
+    building.name = "PavehShop" if shop else "PavehHouse"
+    building.position = center + Vector3(0.0, dimensions.y * 0.5, 0.0)
+
+    var body := MeshInstance3D.new()
+    var body_mesh := BoxMesh.new()
+    body_mesh.size = dimensions
+    body.mesh = body_mesh
+    body.material_override = _city_material(facade)
+    building.add_child(body)
+
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = dimensions
+    collision.shape = shape
+    building.add_child(collision)
+
+    # Flat roof and stone-colored retaining wall details.
+    var roof := MeshInstance3D.new()
+    var roof_mesh := BoxMesh.new()
+    roof_mesh.size = Vector3(dimensions.x + 0.8, 0.55, dimensions.z + 0.8)
+    roof.mesh = roof_mesh
+    roof.position = Vector3(0.0, dimensions.y * 0.5 + 0.28, 0.0)
+    roof.material_override = _city_material(Color(0.38, 0.36, 0.32))
+    building.add_child(roof)
+
+    var window_material := _city_material(Color(0.12, 0.25, 0.34))
+    for side in [-1.0, 1.0]:
+        var window := MeshInstance3D.new()
+        var window_mesh := BoxMesh.new()
+        window_mesh.size = Vector3(3.2, 1.8, 0.16)
+        window.mesh = window_mesh
+        window.position = Vector3(side * 5.5, 0.8, -dimensions.z * 0.5 - 0.1)
+        window.material_override = window_material
+        building.add_child(window)
+
+    if shop:
+        var awning := MeshInstance3D.new()
+        var awning_mesh := BoxMesh.new()
+        awning_mesh.size = Vector3(dimensions.x * 0.7, 0.65, 1.7)
+        awning.mesh = awning_mesh
+        awning.position = Vector3(0.0, -dimensions.y * 0.5 + 3.2, -dimensions.z * 0.5 - 0.9)
+        awning.material_override = _city_material(Color(0.56, 0.22, 0.15))
+        building.add_child(awning)
+        var label := Label3D.new()
+        label.text = ["بازار پاوه", "فروشگاه", "سوغات", "خدمات"][index % 4]
+        label.font_size = 22
+        label.position = Vector3(0.0, -dimensions.y * 0.5 + 4.7, -dimensions.z * 0.5 - 1.0)
+        label.modulate = Color(1.0, 0.94, 0.78)
+        building.add_child(label)
 
     add_child(building)
