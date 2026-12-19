@@ -155,6 +155,7 @@ func _make_world() -> void:
         traffic_car.position = Vector3(5.2, 0.0, traffic_z)
         _car_part(traffic_car, Vector3(0, 0.85, 0), Vector3(2.0, 0.9, 4.0), Color(0.12, 0.34, 0.72))
         _car_part(traffic_car, Vector3(0, 1.48, -0.15), Vector3(1.65, 0.55, 1.9), Color(0.18, 0.22, 0.27))
+        _decorate_traffic_car(traffic_car, Color(0.12, 0.34, 0.72))
         add_child(traffic_car)
         traffic_cars.append(traffic_car)
 
@@ -163,6 +164,7 @@ func _make_world() -> void:
         opposite_car.position = Vector3(-5.4, 0.0, traffic_z - 30.0)
         _car_part(opposite_car, Vector3(0, 0.85, 0), Vector3(2.0, 0.9, 4.0), Color(0.72, 0.18, 0.12))
         _car_part(opposite_car, Vector3(0, 1.48, -0.15), Vector3(1.65, 0.55, 1.9), Color(0.18, 0.22, 0.27))
+        _decorate_traffic_car(opposite_car, Color(0.72, 0.18, 0.12))
         add_child(opposite_car)
         traffic_cars.append(opposite_car)
 
@@ -382,11 +384,49 @@ func _make_car() -> void:
     _car_part(car, Vector3(-0.62, 0.34, 2.08), Vector3(0.42, 0.2, 0.08), Color(0.8, 0.015, 0.01))
     _car_part(car, Vector3(0.62, 0.34, 2.08), Vector3(0.42, 0.2, 0.08), Color(0.8, 0.015, 0.01))
 
+    # Extra bodywork for a more detailed compact Iranian sedan prototype.
+    _car_part(car, Vector3(0, 1.18, -0.22), Vector3(1.28, 0.12, 1.35), Color(0.12, 0.19, 0.23))
+    _car_part(car, Vector3(0, 1.18, 0.95), Vector3(1.28, 0.12, 0.62), Color(0.12, 0.19, 0.23))
+    _car_part(car, Vector3(-0.84, 0.28, -0.2), Vector3(0.08, 0.12, 1.2), Color(0.42, 0.42, 0.43))
+    _car_part(car, Vector3(0.84, 0.28, -0.2), Vector3(0.08, 0.12, 1.2), Color(0.42, 0.42, 0.43))
+    _car_part(car, Vector3(-0.5, 0.67, -1.38), Vector3(0.22, 0.07, 0.08), Color(0.16, 0.16, 0.17))
+    _car_part(car, Vector3(0.5, 0.67, -1.38), Vector3(0.22, 0.07, 0.08), Color(0.16, 0.16, 0.17))
+    _car_part(car, Vector3(0, 0.62, -2.13), Vector3(0.7, 0.12, 0.08), Color(0.08, 0.09, 0.1))
+    _car_part(car, Vector3(-0.98, 0.62, -0.72), Vector3(0.22, 0.12, 0.28), Color(0.12, 0.12, 0.13))
+    _car_part(car, Vector3(0.98, 0.62, -0.72), Vector3(0.22, 0.12, 0.28), Color(0.12, 0.12, 0.13))
+
     var shape := CollisionShape3D.new()
     var box_shape := BoxShape3D.new()
     box_shape.size = Vector3(2.0, 1.1, 4.0)
     shape.shape = box_shape
     car.add_child(shape)
+
+func _decorate_traffic_car(vehicle: Node3D, body_color: Color) -> void:
+    # Add wheels, glass, bumpers and lamps to the low-poly traffic sedans.
+    for side in [-1.0, 1.0]:
+        for axle_z in [-1.25, 1.25]:
+            var wheel := MeshInstance3D.new()
+            wheel.position = Vector3(side * 1.02, 0.42, axle_z)
+            wheel.rotation_degrees.z = 90.0
+            var wheel_mesh := CylinderMesh.new()
+            wheel_mesh.top_radius = 0.34
+            wheel_mesh.bottom_radius = 0.34
+            wheel_mesh.height = 0.18
+            wheel.mesh = wheel_mesh
+            var tire_mat := StandardMaterial3D.new()
+            tire_mat.albedo_color = Color(0.025, 0.025, 0.03)
+            wheel.material_override = tire_mat
+            vehicle.add_child(wheel)
+        _car_part(vehicle, Vector3(side * 0.84, 1.45, -0.2), Vector3(0.08, 0.38, 1.25), Color(0.08, 0.16, 0.2))
+        _car_part(vehicle, Vector3(side * 1.02, 0.9, -0.65), Vector3(0.2, 0.14, 0.28), body_color.darkened(0.12))
+    _car_part(vehicle, Vector3(0, 1.52, -1.05), Vector3(1.45, 0.38, 0.08), Color(0.12, 0.18, 0.22))
+    _car_part(vehicle, Vector3(0, 1.52, 0.82), Vector3(1.4, 0.34, 0.08), Color(0.12, 0.18, 0.22))
+    _car_part(vehicle, Vector3(0, 0.45, -2.02), Vector3(1.7, 0.2, 0.12), Color(0.16, 0.16, 0.17))
+    _car_part(vehicle, Vector3(0, 0.45, 2.02), Vector3(1.7, 0.2, 0.12), Color(0.16, 0.16, 0.17))
+    _car_part(vehicle, Vector3(-0.62, 0.88, -2.05), Vector3(0.32, 0.18, 0.08), Color(1.0, 0.9, 0.66))
+    _car_part(vehicle, Vector3(0.62, 0.88, -2.05), Vector3(0.32, 0.18, 0.08), Color(1.0, 0.9, 0.66))
+    _car_part(vehicle, Vector3(-0.62, 0.88, 2.05), Vector3(0.32, 0.18, 0.08), Color(0.78, 0.02, 0.015))
+    _car_part(vehicle, Vector3(0.62, 0.88, 2.05), Vector3(0.32, 0.18, 0.08), Color(0.78, 0.02, 0.015))
 
 func _car_part(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> void:
     var part := MeshInstance3D.new()
