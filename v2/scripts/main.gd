@@ -17,6 +17,7 @@ func _ready() -> void:
     _build_traffic_signs()
     _build_traffic_lights()
     _spawn_regional_traffic()
+    _spawn_regional_pedestrians()
     _build_mountain_scenery()
     _spawn_player_car()
     _show_main_menu()
@@ -1375,3 +1376,31 @@ func _spawn_regional_traffic() -> void:
             var traffic_colors := [Color(0.72, 0.08, 0.06), Color(0.82, 0.82, 0.78), Color(0.12, 0.16, 0.20), Color(0.12, 0.32, 0.68)]
             traffic_car.set("paint_color", traffic_colors[(route_index + car_index) % traffic_colors.size()])
             add_child(traffic_car)
+
+
+const PEDESTRIAN_SCRIPT = preload("res://scripts/pedestrian.gd")
+
+# Small pedestrian groups on illustrative sidewalks in the regional towns.
+func _spawn_regional_pedestrians() -> void:
+    var walking_routes := [
+        [Vector3(-12.0, 0.2, 18.0), Vector3(-12.0, 0.2, 34.0), Vector3(-5.0, 0.2, 34.0), Vector3(-5.0, 0.2, 18.0)],
+        [Vector3(-270.0, 0.2, -238.0), Vector3(-270.0, 0.2, -205.0), Vector3(-263.0, 0.2, -205.0), Vector3(-263.0, 0.2, -238.0)],
+        [Vector3(250.0, 0.2, 270.0), Vector3(250.0, 0.2, 305.0), Vector3(258.0, 0.2, 305.0), Vector3(258.0, 0.2, 270.0)],
+        [Vector3(-380.0, 0.2, 180.0), Vector3(-380.0, 0.2, 210.0), Vector3(-372.0, 0.2, 210.0), Vector3(-372.0, 0.2, 180.0)]
+    ]
+    var clothing_colors := [
+        Color(0.18, 0.32, 0.58),
+        Color(0.42, 0.22, 0.16),
+        Color(0.22, 0.38, 0.25),
+        Color(0.42, 0.39, 0.32)
+    ]
+    for route_index in range(walking_routes.size()):
+        for person_index in range(3):
+            var pedestrian := CharacterBody3D.new()
+            pedestrian.set_script(PEDESTRIAN_SCRIPT)
+            pedestrian.name = "RegionalPedestrian"
+            pedestrian.position = walking_routes[route_index][0] + Vector3(float(person_index) * 1.8, 0.0, float(person_index) * 1.2)
+            pedestrian.set("walk_points", walking_routes[route_index])
+            pedestrian.set("walk_speed", 1.0 + float(person_index) * 0.12)
+            pedestrian.set("clothing_color", clothing_colors[(route_index + person_index) % clothing_colors.size()])
+            add_child(pedestrian)
