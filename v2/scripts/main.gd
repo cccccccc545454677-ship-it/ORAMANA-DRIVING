@@ -69,6 +69,8 @@ var hud_speed_label: Label
 var hud_gear_label: Label
 var hud_location_label: Label
 var hud_status_label: Label
+var hud_rpm_label: Label
+var hud_rpm_bar: ProgressBar
 var hud_panel: PanelContainer
 
 func _build_hud_panel() -> void:
@@ -78,7 +80,7 @@ func _build_hud_panel() -> void:
     hud_panel = PanelContainer.new()
     hud_panel.name = "ProfessionalHUD"
     hud_panel.position = Vector2(18, 18)
-    hud_panel.size = Vector2(250, 132)
+    hud_panel.size = Vector2(250, 174)
     ui.add_child(hud_panel)
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.025, 0.035, 0.05, 0.82)
@@ -104,6 +106,17 @@ func _build_hud_panel() -> void:
     hud_gear_label = Label.new()
     hud_gear_label.text = "دنده: N"
     column.add_child(hud_gear_label)
+    hud_rpm_label = Label.new()
+    hud_rpm_label.text = "دور موتور: ۸۰۰ RPM"
+    hud_rpm_label.add_theme_font_size_override("font_size", 15)
+    column.add_child(hud_rpm_label)
+    hud_rpm_bar = ProgressBar.new()
+    hud_rpm_bar.min_value = 0.0
+    hud_rpm_bar.max_value = 6500.0
+    hud_rpm_bar.value = 800.0
+    hud_rpm_bar.show_percentage = false
+    hud_rpm_bar.custom_minimum_size = Vector2(0, 12)
+    column.add_child(hud_rpm_bar)
     hud_status_label = Label.new()
     hud_status_label.text = "آماده حرکت"
     column.add_child(hud_status_label)
@@ -115,6 +128,11 @@ func _refresh_professional_hud() -> void:
         hud_speed_label.text = "سرعت: %d km/h" % int(absf(PlayerCar.speed) * 3.6)
     if is_instance_valid(hud_gear_label):
         hud_gear_label.text = "دنده: %s" % str(PlayerCar.current_gear)
+    var current_rpm := clampf(float(PlayerCar.engine_rpm), 0.0, 6500.0)
+    if is_instance_valid(hud_rpm_label):
+        hud_rpm_label.text = "دور موتور: %d RPM" % roundi(current_rpm)
+    if is_instance_valid(hud_rpm_bar):
+        hud_rpm_bar.value = current_rpm
     if is_instance_valid(hud_status_label):
         if PlayerCar.fuel_liters <= 5.0:
             hud_status_label.text = "هشدار: بنزین کم"
