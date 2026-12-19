@@ -207,6 +207,9 @@ func _apply_mobile_quality_settings() -> void:
     RenderingServer.set_default_clear_color(Color(0.45, 0.72, 0.94, 1.0))
     if ProjectSettings.has_setting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality"):
         RenderingServer.directional_shadow_atlas_set_size(2048, true)
+    # Balanced shadow quality for mobile: retain crisp silhouettes without expensive AA.
+    if ProjectSettings.has_setting("rendering/lights_and_shadows/directional_shadow/size"):
+        ProjectSettings.set_setting("rendering/lights_and_shadows/directional_shadow/size", 2048)
     var viewport := get_viewport()
     if is_instance_valid(viewport):
         viewport.msaa_3d = Viewport.MSAA_DISABLED
@@ -271,9 +274,17 @@ func _setup_daylight() -> void:
     add_child(world)
 
     var sun := DirectionalLight3D.new()
+    sun.name = "DaylightSunWithSoftShadows"
     sun.rotation_degrees = Vector3(-48.0, -28.0, 0.0)
     sun.light_energy = 1.15
     sun.shadow_enabled = true
+    # Keep useful shadow coverage around the player without rendering the entire map.
+    sun.directional_shadow_max_distance = 180.0
+    sun.directional_shadow_blend_splits = true
+    sun.directional_shadow_bias = 0.045
+    sun.directional_shadow_normal_bias = 1.35
+    sun.shadow_bias = 0.06
+    sun.shadow_normal_bias = 1.4
     add_child(sun)
 
 func _build_regional_roads() -> void:
