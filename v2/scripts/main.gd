@@ -1288,6 +1288,58 @@ func _make_village_house(center: Vector3, dimensions: Vector3, facade: Color, se
     window.material_override = _city_material(Color(0.13, 0.27, 0.35))
     house.add_child(window)
 
+    # Traditional stepped-stone facade details inspired by Hawraman villages.
+    var stone_material := _city_material(Color(0.48, 0.45, 0.39))
+    for course in range(3):
+        var stone_band := MeshInstance3D.new()
+        var band_mesh := BoxMesh.new()
+        band_mesh.size = Vector3(dimensions.x + 0.12, 0.22, 0.16)
+        stone_band.mesh = band_mesh
+        stone_band.position = Vector3(0.0, -dimensions.y * 0.5 + 0.45 + float(course) * 0.72, -dimensions.z * 0.5 - 0.09)
+        stone_band.material_override = stone_material
+        house.add_child(stone_band)
+
+    var door := MeshInstance3D.new()
+    var door_mesh := BoxMesh.new()
+    door_mesh.size = Vector3(1.35, 2.35, 0.16)
+    door.mesh = door_mesh
+    door.position = Vector3(-dimensions.x * 0.27, -dimensions.y * 0.5 + 1.18, -dimensions.z * 0.5 - 0.11)
+    door.material_override = _city_material(Color(0.28, 0.19, 0.12))
+    house.add_child(door)
+
+    var lintel := MeshInstance3D.new()
+    var lintel_mesh := BoxMesh.new()
+    lintel_mesh.size = Vector3(1.7, 0.22, 0.24)
+    lintel.mesh = lintel_mesh
+    lintel.position = door.position + Vector3(0.0, 1.28, -0.02)
+    lintel.material_override = stone_material
+    house.add_child(lintel)
+
+    # Flat usable rooftop terrace with a low parapet wall.
+    var parapet_material := _city_material(Color(0.61, 0.57, 0.49))
+    for side in range(4):
+        var parapet := MeshInstance3D.new()
+        var parapet_mesh := BoxMesh.new()
+        if side < 2:
+            parapet_mesh.size = Vector3(dimensions.x + 0.5, 0.8, 0.22)
+            parapet.position = Vector3(0.0, dimensions.y * 0.5 + 0.84, (-1.0 if side == 0 else 1.0) * (dimensions.z * 0.5 + 0.08))
+        else:
+            parapet_mesh.size = Vector3(0.22, 0.8, dimensions.z + 0.5)
+            parapet.position = Vector3((-1.0 if side == 2 else 1.0) * (dimensions.x * 0.5 + 0.08), dimensions.y * 0.5 + 0.84, 0.0)
+        parapet.mesh = parapet_mesh
+        parapet.material_override = parapet_material
+        house.add_child(parapet)
+
+    # Short stone entrance steps.
+    for step_index in range(3):
+        var step := MeshInstance3D.new()
+        var step_mesh := BoxMesh.new()
+        step_mesh.size = Vector3(1.8, 0.18, 0.42)
+        step.mesh = step_mesh
+        step.position = door.position + Vector3(0.0, -1.05 - float(step_index) * 0.16, -0.28 - float(step_index) * 0.34)
+        step.material_override = stone_material
+        house.add_child(step)
+
     if is_shop:
         var shop_sign := Label3D.new()
         shop_sign.text = "فروشگاه"
