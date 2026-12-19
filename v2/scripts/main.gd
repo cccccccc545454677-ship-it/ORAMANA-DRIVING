@@ -1539,6 +1539,7 @@ func _build_regional_repair_shops() -> void:
 func _add_repair_garage(garage_name: String, world_position: Vector3) -> void:
     var root := Node3D.new()
     root.name = "RegionalRepairGarage"
+    root.add_to_group("repair_garages")
     root.position = world_position
 
     var wall_mat := _city_material(Color(0.66, 0.68, 0.67))
