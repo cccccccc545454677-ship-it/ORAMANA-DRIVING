@@ -269,10 +269,12 @@ func _update_nature_audio(delta: float) -> void:
 
 
 func _apply_audio_policy() -> void:
-    # No background music. Keep vehicle and environmental sound effects available.
+    # Background music is intentionally disabled for the entire game.
+    # Vehicle sounds, horns, brakes and outdoor ambience use their own audio players.
     var music_bus := AudioServer.get_bus_index("Music")
     if music_bus >= 0:
         AudioServer.set_bus_mute(music_bus, true)
+        AudioServer.set_bus_volume_db(music_bus, -80.0)
 
 func _ready() -> void:
     _apply_audio_policy()
