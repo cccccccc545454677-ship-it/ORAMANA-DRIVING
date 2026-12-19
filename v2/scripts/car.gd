@@ -134,6 +134,9 @@ func _ready() -> void:
 
 var lateral_velocity := 0.0
 var traction_factor := 1.0
+var lateral_drift_speed := 0.0
+var tire_slip_ratio := 0.0
+var drift_angle := 0.0
 var suspension_bounce := 0.0
 var previous_vertical_speed := 0.0
 
@@ -141,17 +144,26 @@ func _apply_driving_physics(delta: float) -> void:
     var forward := -global_transform.basis.z
     var right := global_transform.basis.x
     var forward_speed := velocity.dot(forward)
-    var lateral_speed := velocity.dot(right)
+    var lateral_speed := lateral_drift_speed
     var speed_ratio := clampf(absf(forward_speed) / maxf(max_speed, 1.0), 0.0, 1.0)
 
-    # Tire grip reduces sideways sliding, with a little drift at high speed.
-    var grip := lerpf(8.5, 3.8, speed_ratio)
+    # Tire grip varies with speed, steering load and rear handbrake use.
+    var grip := lerpf(10.0, 4.2, speed_ratio)
     if handbrake_input:
-        grip *= lerpf(1.0, 0.30, handbrake_amount)
-    elif abs_active:
-        grip *= 0.78
+        grip *= lerpf(1.0, 0.24, handbrake_amount)
+    if abs_active:
+        grip *= 0.82
+    var steering_load := absf(steering_input) * speed_ratio
+    var grip_limit := lerpf(1.0, 0.58, steering_load)
+    grip *= grip_limit
+    # Steering generates a small lateral force; reduced grip lets the car slide naturally.
+    var cornering_force := steering_input * absf(forward_speed) * 0.16 * (1.0 - grip_limit + 0.25)
+    lateral_speed += cornering_force * delta
     lateral_speed = move_toward(lateral_speed, 0.0, grip * delta)
-    velocity += right * (lateral_speed - velocity.dot(right))
+    lateral_drift_speed = clampf(lateral_speed, -absf(speed) * 0.48, absf(speed) * 0.48)
+    drift_angle = rad_to_deg(atan2(lateral_drift_speed, maxf(absf(forward_speed), 0.1)))
+    tire_slip_ratio = clampf(absf(lateral_drift_speed) / maxf(absf(forward_speed), 1.0), 0.0, 1.0)
+    velocity = forward * forward_speed + right * lateral_drift_speed
 
     # Steering becomes less aggressive as speed rises.
     var steering_scale := lerpf(1.0, 0.42, speed_ratio)
@@ -264,8 +276,8 @@ func _physics_process(delta: float) -> void:
     if is_instance_valid(handbrake_lever_mesh):
         handbrake_lever_mesh.rotation.x = lerpf(handbrake_lever_mesh.rotation.x, -handbrake_amount * 0.62, minf(delta * 10.0, 1.0))
     var forward := -global_transform.basis.z
-    velocity.x = forward.x * speed
-    velocity.z = forward.z * speed
+    velocity.x = forward.x * speed + global_transform.basis.x.x * lateral_drift_speed
+    velocity.z = forward.z * speed + global_transform.basis.x.z * lateral_drift_speed
     velocity.y -= 24.0 * delta
     move_and_slide()
     brake_lights_on = (brake_input and brake_pressure > 0.05) or handbrake_input
@@ -1235,7 +1247,7 @@ func play_brake_sound() -> void:
 
 func _update_tire_effects(delta: float) -> void:
     skid_sound_clock = maxf(0.0, skid_sound_clock - delta)
-    if skid_sound_clock == 0.0 and absf(speed) > 13.0 and (absf(steering_input) > 0.65 or handbrake_input):
+    if skid_sound_clock == 0.0 and absf(speed) > 8.0 and tire_slip_ratio > 0.16:
         _play_effect_sound(950.0, 0.3, 0.12, "skid")
         skid_sound_clock = 0.55
 
