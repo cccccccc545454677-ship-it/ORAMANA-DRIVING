@@ -280,6 +280,33 @@ func _make_world() -> void:
         crown.material_override = crown_mat
         add_child(crown)
 
+        # Layered foliage gives the roadside trees a fuller silhouette.
+        for leaf_index in range(3):
+            var leaf_cluster := MeshInstance3D.new()
+            var offset_x := [-0.62, 0.58, 0.0][leaf_index]
+            var offset_y := [0.18, 0.22, 0.72][leaf_index]
+            leaf_cluster.position = Vector3(tree_x + offset_x, 2.55 + offset_y, tree_z)
+            var leaf_mesh := SphereMesh.new()
+            leaf_mesh.radius = 0.72 if leaf_index < 2 else 0.82
+            leaf_mesh.height = 1.35 if leaf_index < 2 else 1.5
+            leaf_cluster.mesh = leaf_mesh
+            var leaf_material := StandardMaterial3D.new()
+            leaf_material.albedo_color = Color(0.12, 0.31 + float(leaf_index) * 0.025, 0.15)
+            leaf_cluster.material_override = leaf_material
+            add_child(leaf_cluster)
+
+        # Small shrubs and rocks along the sidewalks and park edges.
+        var shrub := MeshInstance3D.new()
+        shrub.position = Vector3(tree_x + side * 1.6, 0.48, tree_z - 3.0)
+        var shrub_mesh := SphereMesh.new()
+        shrub_mesh.radius = 0.62
+        shrub_mesh.height = 0.85
+        shrub.mesh = shrub_mesh
+        var shrub_material := StandardMaterial3D.new()
+        shrub_material.albedo_color = Color(0.18, 0.34, 0.16)
+        shrub.material_override = shrub_material
+        add_child(shrub)
+
     # A small central plaza landmark for the fictionalized Javanrud test route.
     _box("Javanrud plaza pavement", Vector3(20.0, -0.01, -82.0), Vector3(13.0, 0.16, 12.0), Color(0.57, 0.55, 0.49), true)
     _box("Javanrud plaza planter", Vector3(20.0, 0.18, -82.0), Vector3(4.0, 0.35, 4.0), Color(0.34, 0.3, 0.22), true)
