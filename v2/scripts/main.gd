@@ -1303,6 +1303,58 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
             fence.material_override = _city_material(Color(0.48, 0.44, 0.36))
             add_child(fence)
 
+        # Layered dry-stone courses and broad capstones strengthen the orchard wall.
+        for wall_side in range(4):
+            for course_index in range(2):
+                var wall_course := MeshInstance3D.new()
+                var course_mesh := BoxMesh.new()
+                if wall_side < 2:
+                    course_mesh.size = Vector3(21.8, 0.24, 0.48)
+                    wall_course.position = orchard_center + Vector3(
+                        0.0,
+                        0.48 + float(course_index) * 0.24,
+                        -8.5 if wall_side == 0 else 8.5
+                    )
+                else:
+                    course_mesh.size = Vector3(0.48, 0.24, 16.8)
+                    wall_course.position = orchard_center + Vector3(
+                        -11.0 if wall_side == 2 else 11.0,
+                        0.48 + float(course_index) * 0.24,
+                        0.0
+                    )
+                wall_course.mesh = course_mesh
+                wall_course.material_override = _city_material(Color(0.45, 0.42, 0.36) if course_index == 0 else Color(0.57, 0.53, 0.45))
+                add_child(wall_course)
+
+            var wall_cap := MeshInstance3D.new()
+            var cap_mesh := BoxMesh.new()
+            if wall_side < 2:
+                cap_mesh.size = Vector3(22.2, 0.16, 0.62)
+                wall_cap.position = orchard_center + Vector3(0.0, 0.91, -8.5 if wall_side == 0 else 8.5)
+            else:
+                cap_mesh.size = Vector3(0.62, 0.16, 17.2)
+                wall_cap.position = orchard_center + Vector3(-11.0 if wall_side == 2 else 11.0, 0.91, 0.0)
+            wall_cap.mesh = cap_mesh
+            wall_cap.material_override = _city_material(Color(0.66, 0.61, 0.52))
+            add_child(wall_cap)
+
+        # A simple timber gate leaves a visible entrance into the orchard.
+        var gate := MeshInstance3D.new()
+        var gate_mesh := BoxMesh.new()
+        gate_mesh.size = Vector3(2.4, 1.25, 0.14)
+        gate.mesh = gate_mesh
+        gate.position = orchard_center + Vector3(0.0, 0.72, 8.62)
+        gate.material_override = _city_material(Color(0.30, 0.20, 0.12))
+        add_child(gate)
+        for gate_post_x in [-1.5, 1.5]:
+            var gate_post := MeshInstance3D.new()
+            var post_mesh := BoxMesh.new()
+            post_mesh.size = Vector3(0.28, 1.55, 0.32)
+            gate_post.mesh = post_mesh
+            gate_post.position = orchard_center + Vector3(gate_post_x, 0.78, 8.65)
+            gate_post.material_override = _city_material(Color(0.43, 0.40, 0.34))
+            add_child(gate_post)
+
         var fruit_colors := [
             Color(0.72, 0.16, 0.10), # apple
             Color(0.86, 0.58, 0.16), # apricot
@@ -1369,6 +1421,29 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
             terrace_edge.position = field_center + Vector3(0.0, 0.24, -6.2 + float(terrace_index) * 6.2)
             terrace_edge.material_override = _city_material(Color(0.50, 0.40, 0.28))
             add_child(terrace_edge)
+
+        # Stone boundary walls keep the agricultural terraces distinct.
+        for boundary_side in [-1.0, 1.0]:
+            for stone_index in range(9):
+                var boundary_stone := MeshInstance3D.new()
+                var boundary_mesh := BoxMesh.new()
+                boundary_mesh.size = Vector3(0.62, 0.58, 1.95)
+                boundary_stone.mesh = boundary_mesh
+                boundary_stone.position = field_center + Vector3(
+                    boundary_side * 13.2,
+                    0.28,
+                    -8.0 + float(stone_index) * 2.0
+                )
+                boundary_stone.material_override = _city_material(Color(0.49, 0.45, 0.38) if stone_index % 2 == 0 else Color(0.59, 0.55, 0.47))
+                add_child(boundary_stone)
+
+            var boundary_cap := MeshInstance3D.new()
+            var boundary_cap_mesh := BoxMesh.new()
+            boundary_cap_mesh.size = Vector3(0.78, 0.18, 18.5)
+            boundary_cap.mesh = boundary_cap_mesh
+            boundary_cap.position = field_center + Vector3(boundary_side * 13.2, 0.66, 0.0)
+            boundary_cap.material_override = _city_material(Color(0.66, 0.61, 0.52))
+            add_child(boundary_cap)
 
         # Parallel crop rows: green seedlings alternate with golden grain rows.
         for crop_row in range(7):
