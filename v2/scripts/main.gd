@@ -23,6 +23,7 @@ func _ready() -> void:
     _build_mountain_scenery()
     _spawn_player_car()
     _setup_mission_system()
+    _setup_race_system()
     _show_main_menu()
 
 func _setup_daylight() -> void:
@@ -1661,6 +1662,7 @@ func start_delivery_mission() -> bool:
     return true
 
 func _process(_delta: float) -> void:
+    _process_race(_delta)
     if not mission_active:
         return
     var player := get_node_or_null("PlayerCar") as Node3D
@@ -1673,3 +1675,66 @@ func _process(_delta: float) -> void:
             mission_label.text = "ماموریت انجام شد! جایزه: %d سکه" % mission_reward
         if player.has_method("add_mission_reward"):
             player.add_mission_reward(mission_reward)
+
+
+var race_active := false
+var race_time := 0.0
+var race_finish_position := 0
+var race_opponent: CharacterBody3D
+var race_label: Label
+var race_ui: CanvasLayer
+var race_start_position := Vector3.ZERO
+var race_finish_position_world := Vector3(0.0, 0.0, -180.0)
+
+func _setup_race_system() -> void:
+    race_ui = CanvasLayer.new()
+    race_ui.name = "RaceUI"
+    race_label = Label.new()
+    race_label.text = "مسابقه: آماده"
+    race_label.position = Vector2(18.0, 205.0)
+    race_label.add_theme_font_size_override("font_size", 22)
+    race_label.add_theme_color_override("font_color", Color(1.0, 0.95, 0.75))
+    race_ui.add_child(race_label)
+    add_child(race_ui)
+
+func start_race_event() -> bool:
+    if race_active:
+        return false
+    var player := get_node_or_null("PlayerCar") as Node3D
+    if not is_instance_valid(player):
+        return false
+    race_start_position = player.global_position
+    race_finish_position_world = race_start_position + Vector3(0.0, 0.0, -180.0)
+    player.global_position = race_start_position
+    race_time = 0.0
+    race_active = true
+    if is_instance_valid(race_opponent):
+        race_opponent.queue_free()
+    race_opponent = CharacterBody3D.new()
+    race_opponent.set_script(TRAFFIC_VEHICLE_SCRIPT)
+    race_opponent.name = "RaceOpponent"
+    race_opponent.position = race_start_position + Vector3(3.5, 0.5, 5.0)
+    race_opponent.set("route_points", [race_opponent.position, race_finish_position_world + Vector3(3.5, 0.5, 0.0)])
+    race_opponent.set("cruise_speed", 11.0)
+    race_opponent.set("paint_color", Color(0.85, 0.12, 0.08))
+    add_child(race_opponent)
+    if is_instance_valid(race_label):
+        race_label.text = "مسابقه شروع شد! به خط پایان برو"
+    return true
+
+func _process_race(delta: float) -> void:
+    if not race_active:
+        return
+    race_time += delta
+    var player := get_node_or_null("PlayerCar") as Node3D
+    if not is_instance_valid(player):
+        race_active = false
+        return
+    var distance_left := Vector2(player.global_position.x - race_finish_position_world.x, player.global_position.z - race_finish_position_world.z).length()
+    if distance_left < 9.0:
+        race_active = false
+        var result_text := "مسابقه تمام شد! زمان: %.1f ثانیه" % race_time
+        if is_instance_valid(race_label):
+            race_label.text = result_text
+        if player.has_method("add_mission_reward"):
+            player.add_mission_reward(1000)
