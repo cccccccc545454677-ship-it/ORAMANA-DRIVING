@@ -275,6 +275,33 @@ func _make_world() -> void:
             _box("Javanrud district shopfront", Vector3(inward_x, 1.25, building_z - 7.58), Vector3(5.2, 2.2, 0.12), Color(0.16, 0.24, 0.3), false)
             _box("Javanrud district roof", Vector3(inward_x, 4.9, building_z), Vector3(10.5, 0.25, 15.5), Color(0.32, 0.3, 0.28), true)
 
+    # More detailed Javanrud-style shopfronts: awnings, display windows, doors and signs.
+    for shop_index in range(8):
+        var shop_z := -245.0 - float(shop_index) * 55.0
+        var shop_side := -1.0 if shop_index % 2 == 0 else 1.0
+        var shop_x := shop_side * 30.0
+        var shop_color := Color(0.78, 0.69, 0.55) if shop_index % 2 == 0 else Color(0.67, 0.73, 0.76)
+        _box("Javanrud shop facade", Vector3(shop_x, 2.5, shop_z), Vector3(9.0, 5.0, 12.0), shop_color, true)
+        _box("Javanrud shop glass display", Vector3(shop_x, 1.55, shop_z - 6.08), Vector3(5.2, 2.25, 0.12), Color(0.12, 0.28, 0.34), false)
+        _box("Javanrud shop entrance", Vector3(shop_x + shop_side * 3.0, 1.35, shop_z - 6.16), Vector3(1.35, 2.5, 0.16), Color(0.28, 0.19, 0.12), false)
+        _box("Javanrud shop awning", Vector3(shop_x, 2.85, shop_z - 6.45), Vector3(9.4, 0.32, 1.15), Color(0.68, 0.12, 0.08) if shop_index % 2 == 0 else Color(0.08, 0.28, 0.48), false)
+        _box("Javanrud shop signboard", Vector3(shop_x, 4.25, shop_z - 6.18), Vector3(6.4, 0.85, 0.18), Color(0.12, 0.18, 0.2), false)
+        for window_side in [-1.0, 1.0]:
+            _box("Javanrud upper window", Vector3(shop_x + window_side * 2.25, 3.75, shop_z - 6.12), Vector3(1.45, 1.15, 0.12), Color(0.18, 0.3, 0.36), false)
+
+    # Apartment blocks with balconies and repeated windows along the expanded district.
+    for block_index in range(6):
+        var block_z := -265.0 - float(block_index) * 68.0
+        var block_side := -1.0 if block_index % 2 == 0 else 1.0
+        var block_x := block_side * 48.0
+        _box("Javanrud apartment block", Vector3(block_x, 6.0, block_z), Vector3(15.0, 12.0, 18.0), Color(0.72, 0.68, 0.6), true)
+        for floor_index in range(3):
+            var window_y := 2.5 + float(floor_index) * 3.3
+            for window_index in range(3):
+                var window_x := block_x - 4.5 + float(window_index) * 4.5
+                _box("Apartment window", Vector3(window_x, window_y, block_z - 9.12), Vector3(1.55, 1.55, 0.12), Color(0.13, 0.25, 0.32), false)
+                _box("Apartment balcony rail", Vector3(window_x, window_y - 0.75, block_z - 9.55), Vector3(1.9, 0.12, 0.75), Color(0.35, 0.36, 0.36), false)
+
     # Green public spaces and trees in the expanded city area.
     for park_index in range(4):
         var park_z := -285.0 - float(park_index) * 105.0
