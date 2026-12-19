@@ -82,3 +82,10 @@
 - Profile frame time, memory, APK/AAB size, and loading time on a real Android device before changing quality settings.
 - The 400 MB target is not a quality metric by itself. Reach a larger package only through useful, licensed, optimized game content; do not add padding or duplicate files.
 - No performance or package-size result is claimed until an Android export is built and tested.
+
+
+## Audio policy
+- Background music is intentionally excluded.
+- Keep vehicle audio effects: engine, horn, braking and tire sounds.
+- Keep environmental/traffic sound effects when implemented.
+- Do not mute the global Master bus; only mute a dedicated Music bus if the project defines one.
