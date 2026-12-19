@@ -5,6 +5,7 @@ const MAP_DATA_PATH := "res://data/region_map.json"
 
 func _ready() -> void:
     _setup_daylight()
+    _build_terrain_floor()
     _build_regional_roads()
     _build_mountain_scenery()
     _spawn_player_car()
@@ -92,19 +93,49 @@ func _add_road_segment(a: Vector3, b: Vector3, width: float, road_class: String)
     if length < 0.1:
         return
 
-    var road := MeshInstance3D.new()
-    road.name = "RegionalRoad"
+    var road_body := StaticBody3D.new()
+    road_body.name = "RegionalRoadCollision"
+    road_body.position = (a + b) * 0.5 + Vector3(0.0, -0.12, 0.0)
+    road_body.rotation.y = atan2(delta.x, delta.z)
+
     var mesh := BoxMesh.new()
     mesh.size = Vector3(width, 0.28, length + 0.35)
-    road.mesh = mesh
-    road.position = (a + b) * 0.5 + Vector3(0.0, -0.12, 0.0)
-    road.rotation.y = atan2(delta.x, delta.z)
-
+    var road_mesh := MeshInstance3D.new()
+    road_mesh.name = "RoadSurface"
+    road_mesh.mesh = mesh
     var material := StandardMaterial3D.new()
     material.albedo_color = Color(0.16, 0.17, 0.18)
     material.roughness = 0.98
-    road.material_override = material
-    add_child(road)
+    road_mesh.material_override = material
+    road_body.add_child(road_mesh)
+
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = mesh.size
+    collision.shape = shape
+    road_body.add_child(collision)
+    add_child(road_body)
+
+func _build_terrain_floor() -> void:
+    var floor_body := StaticBody3D.new()
+    floor_body.name = "WorldGround"
+    var floor_mesh := MeshInstance3D.new()
+    var plane := BoxMesh.new()
+    plane.size = Vector3(1800.0, 0.5, 1800.0)
+    floor_mesh.mesh = plane
+    var ground_material := StandardMaterial3D.new()
+    ground_material.albedo_color = Color(0.30, 0.38, 0.25)
+    ground_material.roughness = 1.0
+    floor_mesh.material_override = ground_material
+    floor_body.add_child(floor_mesh)
+
+    var floor_collision := CollisionShape3D.new()
+    var floor_shape := BoxShape3D.new()
+    floor_shape.size = plane.size
+    floor_collision.shape = floor_shape
+    floor_body.add_child(floor_collision)
+    floor_body.position.y = -0.55
+    add_child(floor_body)
 
 func _build_mountain_scenery() -> void:
     var rng := RandomNumberGenerator.new()
