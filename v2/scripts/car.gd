@@ -34,6 +34,39 @@ var mission_coins := 0
 var fuel_liters := 35.0
 const FUEL_CAPACITY := 45.0
 var _fuel_warning_clock := 0.0
+
+var steering_wheel_node: Node3D
+var gear_lever_node: Node3D
+var gear_lever_home := Vector3.ZERO
+var steering_visual_angle := 0.0
+
+func _find_cabin_controls() -> void:
+    var cabin := get_node_or_null("Cabin") as Node3D
+    if not is_instance_valid(cabin):
+        return
+    steering_wheel_node = cabin.find_child("SteeringWheel", true, false) as Node3D
+    gear_lever_node = cabin.find_child("GearLever", true, false) as Node3D
+    if is_instance_valid(gear_lever_node):
+        gear_lever_home = gear_lever_node.position
+
+func _animate_cabin_controls(delta: float) -> void:
+    if is_instance_valid(steering_wheel_node):
+        var target_angle := -steering_input * 0.72
+        steering_visual_angle = lerpf(steering_visual_angle, target_angle, minf(delta * 9.0, 1.0))
+        steering_wheel_node.rotation.z = steering_visual_angle
+    if is_instance_valid(gear_lever_node):
+        var target := gear_lever_home
+        if current_gear == 0:
+            target.x -= 0.10
+        elif current_gear < 0:
+            target.z += 0.11
+        else:
+            target.x += float(current_gear - 1) * 0.035
+            target.z -= 0.08
+        if clutch_input:
+            target.y += 0.025
+        gear_lever_node.position = gear_lever_node.position.lerp(target, minf(delta * 12.0, 1.0))
+
 var engine_audio_player: AudioStreamPlayer3D
 var engine_audio_generator: AudioStreamGeneratorPlayback
 var engine_audio_phase := 0.0
@@ -52,6 +85,7 @@ const GEAR_LIMITS := [0.0, 12.0, 22.0, 32.0, 42.0, 52.0]
 func _ready() -> void:
     _build_car_body()
     _build_detailed_cabin()
+    _find_cabin_controls()
     _setup_engine_audio()
     _setup_effect_audio()
     floor_snap_length = 0.35
@@ -59,6 +93,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
     _update_engine_audio(delta)
     _update_tire_effects(delta)
+    _animate_cabin_controls(delta)
     var clutch_engaged := clutch_input > 0.5
     var gear_limit := 0.0
     if gear > 0:
