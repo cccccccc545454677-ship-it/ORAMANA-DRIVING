@@ -7,31 +7,643 @@
     "sky": "blue"
   },
   "settlements": [
-    {"id":"javanrud","name":"جوانرود","type":"city","position":[0,0,0]},
-    {"id":"paveh","name":"پاوه","type":"city","position":[-180,0,-260]},
-    {"id":"ravansar","name":"روانسر","type":"city","position":[260,0,260]},
-    {"id":"salas","name":"ثلاث باباجانی","type":"city","position":[-300,0,160]},
-    {"id":"nowsud","name":"نوسود","type":"town","position":[-330,0,-390]},
-    {"id":"shaykh_salleh","name":"شیخ‌صله","type":"town","position":[-510,0,90]},
-    {"id":"byara","name":"بیاره","type":"village","position":[-440,0,-520]},
-    {"id":"zhevar","name":"ژاورود","type":"village","position":[-70,0,-430]},
-    {"id":"nowdesheh","name":"نودشه","type":"town","position":[-270,0,-560]},
-    {"id":"shahu","name":"شاهو","type":"town","position":[90,0,-170]},
-    {"id":"khanaghah","name":"خانقاه","type":"village","position":[-130,0,-320]},
-    {"id":"darayan","name":"داریان","type":"village","position":[-230,0,-180]}
+    {
+      "id": "javanrud",
+      "name": "جوانرود",
+      "type": "city",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "paveh",
+      "name": "پاوه",
+      "type": "city",
+      "position": [
+        -180,
+        0,
+        -260
+      ]
+    },
+    {
+      "id": "ravansar",
+      "name": "روانسر",
+      "type": "city",
+      "position": [
+        260,
+        0,
+        260
+      ]
+    },
+    {
+      "id": "salas",
+      "name": "ثلاث باباجانی",
+      "type": "city",
+      "position": [
+        -300,
+        0,
+        160
+      ]
+    },
+    {
+      "id": "nowsud",
+      "name": "نوسود",
+      "type": "town",
+      "position": [
+        -330,
+        0,
+        -390
+      ]
+    },
+    {
+      "id": "shaykh_salleh",
+      "name": "شیخ‌صله",
+      "type": "town",
+      "position": [
+        -510,
+        0,
+        90
+      ]
+    },
+    {
+      "id": "byara",
+      "name": "بیاره",
+      "type": "village",
+      "position": [
+        -440,
+        0,
+        -520
+      ]
+    },
+    {
+      "id": "zhevar",
+      "name": "ژاورود",
+      "type": "village",
+      "position": [
+        -70,
+        0,
+        -430
+      ]
+    },
+    {
+      "id": "nowdesheh",
+      "name": "نودشه",
+      "type": "town",
+      "position": [
+        -270,
+        0,
+        -560
+      ]
+    },
+    {
+      "id": "shahu",
+      "name": "شاهو",
+      "type": "town",
+      "position": [
+        90,
+        0,
+        -170
+      ]
+    },
+    {
+      "id": "khanaghah",
+      "name": "خانقاه",
+      "type": "village",
+      "position": [
+        -130,
+        0,
+        -320
+      ]
+    },
+    {
+      "id": "darayan",
+      "name": "داریان",
+      "type": "village",
+      "position": [
+        -230,
+        0,
+        -180
+      ]
+    },
+    {
+      "id": "javanrud_village_01",
+      "name": "بیاشوش",
+      "type": "village",
+      "position": [
+        430,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "javanrud_village_02",
+      "name": "شروینه",
+      "type": "village",
+      "position": [
+        -387,
+        0,
+        355
+      ]
+    },
+    {
+      "id": "javanrud_village_03",
+      "name": "سفیدبرگ",
+      "type": "village",
+      "position": [
+        54,
+        0,
+        -618
+      ]
+    },
+    {
+      "id": "javanrud_village_04",
+      "name": "سرابس",
+      "type": "village",
+      "position": [
+        435,
+        0,
+        567
+      ]
+    },
+    {
+      "id": "javanrud_village_05",
+      "name": "بیوند سفلی",
+      "type": "village",
+      "position": [
+        -423,
+        0,
+        -75
+      ]
+    },
+    {
+      "id": "javanrud_village_06",
+      "name": "بیوله",
+      "type": "village",
+      "position": [
+        443,
+        0,
+        -282
+      ]
+    },
+    {
+      "id": "javanrud_village_07",
+      "name": "یاری",
+      "type": "village",
+      "position": [
+        -161,
+        0,
+        599
+      ]
+    },
+    {
+      "id": "javanrud_village_08",
+      "name": "سراب برده زنجیر علیا",
+      "type": "village",
+      "position": [
+        -330,
+        0,
+        -635
+      ]
+    },
+    {
+      "id": "javanrud_village_09",
+      "name": "دهتوت سفلی",
+      "type": "village",
+      "position": [
+        404,
+        0,
+        148
+      ]
+    },
+    {
+      "id": "javanrud_village_10",
+      "name": "سررود علیا",
+      "type": "village",
+      "position": [
+        -485,
+        0,
+        200
+      ]
+    },
+    {
+      "id": "javanrud_village_11",
+      "name": "بانی میران",
+      "type": "village",
+      "position": [
+        263,
+        0,
+        -562
+      ]
+    },
+    {
+      "id": "javanrud_village_12",
+      "name": "بانی گلان",
+      "type": "village",
+      "position": [
+        214,
+        0,
+        682
+      ]
+    },
+    {
+      "id": "javanrud_village_13",
+      "name": "بانی گمکان",
+      "type": "village",
+      "position": [
+        -372,
+        0,
+        -216
+      ]
+    },
+    {
+      "id": "javanrud_village_14",
+      "name": "برده رش سفلی",
+      "type": "village",
+      "position": [
+        513,
+        0,
+        -113
+      ]
+    },
+    {
+      "id": "javanrud_village_15",
+      "name": "برده رش علیا",
+      "type": "village",
+      "position": [
+        -357,
+        0,
+        507
+      ]
+    },
+    {
+      "id": "javanrud_village_16",
+      "name": "بوزی",
+      "type": "village",
+      "position": [
+        -92,
+        0,
+        -709
+      ]
+    },
+    {
+      "id": "javanrud_village_17",
+      "name": "تازه‌آباد لاباغ",
+      "type": "village",
+      "position": [
+        329,
+        0,
+        277
+      ]
+    },
+    {
+      "id": "javanrud_village_18",
+      "name": "تازه‌آباد بانی عزیزی",
+      "type": "village",
+      "position": [
+        -525,
+        0,
+        22
+      ]
+    },
+    {
+      "id": "javanrud_village_19",
+      "name": "تازه‌آباد میرکی",
+      "type": "village",
+      "position": [
+        439,
+        0,
+        -437
+      ]
+    },
+    {
+      "id": "javanrud_village_20",
+      "name": "حسین‌آباد تخته",
+      "type": "village",
+      "position": [
+        -33,
+        0,
+        714
+      ]
+    },
+    {
+      "id": "javanrud_village_21",
+      "name": "خیل فیات کی‌کن",
+      "type": "village",
+      "position": [
+        -276,
+        0,
+        -330
+      ]
+    },
+    {
+      "id": "javanrud_village_22",
+      "name": "ده خلیفه",
+      "type": "village",
+      "position": [
+        520,
+        0,
+        70
+      ]
+    },
+    {
+      "id": "javanrud_village_23",
+      "name": "زیلان",
+      "type": "village",
+      "position": [
+        -509,
+        0,
+        354
+      ]
+    },
+    {
+      "id": "javanrud_village_24",
+      "name": "سرآب برده زنجیر سفلی",
+      "type": "village",
+      "position": [
+        157,
+        0,
+        -698
+      ]
+    },
+    {
+      "id": "javanrud_village_25",
+      "name": "سول‌آباد",
+      "type": "village",
+      "position": [
+        214,
+        0,
+        373
+      ]
+    },
+    {
+      "id": "javanrud_village_26",
+      "name": "سیاران نهرآب",
+      "type": "village",
+      "position": [
+        -500,
+        0,
+        -160
+      ]
+    },
+    {
+      "id": "javanrud_village_27",
+      "name": "شورواش سفلی",
+      "type": "village",
+      "position": [
+        563,
+        0,
+        -260
+      ]
+    },
+    {
+      "id": "javanrud_village_28",
+      "name": "شورواش علیا",
+      "type": "village",
+      "position": [
+        -276,
+        0,
+        660
+      ]
+    },
+    {
+      "id": "javanrud_village_29",
+      "name": "فولادی سفلی",
+      "type": "village",
+      "position": [
+        -146,
+        0,
+        -405
+      ]
+    },
+    {
+      "id": "javanrud_village_30",
+      "name": "فولادی علیا",
+      "type": "village",
+      "position": [
+        465,
+        0,
+        244
+      ]
+    },
+    {
+      "id": "javanrud_village_31",
+      "name": "قلانگه",
+      "type": "village",
+      "position": [
+        -600,
+        0,
+        158
+      ]
+    },
+    {
+      "id": "javanrud_village_32",
+      "name": "نهرآب ده‌رش",
+      "type": "village",
+      "position": [
+        387,
+        0,
+        -601
+      ]
+    },
+    {
+      "id": "javanrud_village_33",
+      "name": "چشمه‌میران",
+      "type": "village",
+      "position": [
+        73,
+        0,
+        424
+      ]
+    },
+    {
+      "id": "javanrud_village_34",
+      "name": "صفی‌آباد",
+      "type": "village",
+      "position": [
+        -415,
+        0,
+        -321
+      ]
+    },
+    {
+      "id": "javanrud_village_35",
+      "name": "قلعه‌جه",
+      "type": "village",
+      "position": [
+        618,
+        0,
+        -51
+      ]
+    },
+    {
+      "id": "javanrud_village_36",
+      "name": "دولتا",
+      "type": "village",
+      "position": [
+        -486,
+        0,
+        525
+      ]
+    },
+    {
+      "id": "javanrud_village_37",
+      "name": "قلاجی",
+      "type": "village",
+      "position": [
+        2,
+        0,
+        -430
+      ]
+    },
+    {
+      "id": "javanrud_village_38",
+      "name": "مل‌رش",
+      "type": "village",
+      "position": [
+        353,
+        0,
+        389
+      ]
+    },
+    {
+      "id": "javanrud_village_39",
+      "name": "داره‌رش",
+      "type": "village",
+      "position": [
+        -617,
+        0,
+        -57
+      ]
+    },
+    {
+      "id": "javanrud_village_40",
+      "name": "لاش‌باخان",
+      "type": "village",
+      "position": [
+        570,
+        0,
+        -432
+      ]
+    },
+    {
+      "id": "javanrud_village_41",
+      "name": "کلاش‌لولم",
+      "type": "village",
+      "position": [
+        -77,
+        0,
+        423
+      ]
+    },
+    {
+      "id": "javanrud_village_42",
+      "name": "کلاش‌هوش",
+      "type": "village",
+      "position": [
+        -280,
+        0,
+        -444
+      ]
+    },
+    {
+      "id": "javanrud_village_43",
+      "name": "بانیلوان",
+      "type": "village",
+      "position": [
+        598,
+        0,
+        164
+      ]
+    },
+    {
+      "id": "javanrud_village_44",
+      "name": "مرتا",
+      "type": "village",
+      "position": [
+        -636,
+        0,
+        326
+      ]
+    },
+    {
+      "id": "javanrud_village_45",
+      "name": "مزران",
+      "type": "village",
+      "position": [
+        149,
+        0,
+        -403
+      ]
+    },
+    {
+      "id": "javanrud_village_46",
+      "name": "زیران",
+      "type": "village",
+      "position": [
+        198,
+        0,
+        486
+      ]
+    }
   ],
   "roads": [
-    {"from":"javanrud","to":"paveh","class":"mountain"},
-    {"from":"javanrud","to":"ravansar","class":"main"},
-    {"from":"javanrud","to":"salas","class":"mountain"},
-    {"from":"paveh","to":"nowsud","class":"mountain"},
-    {"from":"nowsud","to":"byara","class":"local"},
-    {"from":"paveh","to":"nowdesheh","class":"mountain"},
-    {"from":"paveh","to":"zhevar","class":"local"},
-    {"from":"paveh","to":"khanaghah","class":"local"},
-    {"from":"paveh","to":"darayan","class":"local"},
-    {"from":"javanrud","to":"shahu","class":"mountain"},
-    {"from":"salas","to":"shaykh_salleh","class":"local"}
+    {
+      "from": "javanrud",
+      "to": "paveh",
+      "class": "mountain"
+    },
+    {
+      "from": "javanrud",
+      "to": "ravansar",
+      "class": "main"
+    },
+    {
+      "from": "javanrud",
+      "to": "salas",
+      "class": "mountain"
+    },
+    {
+      "from": "paveh",
+      "to": "nowsud",
+      "class": "mountain"
+    },
+    {
+      "from": "nowsud",
+      "to": "byara",
+      "class": "local"
+    },
+    {
+      "from": "paveh",
+      "to": "nowdesheh",
+      "class": "mountain"
+    },
+    {
+      "from": "paveh",
+      "to": "zhevar",
+      "class": "local"
+    },
+    {
+      "from": "paveh",
+      "to": "khanaghah",
+      "class": "local"
+    },
+    {
+      "from": "paveh",
+      "to": "darayan",
+      "class": "local"
+    },
+    {
+      "from": "javanrud",
+      "to": "shahu",
+      "class": "mountain"
+    },
+    {
+      "from": "salas",
+      "to": "shaykh_salleh",
+      "class": "local"
+    }
   ],
   "notes": "Initial expandable regional layout. Coordinates and village coverage are placeholders, not surveyed geographic data; add verified settlements and road geometry in later stages."
 }
