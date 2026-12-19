@@ -417,7 +417,6 @@ func _setup_daylight() -> void:
     sky_material.ground_bottom_color = Color(0.27, 0.31, 0.25)
     sky_material.ground_horizon_color = Color(0.58, 0.70, 0.57)
     sky_material.ground_curve = 0.12
-    sky_material.energy_multiplier = 1.0
     sky_material.use_debanding = true
     sky.sky_material = sky_material
     sky.radiance_size = Sky.RADIANCE_SIZE_256
@@ -807,9 +806,9 @@ func _add_realistic_city_alley(start_point: Vector3, end_point: Vector3, width: 
         road_mesh.size = Vector3(width, 0.16, maxf(0.5, a.distance_to(b) + 0.25))
         segment.mesh = road_mesh
         segment.position = midpoint + Vector3(0.0, 0.08, 0.0)
-        segment.look_at(Vector3(b.x, midpoint.y, b.z), Vector3.UP)
         segment.material_override = surface_material
         add_child(segment)
+        segment.look_at(Vector3(b.x, midpoint.y, b.z), Vector3.UP)
         _add_stone_paving_joints(segment, width, a.distance_to(b))
 
         var body := StaticBody3D.new()
@@ -830,9 +829,9 @@ func _add_realistic_city_alley(start_point: Vector3, end_point: Vector3, width: 
         curb_mesh.size = Vector3(0.22, 0.28, distance)
         curb.mesh = curb_mesh
         curb.position = (start_point + end_point) * 0.5 + side * side_sign * (width * 0.5 + 0.16) + Vector3(0.0, 0.14, 0.0)
-        curb.look_at(Vector3(end_point.x, curb.position.y, end_point.z), Vector3.UP)
         curb.material_override = _city_material(Color(0.48, 0.47, 0.42))
         add_child(curb)
+        curb.look_at(Vector3(end_point.x, curb.position.y, end_point.z), Vector3.UP)
 
 
 func _add_tree_canopy_layers(parent: Node3D, tree_position: Vector3, canopy_scale: Vector3, variant: int = 0) -> void:
@@ -2791,9 +2790,9 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
             stream_mesh.size = Vector3(2.6, 0.10, direction.length() + 0.25)
             stream_piece.mesh = stream_mesh
             stream_piece.position = mid
-            stream_piece.look_at(a, Vector3.UP)
             stream_piece.material_override = water_material
             add_child(stream_piece)
+            stream_piece.look_at(a, Vector3.UP)
 
             # Natural banks on both sides of the stream.
             for bank_side in [-1.0, 1.0]:
@@ -2802,9 +2801,9 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
                 bank_mesh.size = Vector3(0.55, 0.42, direction.length() + 0.35)
                 bank.mesh = bank_mesh
                 bank.position = mid + Vector3(bank_side * 1.55, 0.12, 0.0)
-                bank.look_at(a, Vector3.UP)
                 bank.material_override = bank_material
                 add_child(bank)
+                bank.look_at(a, Vector3.UP)
 
         # A small spring pool at the upper end of the stream.
         var spring := MeshInstance3D.new()
