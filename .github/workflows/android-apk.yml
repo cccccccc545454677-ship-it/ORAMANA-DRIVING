@@ -36,6 +36,11 @@ jobs:
             cp -a /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/
           fi
 
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.1.0"
+
       - name: Import and validate project
         run: |
           godot --headless --editor --path v2 --quit
