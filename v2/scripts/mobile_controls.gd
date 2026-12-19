@@ -19,6 +19,7 @@ func _ready() -> void:
     _make_button("راهنما چپ", Vector2(-218, -300), Vector2(96, 62), "left_signal")
     _make_button("راهنما راست", Vector2(-326, -300), Vector2(96, 62), "right_signal")
     _make_button("سوخت‌گیری", Vector2(-326, -380), Vector2(96, 62), "refuel")
+    _make_button("تعمیر خودرو", Vector2(-218, -380), Vector2(96, 62), "repair")
 
 func _process(_delta: float) -> void:
     if is_instance_valid(car):
@@ -67,6 +68,8 @@ func _press(action: String) -> void:
                 else: car.set_signal("right")
         "refuel":
             if is_instance_valid(car): car.try_refuel()
+        "repair":
+            if is_instance_valid(car): car.repair_vehicle()
 
 func _release(action: String) -> void:
     match action:
