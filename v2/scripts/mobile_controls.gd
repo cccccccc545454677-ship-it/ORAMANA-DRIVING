@@ -4,17 +4,20 @@ var car: OramanatCar
 var throttle := 0.0
 var steering := 0.0
 var braking := false
+var clutch := 0.0
 
 func _ready() -> void:
-    _make_button("چپ", Vector2(24, -120), Vector2(92, 82), "left")
-    _make_button("راست", Vector2(126, -120), Vector2(92, 82), "right")
-    _make_button("گاز", Vector2(-126, -120), Vector2(102, 82), "gas")
-    _make_button("ترمز", Vector2(-246, -120), Vector2(102, 82), "brake")
-    _make_button("دنده عقب", Vector2(-126, -220), Vector2(102, 72), "reverse")
+    _make_button("چپ", Vector2(24, -120), Vector2(86, 76), "left")
+    _make_button("راست", Vector2(118, -120), Vector2(86, 76), "right")
+    _make_button("گاز", Vector2(-110, -120), Vector2(96, 76), "gas")
+    _make_button("ترمز", Vector2(-218, -120), Vector2(96, 76), "brake")
+    _make_button("کلاچ", Vector2(-326, -120), Vector2(96, 76), "clutch")
+    _make_button("دنده +", Vector2(-110, -210), Vector2(96, 68), "up")
+    _make_button("دنده -", Vector2(-218, -210), Vector2(96, 68), "down")
 
 func _process(_delta: float) -> void:
     if is_instance_valid(car):
-        car.set_drive_input(throttle, steering, braking)
+        car.set_drive_input(throttle, steering, braking, clutch)
 
 func _make_button(label_text: String, offset: Vector2, size: Vector2, action: String) -> void:
     var button := Button.new()
@@ -29,7 +32,7 @@ func _make_button(label_text: String, offset: Vector2, size: Vector2, action: St
     button.offset_right = offset.x + size.x
     button.offset_top = offset.y
     button.offset_bottom = offset.y + size.y
-    button.add_theme_font_size_override("font_size", 22)
+    button.add_theme_font_size_override("font_size", 20)
     add_child(button)
     button.button_down.connect(_press.bind(action))
     button.button_up.connect(_release.bind(action))
@@ -39,8 +42,12 @@ func _press(action: String) -> void:
         "left": steering = -1.0
         "right": steering = 1.0
         "gas": throttle = 1.0
-        "reverse": throttle = -1.0
         "brake": braking = true
+        "clutch": clutch = 1.0
+        "up":
+            if is_instance_valid(car): car.shift_up()
+        "down":
+            if is_instance_valid(car): car.shift_down()
 
 func _release(action: String) -> void:
     match action:
@@ -48,7 +55,9 @@ func _release(action: String) -> void:
             if steering < 0.0: steering = 0.0
         "right":
             if steering > 0.0: steering = 0.0
-        "gas", "reverse":
+        "gas":
             throttle = 0.0
         "brake":
             braking = false
+        "clutch":
+            clutch = 0.0
