@@ -59,38 +59,63 @@ func _make_base(title_text: String) -> VBoxContainer:
     root_control = Control.new()
     root_control.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     add_child(root_control)
+
     var shade := ColorRect.new()
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    shade.color = Color(0.025, 0.045, 0.065, 0.90)
+    shade.color = Color(0.018, 0.035, 0.055, 0.94)
+    shade.mouse_filter = Control.MOUSE_FILTER_STOP
     root_control.add_child(shade)
+
+    var viewport_size := get_viewport().get_visible_rect().size
+    var side_margin := clampf(viewport_size.x * 0.045, 10.0, 24.0)
     var scroll := ScrollContainer.new()
-    scroll.set_anchors_preset(Control.PRESET_CENTER)
-    scroll.position = Vector2(-175, -280)
-    scroll.size = Vector2(350, 560)
+    scroll.name = "MenuScroll"
+    scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    scroll.offset_left = side_margin
+    scroll.offset_top = 12.0
+    scroll.offset_right = -side_margin
+    scroll.offset_bottom = -12.0
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     root_control.add_child(scroll)
+
+    var content := VBoxContainer.new()
+    content.custom_minimum_size = Vector2(maxf(280.0, viewport_size.x - side_margin * 2.0), 0.0)
+    content.add_theme_constant_override("separation", 0)
+    scroll.add_child(content)
+
     var panel := PanelContainer.new()
-    panel.custom_minimum_size = Vector2(330, 0)
-    scroll.add_child(panel)
+    panel.name = "MenuPanel"
+    panel.custom_minimum_size = Vector2(minf(520.0, maxf(280.0, viewport_size.x - side_margin * 2.0)), 0.0)
+    content.add_child(panel)
     var style := StyleBoxFlat.new()
-    style.bg_color = Color(0.07, 0.10, 0.13, 0.99)
-    style.set_corner_radius_all(18)
+    style.bg_color = Color(0.055, 0.085, 0.115, 0.99)
+    style.set_corner_radius_all(20)
     style.set_border_width_all(2)
-    style.border_color = Color(0.85, 0.58, 0.18)
+    style.border_color = Color(0.25, 0.62, 0.82)
+    style.content_margin_left = 18
+    style.content_margin_right = 18
+    style.content_margin_top = 18
+    style.content_margin_bottom = 18
     panel.add_theme_stylebox_override("panel", style)
+
     var layout := VBoxContainer.new()
     layout.add_theme_constant_override("separation", 13)
     panel.add_child(layout)
     var title := Label.new()
     title.text = title_text
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_font_size_override("font_size", 25)
-    title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.32))
+    title.add_theme_font_size_override("font_size", 26)
+    title.add_theme_color_override("font_color", Color(0.48, 0.82, 0.98))
     layout.add_child(title)
+
+    var divider := HSeparator.new()
+    layout.add_child(divider)
     return layout
 
 func _build_menu() -> void:
     var layout := _make_base("رانندگی اورامانات")
-    _add_label(layout, "جاده‌های کوهستانی • تجربه رانندگی")
+    _add_label(layout, "جاده‌های جوانرود و اورامانات")
+    _add_label(layout, "هوای آفتابی • رانندگی آزاد • بدون موسیقی")
     _add_label(layout, "موجودی: " + str(coins) + " سکه")
     _add_button(layout, "شروع رانندگی", _start_game, true)
     _add_button(layout, "پارکینگ و انتخاب خودرو", _show_parking)
@@ -364,7 +389,6 @@ func _load_settings() -> void:
     var config := ConfigFile.new()
     if config.load(SAVE_PATH) == OK:
         coins = int(config.get_value("player", "coins", coins))
-        coins = int(config.get_value("player", "coins", coins))
         owned_vehicles = config.get_value("player", "owned_vehicles", owned_vehicles)
         upgrades = config.get_value("player", "upgrades", upgrades)
         selected_vehicle = str(config.get_value("player", "vehicle", selected_vehicle))
@@ -393,6 +417,7 @@ func _add_button(parent: VBoxContainer, caption: String, callback: Callable, pri
 
 func _start_game() -> void:
     _apply_vehicle_to_player()
+    _save_settings()
     queue_free()
 
 func _exit_game() -> void:
