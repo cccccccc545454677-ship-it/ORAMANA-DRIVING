@@ -1,0 +1,11 @@
+config_version=5
+
+[application]
+config/name="Ranandegi Oramanat"
+run/main_scene="res://scenes/main.tscn"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.45, 0.7, 0.95, 1)
