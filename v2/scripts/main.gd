@@ -10,6 +10,7 @@ func _ready() -> void:
     _build_javanrud_city()
     _build_paveh_city()
     _build_ravansar_city()
+    _build_salas_city()
     _build_mountain_scenery()
     _spawn_player_car()
     _show_main_menu()
@@ -646,6 +647,135 @@ func _make_ravansar_building(center: Vector3, dimensions: Vector3, facade: Color
         label.text = ["بازار", "سوپرمارکت", "فروشگاه", "خدمات شهری"][index % 4]
         label.font_size = 22
         label.position = Vector3(0.0, -dimensions.y * 0.5 + 4.9, -dimensions.z * 0.5 - 1.0)
+        label.modulate = Color(1.0, 0.94, 0.78)
+        building.add_child(label)
+
+    add_child(building)
+
+
+# First-pass stylized Salas-e Babajani town district with hillside edges.
+func _build_salas_city() -> void:
+    var road_material := _city_material(Color(0.14, 0.15, 0.16))
+    var sidewalk_material := _city_material(Color(0.58, 0.57, 0.52))
+    var wall_colors := [
+        Color(0.76, 0.68, 0.57), Color(0.70, 0.67, 0.59),
+        Color(0.81, 0.75, 0.64), Color(0.64, 0.68, 0.63)
+    ]
+
+    # Road network centered around the Salas settlement marker.
+    _add_salas_road(Vector3(-300.0, -0.15, 160.0), Vector3(-300.0, -0.15, 20.0), 10.0, road_material)
+    _add_salas_road(Vector3(-300.0, -0.15, 160.0), Vector3(-300.0, -0.15, 300.0), 10.0, road_material)
+    _add_salas_road(Vector3(-430.0, -0.15, 160.0), Vector3(-170.0, -0.15, 160.0), 9.0, road_material)
+    _add_salas_road(Vector3(-410.0, -0.15, 70.0), Vector3(-190.0, -0.15, 70.0), 7.0, road_material)
+    _add_salas_road(Vector3(-410.0, -0.15, 245.0), Vector3(-190.0, -0.15, 245.0), 7.0, road_material)
+
+    for x in [-307.0, -293.0]:
+        _add_city_strip(Vector3(x, 0.0, 20.0), Vector3(x, 0.0, 300.0), 1.4, sidewalk_material)
+    for z in [153.0, 167.0]:
+        _add_city_strip(Vector3(-430.0, 0.0, z), Vector3(-170.0, 0.0, z), 1.4, sidewalk_material)
+
+    # Gentle raised ground shelves at the edge of town.
+    for i in range(5):
+        var ridge := MeshInstance3D.new()
+        var ridge_mesh := SphereMesh.new()
+        ridge_mesh.radial_segments = 8
+        ridge_mesh.rings = 4
+        ridge.mesh = ridge_mesh
+        ridge.scale = Vector3(30.0 + float(i % 2) * 8.0, 9.0, 22.0)
+        ridge.position = Vector3(-455.0 + float(i) * 65.0, 5.0, 5.0 + float(i % 2) * 260.0)
+        ridge.material_override = _city_material(Color(0.37, 0.40, 0.34))
+        add_child(ridge)
+
+    var index := 0
+    for z in [35.0, 105.0, 220.0, 285.0]:
+        for x in [-395.0, -345.0, -245.0, -195.0]:
+            var shop := index % 4 == 0
+            var height := 7.0 + float(index % 3) * 1.5
+            _make_salas_building(
+                Vector3(x, 0.0, z),
+                Vector3(24.0, height, 21.0),
+                wall_colors[index % wall_colors.size()],
+                shop,
+                index
+            )
+            index += 1
+
+    var town_label := Label3D.new()
+    town_label.text = "ثلاث باباجانی"
+    town_label.font_size = 60
+    town_label.position = Vector3(-300.0, 12.0, 125.0)
+    town_label.modulate = Color(1.0, 0.88, 0.48)
+    town_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    add_child(town_label)
+
+func _add_salas_road(start: Vector3, finish: Vector3, width: float, material: Material) -> void:
+    var delta := finish - start
+    var road := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = Vector3(width, 0.2, delta.length()) if absf(delta.z) > absf(delta.x) else Vector3(delta.length(), 0.2, width)
+    road.mesh = mesh
+    road.material_override = material
+    road.position = (start + finish) * 0.5
+    road.rotation.y = atan2(delta.x, delta.z)
+    add_child(road)
+
+    var body := StaticBody3D.new()
+    body.position = road.position
+    body.rotation = road.rotation
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = mesh.size
+    collision.shape = shape
+    body.add_child(collision)
+    add_child(body)
+
+func _make_salas_building(center: Vector3, dimensions: Vector3, facade: Color, shop: bool, index: int) -> void:
+    var building := StaticBody3D.new()
+    building.name = "SalasShop" if shop else "SalasHouse"
+    building.position = center + Vector3(0.0, dimensions.y * 0.5, 0.0)
+
+    var body := MeshInstance3D.new()
+    var body_mesh := BoxMesh.new()
+    body_mesh.size = dimensions
+    body.mesh = body_mesh
+    body.material_override = _city_material(facade)
+    building.add_child(body)
+
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = dimensions
+    collision.shape = shape
+    building.add_child(collision)
+
+    var roof := MeshInstance3D.new()
+    var roof_mesh := BoxMesh.new()
+    roof_mesh.size = Vector3(dimensions.x + 0.8, 0.55, dimensions.z + 0.8)
+    roof.mesh = roof_mesh
+    roof.position = Vector3(0.0, dimensions.y * 0.5 + 0.28, 0.0)
+    roof.material_override = _city_material(Color(0.38, 0.34, 0.29))
+    building.add_child(roof)
+
+    var glass := _city_material(Color(0.13, 0.27, 0.35))
+    var window := MeshInstance3D.new()
+    var window_mesh := BoxMesh.new()
+    window_mesh.size = Vector3(3.8, 1.8, 0.16)
+    window.mesh = window_mesh
+    window.position = Vector3(0.0, 0.8, -dimensions.z * 0.5 - 0.1)
+    window.material_override = glass
+    building.add_child(window)
+
+    if shop:
+        var awning := MeshInstance3D.new()
+        var awning_mesh := BoxMesh.new()
+        awning_mesh.size = Vector3(dimensions.x * 0.72, 0.65, 1.8)
+        awning.mesh = awning_mesh
+        awning.position = Vector3(0.0, -dimensions.y * 0.5 + 3.2, -dimensions.z * 0.5 - 0.9)
+        awning.material_override = _city_material(Color(0.57, 0.23, 0.14))
+        building.add_child(awning)
+        var label := Label3D.new()
+        label.text = ["بازار", "فروشگاه", "سوپرمارکت", "خدمات"][index % 4]
+        label.font_size = 22
+        label.position = Vector3(0.0, -dimensions.y * 0.5 + 4.7, -dimensions.z * 0.5 - 1.0)
         label.modulate = Color(1.0, 0.94, 0.78)
         building.add_child(label)
 
