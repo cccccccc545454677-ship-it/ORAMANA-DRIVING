@@ -372,7 +372,9 @@ func _set_graphics_quality(index: int) -> void:
     settings["graphics_quality"] = quality
     var viewport := get_viewport()
     if viewport:
-        viewport.scaling_3d_scale = [0.75, 0.9, 1.0][quality]
+        # Reduce rendering cost on low-end phones and improve edges on stronger devices.
+        viewport.scaling_3d_scale = [0.70, 0.85, 1.0][quality]
+        viewport.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][quality]
     var enable_shadows := bool(settings["shadows"]) and quality >= 1
     for node in get_parent().get_children():
         if node is DirectionalLight3D:
