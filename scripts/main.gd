@@ -150,6 +150,16 @@ func _make_world() -> void:
     _box("Fuel station sign post", Vector3(-10.5, 3.0, -174.0), Vector3(0.18, 6.0, 0.18), Color(0.28, 0.28, 0.27), true)
     _box("Fuel station sign", Vector3(-10.5, 5.7, -174.0), Vector3(3.2, 1.4, 0.2), Color(0.08, 0.34, 0.18), false)
 
+    # Javanrud vehicle repair workshop (visual prototype).
+    _box("Repair shop yard", Vector3(20.0, -0.02, -190.0), Vector3(18.0, 0.18, 20.0), Color(0.38, 0.38, 0.36), true)
+    _box("Repair shop building", Vector3(25.0, 2.2, -196.0), Vector3(8.0, 4.4, 9.0), Color(0.72, 0.68, 0.58), true)
+    _box("Repair shop roof", Vector3(25.0, 4.5, -196.0), Vector3(8.6, 0.3, 9.6), Color(0.18, 0.2, 0.22), true)
+    _box("Repair shop garage opening", Vector3(20.85, 1.65, -191.42), Vector3(0.12, 2.8, 4.2), Color(0.08, 0.09, 0.1), false)
+    _box("Repair shop sign", Vector3(25.0, 3.65, -191.35), Vector3(5.8, 0.85, 0.18), Color(0.08, 0.28, 0.48), false)
+    _box("Repair shop sign support", Vector3(21.0, 2.0, -185.0), Vector3(0.16, 4.0, 0.16), Color(0.25, 0.25, 0.24), true)
+    _box("Repair shop tool cabinet", Vector3(28.0, 0.8, -191.8), Vector3(1.0, 1.6, 0.7), Color(0.72, 0.12, 0.06), true)
+    _box("Repair shop workbench", Vector3(27.0, 0.65, -199.0), Vector3(3.0, 0.18, 1.0), Color(0.28, 0.2, 0.13), true)
+
     # More varied low-rise buildings along the road.
     for i in range(6):
         var zpos := -35.0 - float(i) * 31.0
