@@ -2,52 +2,84 @@ extends CharacterBody3D
 class_name OramanatTrafficCar
 
 @export var cruise_speed := 8.0
+@export var acceleration := 3.2
+@export var braking := 7.5
 @export var paint_color := Color(0.68, 0.12, 0.08)
 var route_points: Array[Vector3] = []
 var route_index := 0
+var current_speed := 0.0
+var stopped_for_obstacle := false
+var decision_timer := 0.0
+var traffic_state := "حرکت"
 
 func _ready() -> void:
     add_to_group("traffic_vehicles")
     _build_visual_vehicle()
+    current_speed = cruise_speed * 0.65
 
 func _physics_process(delta: float) -> void:
     if route_points.size() < 2:
+        velocity = Vector3.ZERO
         return
+
+    decision_timer -= delta
     var target := route_points[route_index]
     var flat_target := Vector3(target.x, global_position.y, target.z)
     var offset := flat_target - global_position
-    if offset.length() < 2.0:
+    if offset.length() < 3.0:
         route_index = (route_index + 1) % route_points.size()
         target = route_points[route_index]
         flat_target = Vector3(target.x, global_position.y, target.z)
         offset = flat_target - global_position
-    if offset.length() > 0.1:
-        var direction := offset.normalized()
-        var desired_yaw := atan2(-direction.x, -direction.z)
-        rotation.y = lerp_angle(rotation.y, desired_yaw, 2.2 * delta)
-        var safe_speed := _get_safe_speed(direction)
-        velocity.x = direction.x * safe_speed
-        velocity.z = direction.z * safe_speed
-    else:
+
+    if offset.length() <= 0.1:
+        current_speed = move_toward(current_speed, 0.0, braking * delta)
         velocity.x = 0.0
         velocity.z = 0.0
+        traffic_state = "توقف"
+    else:
+        var direction := offset.normalized()
+        var desired_yaw := atan2(-direction.x, -direction.z)
+        var turn_error := absf(wrapf(desired_yaw - rotation.y, -PI, PI))
+        rotation.y = lerp_angle(rotation.y, desired_yaw, minf(2.8 * delta, 1.0))
+
+        stopped_for_obstacle = _is_path_blocked(direction)
+        var target_speed := cruise_speed
+        if turn_error > 0.55:
+            target_speed *= 0.62
+        if stopped_for_obstacle:
+            target_speed = 0.0
+            traffic_state = "رعایت فاصله"
+        else:
+            traffic_state = "حرکت"
+
+        var rate := braking if target_speed < current_speed else acceleration
+        current_speed = move_toward(current_speed, target_speed, rate * delta)
+        velocity.x = direction.x * current_speed
+        velocity.z = direction.z * current_speed
+
     velocity.y -= 24.0 * delta
     move_and_slide()
 
-func _get_safe_speed(direction: Vector3) -> float:
-    var safe_speed := cruise_speed
+func _is_path_blocked(direction: Vector3) -> bool:
     var vehicles := get_tree().get_nodes_in_group("traffic_vehicles")
     vehicles.append_array(get_tree().get_nodes_in_group("player_vehicle"))
     for other in vehicles:
-        if other == self or not is_instance_valid(other):
+        if other == self or not is_instance_valid(other) or not other is Node3D:
             continue
-        var offset := other.global_position - global_position
+        var offset: Vector3 = other.global_position - global_position
+        offset.y = 0.0
         var distance := offset.length()
-        if distance < 10.0 and distance > 0.1:
-            var ahead := direction.dot(offset.normalized())
-            if ahead > 0.72:
-                safe_speed = minf(safe_speed, cruise_speed * clampf((distance - 2.5) / 7.5, 0.0, 1.0))
-    return safe_speed
+        if distance < 0.1 or distance > 13.0:
+            continue
+        var ahead := direction.dot(offset / distance)
+        if ahead > 0.82:
+            var lateral := absf(direction.cross(offset.normalized()).y) * distance
+            if lateral < 2.4 and distance < 5.2:
+                return true
+            if lateral < 2.0 and distance < 9.0 and ahead > 0.94:
+                return true
+    return false
 
 func _build_visual_vehicle() -> void:
     var body_material := _traffic_material(paint_color)
