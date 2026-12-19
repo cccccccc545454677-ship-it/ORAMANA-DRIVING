@@ -18,6 +18,16 @@ var engine_rpm := 850.0
 var steering_wheel_mesh: MeshInstance3D
 var front_wheels: Array[MeshInstance3D] = []
 var gear_lever_mesh: MeshInstance3D
+var headlights_on := false
+var left_signal_on := false
+var right_signal_on := false
+var brake_lights_on := false
+var _signal_clock := 0.0
+var _signal_visible := true
+var _headlamp_nodes: Array[MeshInstance3D] = []
+var _tail_lamp_nodes: Array[MeshInstance3D] = []
+var _brake_lamp_nodes: Array[MeshInstance3D] = []
+var _indicator_nodes: Array[MeshInstance3D] = []
 
 const GEAR_LIMITS := [0.0, 12.0, 22.0, 32.0, 42.0, 52.0]
 
@@ -78,6 +88,8 @@ func _physics_process(delta: float) -> void:
     velocity.z = forward.z * speed
     velocity.y -= 24.0 * delta
     move_and_slide()
+    brake_lights_on = brake_input or handbrake_input
+    _update_lights(delta)
 
 func set_drive_input(throttle: float, steering: float, braking: bool, clutch: float) -> void:
     throttle_input = clampf(throttle, 0.0, 1.0)
@@ -144,6 +156,7 @@ func _build_car_body() -> void:
     collision.shape = shape
     collision.position = Vector3(0.0, 0.85, 0.0)
     add_child(collision)
+    _build_lights()
 
 func _add_box(node_name: String, size: Vector3, local_position: Vector3, material: Material) -> void:
     var part := MeshInstance3D.new()
@@ -208,3 +221,60 @@ func _add_gear_lever(base_material: Material, knob_material: Material) -> void:
     knob.material_override = knob_material
     add_child(knob)
 
+
+func toggle_headlights() -> void:
+    headlights_on = not headlights_on
+
+func set_signal(direction: String) -> void:
+    left_signal_on = direction == "left"
+    right_signal_on = direction == "right"
+
+func clear_signals() -> void:
+    left_signal_on = false
+    right_signal_on = false
+
+func _make_lamp(node_name: String, local_position: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
+    var lamp := MeshInstance3D.new()
+    lamp.name = node_name
+    var mesh := BoxMesh.new()
+    mesh.size = size
+    lamp.mesh = mesh
+    lamp.position = local_position
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.emission_enabled = true
+    material.emission = color
+    material.emission_energy_multiplier = 0.0
+    material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    lamp.material_override = material
+    add_child(lamp)
+    return lamp
+
+func _build_lights() -> void:
+    for x in [-0.66, 0.66]:
+        _headlamp_nodes.append(_make_lamp("Headlight", Vector3(x, 0.91, -1.84), Vector3(0.42, 0.22, 0.055), Color(1.0, 0.94, 0.72)))
+        _tail_lamp_nodes.append(_make_lamp("TailLight", Vector3(x, 0.91, 1.84), Vector3(0.42, 0.22, 0.055), Color(0.65, 0.015, 0.01)))
+        _brake_lamp_nodes.append(_make_lamp("BrakeLight", Vector3(x, 0.91, 1.875), Vector3(0.30, 0.16, 0.035), Color(1.0, 0.015, 0.005)))
+        _indicator_nodes.append(_make_lamp("FrontIndicator", Vector3(x * 1.25, 0.90, -1.86), Vector3(0.16, 0.12, 0.04), Color(1.0, 0.38, 0.015)))
+        _indicator_nodes.append(_make_lamp("RearIndicator", Vector3(x * 1.25, 0.90, 1.87), Vector3(0.16, 0.12, 0.04), Color(1.0, 0.38, 0.015)))
+
+func _set_lamp_energy(lamp: MeshInstance3D, energy: float) -> void:
+    var material := lamp.material_override as StandardMaterial3D
+    if material:
+        material.emission_energy_multiplier = energy
+
+func _update_lights(delta: float) -> void:
+    _signal_clock += delta
+    if _signal_clock >= 0.5:
+        _signal_clock = 0.0
+        _signal_visible = not _signal_visible
+    for lamp in _headlamp_nodes:
+        _set_lamp_energy(lamp, 2.2 if headlights_on else 0.0)
+    for lamp in _tail_lamp_nodes:
+        _set_lamp_energy(lamp, 0.7)
+    for lamp in _brake_lamp_nodes:
+        _set_lamp_energy(lamp, 2.8 if brake_lights_on else 0.0)
+    for i in range(_indicator_nodes.size()):
+        var is_left := i == 0 or i == 1
+        var active := left_signal_on if is_left else right_signal_on
+        _set_lamp_energy(_indicator_nodes[i], 2.0 if active and _signal_visible else 0.0)
