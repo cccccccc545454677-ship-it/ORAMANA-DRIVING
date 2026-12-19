@@ -321,6 +321,7 @@ func _build_car_body() -> void:
     _build_exterior_details(body_material, glass_material, tire_material, trim_material)
     _build_pride_sedan_details(body_material, glass_material, trim_material)
     _build_peugeot_206_details(body_material, glass_material, trim_material)
+    _build_samand_sedan_details(body_material, glass_material, trim_material)
 
 func _build_exterior_details(body_material: Material, glass_material: Material, tire_material: Material, trim_material: Material) -> void:
     var dark_trim := _material(Color(0.055, 0.06, 0.065))
@@ -464,6 +465,48 @@ func _build_peugeot_206_details(body_material: Material, glass_material: Materia
     _add_box("P206_RearWiper", Vector3(0.42, 0.025, 0.035), Vector3(0.0, 1.72, 1.61), black)
     _add_box("P206_RoofAntenna", Vector3(0.025, 0.22, 0.025), Vector3(0.42, 1.99, 0.48), black)
     _add_box("P206_Exhaust", Vector3(0.12, 0.08, 0.18), Vector3(-0.66, 0.38, 1.94), silver)
+
+func _build_samand_sedan_details(body_material: Material, glass_material: Material, trim_material: Material) -> void:
+    var black := _material(Color(0.025, 0.03, 0.035))
+    var dark_glass := _material(Color(0.055, 0.09, 0.12))
+    var chrome := _material(Color(0.72, 0.75, 0.76))
+    var red := _material(Color(0.50, 0.018, 0.012))
+    var amber := _material(Color(1.0, 0.34, 0.025))
+
+    # Longer three-box sedan roof, rear deck and defined window pillars.
+    _add_box("Samand_RoofPanel", Vector3(1.48, 0.13, 1.48), Vector3(0.0, 1.82, -0.02), body_material)
+    _add_box("Samand_RearDeck", Vector3(1.62, 0.12, 0.68), Vector3(0.0, 1.12, 1.43), body_material)
+    _add_box("Samand_FrontHood", Vector3(1.62, 0.10, 0.82), Vector3(0.0, 1.12, -1.42), body_material)
+    for side in [-1.0, 1.0]:
+        _add_box("Samand_A_Pillar", Vector3(0.08, 0.66, 0.10), Vector3(side * 0.72, 1.53, -1.02), body_material)
+        _add_box("Samand_B_Pillar", Vector3(0.075, 0.62, 0.10), Vector3(side * 0.80, 1.52, -0.12), body_material)
+        _add_box("Samand_C_Pillar", Vector3(0.08, 0.64, 0.10), Vector3(side * 0.72, 1.52, 0.82), body_material)
+        _add_box("Samand_FrontSideGlass", Vector3(0.035, 0.38, 0.74), Vector3(side * 0.79, 1.53, -0.56), dark_glass)
+        _add_box("Samand_RearSideGlass", Vector3(0.035, 0.36, 0.70), Vector3(side * 0.79, 1.52, 0.39), dark_glass)
+        _add_box("Samand_DoorHandleFront", Vector3(0.035, 0.045, 0.17), Vector3(side * 0.95, 1.04, -0.48), chrome)
+        _add_box("Samand_DoorHandleRear", Vector3(0.035, 0.045, 0.17), Vector3(side * 0.95, 1.04, 0.53), chrome)
+        _add_box("Samand_SideMolding", Vector3(0.035, 0.07, 1.65), Vector3(side * 0.94, 0.76, 0.02), black)
+        _add_box("Samand_SideMirror", Vector3(0.17, 0.14, 0.23), Vector3(side * 0.97, 1.34, -0.88), black)
+        _add_box("Samand_RoofGutter", Vector3(0.03, 0.035, 1.36), Vector3(side * 0.73, 1.90, -0.02), chrome)
+
+    # Sedan-specific grille, headlamp and rear lamp arrangement.
+    _add_box("Samand_FrontGrilleFrame", Vector3(0.86, 0.24, 0.055), Vector3(0.0, 0.82, -1.91), chrome)
+    _add_box("Samand_FrontGrilleInset", Vector3(0.74, 0.16, 0.025), Vector3(0.0, 0.82, -1.95), black)
+    for y_offset in [-0.045, 0.0, 0.045]:
+        _add_box("Samand_GrilleBar", Vector3(0.68, 0.014, 0.015), Vector3(0.0, 0.82 + y_offset, -1.97), chrome)
+    _add_box("Samand_LowerIntake", Vector3(1.12, 0.12, 0.05), Vector3(0.0, 0.59, -1.91), black)
+    for side in [-1.0, 1.0]:
+        _add_box("Samand_HeadlampHousing", Vector3(0.48, 0.22, 0.09), Vector3(side * 0.67, 0.96, -1.88), black)
+        _add_box("Samand_HeadlampLens", Vector3(0.40, 0.15, 0.035), Vector3(side * 0.67, 0.97, -1.94), chrome)
+        _add_box("Samand_FrontIndicator", Vector3(0.10, 0.12, 0.035), Vector3(side * 0.83, 0.91, -1.95), amber)
+        _add_box("Samand_TailLampHousing", Vector3(0.34, 0.30, 0.08), Vector3(side * 0.70, 0.91, 1.89), black)
+        _add_box("Samand_TailLampLens", Vector3(0.27, 0.23, 0.035), Vector3(side * 0.70, 0.92, 1.94), red)
+    _add_box("Samand_RearChromeStrip", Vector3(1.10, 0.045, 0.03), Vector3(0.0, 0.83, 1.94), chrome)
+    _add_box("Samand_RearBumperTrim", Vector3(1.78, 0.16, 0.10), Vector3(0.0, 0.51, 1.88), black)
+    _add_box("Samand_FrontBumperLip", Vector3(1.72, 0.10, 0.09), Vector3(0.0, 0.46, -1.88), black)
+    _add_box("Samand_TrunkBadge", Vector3(0.22, 0.08, 0.025), Vector3(0.0, 1.00, 1.92), chrome)
+    _add_box("Samand_RearWindowWiper", Vector3(0.42, 0.025, 0.03), Vector3(0.0, 1.69, 0.94), black)
+    _add_box("Samand_ExhaustTip", Vector3(0.13, 0.08, 0.18), Vector3(-0.68, 0.38, 1.94), chrome)
 
 func _add_box(node_name: String, size: Vector3, local_position: Vector3, material: Material) -> void:
     var part := MeshInstance3D.new()
