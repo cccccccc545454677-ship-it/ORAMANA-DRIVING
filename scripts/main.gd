@@ -57,7 +57,7 @@ func _physics_process(delta: float) -> void:
     if touch_right: steering = 1.0
 
     if accel_input > 0.0 and not touch_clutch:
-        var gear_max := min(max_speed, gear_limits[clampi(current_gear, 1, 5)])
+        var gear_max: float = minf(max_speed, float(gear_limits[clampi(current_gear, 1, 5)]))
         speed = move_toward(speed, gear_max, acceleration * delta)
     elif brake_input > 0.0:
         if speed > 1.0:
@@ -294,7 +294,7 @@ func _make_world() -> void:
         _box("Javanrud district parallel road", Vector3(side_x, -0.13, -390.0), Vector3(9.0, 0.26, 500.0), Color(0.17, 0.18, 0.19), true)
         for building_index in range(8):
             var building_z := -225.0 - float(building_index) * 62.0
-            var inward_x := side_x - 8.0 if side_x > 0.0 else side_x + 8.0
+            var inward_x: float = side_x - 8.0 if side_x > 0.0 else side_x + 8.0
             var facade_color := Color(0.73, 0.68, 0.58) if building_index % 2 == 0 else Color(0.64, 0.69, 0.7)
             _box("Javanrud district building", Vector3(inward_x, 2.4, building_z), Vector3(10.0, 4.8, 15.0), facade_color, true)
             _box("Javanrud district shopfront", Vector3(inward_x, 1.25, building_z - 7.58), Vector3(5.2, 2.2, 0.12), Color(0.16, 0.24, 0.3), false)
@@ -690,7 +690,7 @@ func _process(delta: float) -> void:
     if engine_playback == null:
         return
     var throttle := 1.0 if touch_accel or Input.is_action_pressed("ui_up") else 0.0
-    var target_frequency := 48.0 + abs(speed) * 3.0 + throttle * 24.0
+    var target_frequency: float = 48.0 + absf(speed) * 3.0 + throttle * 24.0
     engine_frequency_smoothed = lerpf(engine_frequency_smoothed, target_frequency, clampf(delta * 5.0, 0.0, 1.0))
     var sample_rate := 22050.0
     var frames := 256
