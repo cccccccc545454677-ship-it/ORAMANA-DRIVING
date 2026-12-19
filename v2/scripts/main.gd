@@ -73,6 +73,22 @@ var hud_rpm_label: Label
 var hud_rpm_bar: ProgressBar
 var hud_panel: PanelContainer
 
+func _to_persian_digits(value: String) -> String:
+    var result := value
+    var western := ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+    var persian := ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"]
+    for index in range(western.size()):
+        result = result.replace(western[index], persian[index])
+    return result
+
+func _localized_gear_label(gear_value: Variant) -> String:
+    var gear_text := str(gear_value)
+    if gear_text == "N":
+        return "خلاص"
+    if gear_text == "R":
+        return "عقب"
+    return _to_persian_digits(gear_text)
+
 func _build_hud_panel() -> void:
     var ui := get_node_or_null("UI")
     if not is_instance_valid(ui):
@@ -100,14 +116,14 @@ func _build_hud_panel() -> void:
     hud_location_label.add_theme_font_size_override("font_size", 17)
     column.add_child(hud_location_label)
     hud_speed_label = Label.new()
-    hud_speed_label.text = "سرعت: ۰ km/h"
+    hud_speed_label.text = "سرعت: ۰ کیلومتر/ساعت"
     hud_speed_label.add_theme_font_size_override("font_size", 23)
     column.add_child(hud_speed_label)
     hud_gear_label = Label.new()
-    hud_gear_label.text = "دنده: N"
+    hud_gear_label.text = "دنده: خلاص"
     column.add_child(hud_gear_label)
     hud_rpm_label = Label.new()
-    hud_rpm_label.text = "دور موتور: ۸۰۰ RPM"
+    hud_rpm_label.text = "دور موتور: ۸۰۰ دور/دقیقه"
     hud_rpm_label.add_theme_font_size_override("font_size", 15)
     column.add_child(hud_rpm_label)
     hud_rpm_bar = ProgressBar.new()
@@ -125,12 +141,12 @@ func _refresh_professional_hud() -> void:
     if not is_instance_valid(PlayerCar):
         return
     if is_instance_valid(hud_speed_label):
-        hud_speed_label.text = "سرعت: %d km/h" % int(absf(PlayerCar.speed) * 3.6)
+        hud_speed_label.text = "سرعت: %s کیلومتر/ساعت" % _to_persian_digits(str(int(absf(PlayerCar.speed) * 3.6)))
     if is_instance_valid(hud_gear_label):
-        hud_gear_label.text = "دنده: %s" % str(PlayerCar.current_gear)
+        hud_gear_label.text = "دنده: %s" % _localized_gear_label(PlayerCar.current_gear)
     var current_rpm := clampf(float(PlayerCar.engine_rpm), 0.0, 6500.0)
     if is_instance_valid(hud_rpm_label):
-        hud_rpm_label.text = "دور موتور: %d RPM" % roundi(current_rpm)
+        hud_rpm_label.text = "دور موتور: %s دور/دقیقه" % _to_persian_digits(str(roundi(current_rpm)))
     if is_instance_valid(hud_rpm_bar):
         hud_rpm_bar.value = current_rpm
     if is_instance_valid(hud_status_label):
@@ -218,8 +234,8 @@ func _draw_minimap() -> void:
             minimap_draw.draw_line(road_points[point_index], road_points[point_index + 1], Color(0.48, 0.53, 0.56), 3.0)
     var local_x := int(round(player_position.x))
     var local_z := int(round(player_position.z))
-    minimap_draw.draw_string(ThemeDB.fallback_font, Vector2(5, rect.y - 3), "X:%d  Z:%d" % [local_x, local_z], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.72, 0.82, 0.86))
-    minimap_draw.draw_string(ThemeDB.fallback_font, Vector2(center.x - 4.0, 12), "N", HORIZONTAL_ALIGNMENT_CENTER, -1, 10, Color(0.75, 0.9, 1.0))
+    minimap_draw.draw_string(ThemeDB.fallback_font, Vector2(5, rect.y - 3), "مختصات: %s ، %s" % [_to_persian_digits(str(local_x)), _to_persian_digits(str(local_z))], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.72, 0.82, 0.86))
+    minimap_draw.draw_string(ThemeDB.fallback_font, Vector2(center.x - 12.0, 12), "شمال", HORIZONTAL_ALIGNMENT_CENTER, -1, 10, Color(0.75, 0.9, 1.0))
     var points := PackedVector2Array([
         center + Vector2(0.0, -11.0),
         center + Vector2(-8.0, 8.0),
@@ -237,7 +253,7 @@ func _refresh_minimap() -> void:
         minimap_draw.queue_redraw()
     var footer := get_node_or_null("UI/MiniMapPanel/VBoxContainer/MiniMapFooter") as Label
     if is_instance_valid(footer) and is_instance_valid(PlayerCar):
-        footer.text = "سرعت: %d" % roundi(absf(float(PlayerCar.speed)))
+        footer.text = "سرعت: %s" % _to_persian_digits(str(roundi(absf(float(PlayerCar.speed)))))
 
 
 const SAVE_PATH := "user://oramanat_progress.save"
