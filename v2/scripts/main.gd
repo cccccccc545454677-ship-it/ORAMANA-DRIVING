@@ -1103,25 +1103,27 @@ func _build_regional_villages() -> void:
     _build_village_connection_roads(parsed.get("settlements", []))
 
 func _build_village_connection_roads(settlements: Array) -> void:
-    # Connect every listed village/town to the regional road network.
-    # Coordinates are provisional until verified geographic data is added.
+    # Provisional visual connector network for all listed settlements.
+    # This is NOT a real-world road route: village positions are still placeholders.
     var points: Array[Vector3] = []
     for settlement in settlements:
         var settlement_type := str(settlement.get("type", ""))
         if settlement_type != "village" and settlement_type != "town" and settlement_type != "city":
             continue
         var coords = settlement.get("position", [0.0, 0.0, 0.0])
+        if coords.size() < 3:
+            continue
         points.append(Vector3(float(coords[0]), -0.12, float(coords[2])))
 
     if points.size() < 2:
         return
 
     var connected: Array[int] = [0]
-    var used := {}
-    used[0] = true
+    var used := {0: true}
     var road_material := _city_material(Color(0.24, 0.25, 0.26))
 
-    # A nearest-neighbour spanning network avoids leaving villages isolated.
+    # Minimum-spanning connector: every settlement joins the connected network.
+    # Accurate geographic roads require verified GPS coordinates and road centerlines.
     while connected.size() < points.size():
         var best_from := -1
         var best_to := -1
@@ -1140,6 +1142,7 @@ func _build_village_connection_roads(settlements: Array) -> void:
         _add_village_road(points[best_from], points[best_to], 4.5, road_material)
         used[best_to] = true
         connected.append(best_to)
+
 
 func _build_one_village(center: Vector3, village_name: String, is_town: bool, seed_index: int) -> void:
     var road_material := _city_material(Color(0.18, 0.19, 0.20))
