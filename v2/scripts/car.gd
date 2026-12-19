@@ -366,6 +366,17 @@ func _build_detailed_cabin() -> void:
 func _build_car_body() -> void:
     var body_material := _material(Color(0.72, 0.08, 0.06))
     var glass_material := _material(Color(0.10, 0.17, 0.22))
+    var glass_surface := glass_material as StandardMaterial3D
+    if glass_surface:
+        glass_surface.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+        glass_surface.albedo_color.a = 0.48
+        glass_surface.roughness = 0.12
+        glass_surface.metallic = 0.18
+    var mirror_material := _material(Color(0.48, 0.55, 0.60))
+    var mirror_surface := mirror_material as StandardMaterial3D
+    if mirror_surface:
+        mirror_surface.metallic = 0.82
+        mirror_surface.roughness = 0.10
     var tire_material := _material(Color(0.035, 0.035, 0.04))
     var trim_material := _material(Color(0.72, 0.72, 0.68))
 
@@ -373,6 +384,9 @@ func _build_car_body() -> void:
     _add_box("Cabin", Vector3(1.55, 0.68, 1.85), Vector3(0.0, 1.36, -0.18), body_material)
     _add_box("FrontWindshield", Vector3(1.43, 0.48, 0.06), Vector3(0.0, 1.43, -1.12), glass_material)
     _add_box("RearWindow", Vector3(1.40, 0.44, 0.06), Vector3(0.0, 1.43, 0.78), glass_material)
+    _add_box("FrontWiperLeft", Vector3(0.035, 0.025, 0.48), Vector3(-0.34, 1.20, -1.17), trim_material)
+    _add_box("FrontWiperRight", Vector3(0.035, 0.025, 0.48), Vector3(0.18, 1.20, -1.17), trim_material)
+    _add_box("RearWiper", Vector3(0.38, 0.025, 0.035), Vector3(0.0, 1.19, 0.82), trim_material)
 
     # Basic visible cabin layout prototype: dashboard, steering wheel and seats.
     var dashboard_material := _material(Color(0.075, 0.085, 0.09))
@@ -523,7 +537,7 @@ func _build_exterior_details(body_material: Material, glass_material: Material, 
         _add_box("SideMolding", Vector3(0.035, 0.075, 1.48), Vector3(side * 0.94, 0.76, 0.0), dark_trim)
         _add_box("SideMirrorStem", Vector3(0.10, 0.12, 0.10), Vector3(side * 0.88, 1.30, -0.86), dark_trim)
         _add_box("SideMirror", Vector3(0.16, 0.14, 0.24), Vector3(side * 0.96, 1.34, -0.86), dark_trim)
-        _add_box("MirrorGlass", Vector3(0.025, 0.095, 0.17), Vector3(side * 1.045, 1.35, -0.86), chrome)
+        _add_box("MirrorGlass", Vector3(0.025, 0.095, 0.17), Vector3(side * 1.045, 1.35, -0.86), mirror_material)
         _add_box("FrontMudflap", Vector3(0.035, 0.30, 0.26), Vector3(side * 0.98, 0.38, -1.28), rubber)
         _add_box("RearMudflap", Vector3(0.035, 0.30, 0.26), Vector3(side * 0.98, 0.38, 1.28), rubber)
 
