@@ -1259,6 +1259,110 @@ func _build_salas_city() -> void:
             )
             index += 1
 
+    # Additional low-rise neighborhood streets and village-edge access.
+    _add_salas_road(Vector3(420.0, 0.0, -180.0), Vector3(500.0, 0.2, -225.0), 7.0, street_material)
+    _add_salas_road(Vector3(500.0, 0.2, -225.0), Vector3(575.0, 0.3, -180.0), 6.5, street_material)
+    _add_salas_road(Vector3(455.0, 0.0, -125.0), Vector3(535.0, 0.1, -95.0), 6.0, street_material)
+    _add_salas_road(Vector3(535.0, 0.1, -95.0), Vector3(610.0, 0.2, -135.0), 6.0, street_material)
+
+    # Sidewalks and curb strips keep the compact town center readable.
+    for sidewalk_index in range(5):
+        var town_sidewalk := MeshInstance3D.new()
+        var sidewalk_mesh := BoxMesh.new()
+        sidewalk_mesh.size = Vector3(2.0, 0.16, 25.0)
+        town_sidewalk.mesh = sidewalk_mesh
+        town_sidewalk.position = Vector3(435.0 + float(sidewalk_index) * 32.0, 0.14, -195.0 - float(sidewalk_index) * 6.0)
+        town_sidewalk.rotation.y = -0.5
+        town_sidewalk.material_override = terrace_material
+        add_child(town_sidewalk)
+
+    # Central traffic island and pedestrian crossing.
+    var traffic_island := MeshInstance3D.new()
+    var island_mesh := BoxMesh.new()
+    island_mesh.size = Vector3(3.2, 0.28, 17.0)
+    traffic_island.mesh = island_mesh
+    traffic_island.position = Vector3(500.0, 0.2, -225.0)
+    traffic_island.material_override = _city_material(Color(0.25, 0.42, 0.24))
+    add_child(traffic_island)
+
+    for stripe_index in range(6):
+        var zebra_stripe := MeshInstance3D.new()
+        var stripe_mesh := BoxMesh.new()
+        stripe_mesh.size = Vector3(0.9, 0.06, 6.0)
+        zebra_stripe.mesh = stripe_mesh
+        zebra_stripe.position = Vector3(482.0 + float(stripe_index) * 2.0, 0.23, -218.0)
+        zebra_stripe.material_override = _city_material(Color(0.9, 0.89, 0.82))
+        add_child(zebra_stripe)
+
+    # Small civic square with planted beds, benches and a shade shelter.
+    var civic_square := MeshInstance3D.new()
+    var square_mesh := BoxMesh.new()
+    square_mesh.size = Vector3(25.0, 0.22, 20.0)
+    civic_square.mesh = square_mesh
+    civic_square.position = Vector3(555.0, 0.14, -270.0)
+    civic_square.material_override = _city_material(Color(0.57, 0.55, 0.48))
+    add_child(civic_square)
+
+    for garden_index in range(4):
+        var civic_bed := MeshInstance3D.new()
+        var bed_mesh := BoxMesh.new()
+        bed_mesh.size = Vector3(4.0, 0.28, 4.0)
+        civic_bed.mesh = bed_mesh
+        civic_bed.position = Vector3(546.0 + float(garden_index % 2) * 14.0, 0.39, -277.0 + float(garden_index / 2) * 12.0)
+        civic_bed.material_override = _city_material(Color(0.24, 0.43, 0.25))
+        add_child(civic_bed)
+
+    for bench_index in range(3):
+        var civic_bench := MeshInstance3D.new()
+        var bench_mesh := BoxMesh.new()
+        bench_mesh.size = Vector3(3.5, 0.36, 0.65)
+        civic_bench.mesh = bench_mesh
+        civic_bench.position = Vector3(545.0 + float(bench_index) * 8.0, 0.44, -260.0)
+        civic_bench.material_override = _city_material(Color(0.38, 0.25, 0.15))
+        add_child(civic_bench)
+
+    var shade_roof := MeshInstance3D.new()
+    var roof_mesh := BoxMesh.new()
+    roof_mesh.size = Vector3(7.0, 0.28, 5.0)
+    shade_roof.mesh = roof_mesh
+    shade_roof.position = Vector3(562.0, 3.0, -260.0)
+    shade_roof.material_override = _city_material(Color(0.43, 0.35, 0.26))
+    add_child(shade_roof)
+    for post_x in [-3.0, 3.0]:
+        for post_z in [-2.0, 2.0]:
+            var shelter_post := MeshInstance3D.new()
+            var post_mesh := CylinderMesh.new()
+            post_mesh.top_radius = 0.12
+            post_mesh.bottom_radius = 0.15
+            post_mesh.height = 3.0
+            shelter_post.mesh = post_mesh
+            shelter_post.position = Vector3(562.0 + post_x, 1.5, -260.0 + post_z)
+            shelter_post.material_override = _city_material(Color(0.35, 0.29, 0.22))
+            add_child(shelter_post)
+
+    # Street lamps along the main road, matching a small-town scale.
+    for lamp_index in range(5):
+        var lamp_position := Vector3(430.0 + float(lamp_index) * 42.0, 0.0, -190.0 - float(lamp_index) * 8.0)
+        var lamp_pole := MeshInstance3D.new()
+        var pole_mesh := CylinderMesh.new()
+        pole_mesh.top_radius = 0.05
+        pole_mesh.bottom_radius = 0.09
+        pole_mesh.height = 4.2
+        lamp_pole.mesh = pole_mesh
+        lamp_pole.position = lamp_position + Vector3(0.0, 2.1, 0.0)
+        lamp_pole.material_override = _city_material(Color(0.22, 0.23, 0.23))
+        add_child(lamp_pole)
+
+        var lamp_light := MeshInstance3D.new()
+        var light_mesh := SphereMesh.new()
+        light_mesh.radial_segments = 6
+        light_mesh.rings = 4
+        lamp_light.mesh = light_mesh
+        lamp_light.scale = Vector3(0.22, 0.18, 0.22)
+        lamp_light.position = lamp_position + Vector3(0.0, 4.3, 0.0)
+        lamp_light.material_override = _city_material(Color(0.95, 0.85, 0.64))
+        add_child(lamp_light)
+
     var town_label := Label3D.new()
     town_label.text = "ثلاث باباجانی"
     town_label.font_size = 60
