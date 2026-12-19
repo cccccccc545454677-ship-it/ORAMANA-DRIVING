@@ -1251,6 +1251,85 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
     square.material_override = _city_material(Color(0.48, 0.53, 0.39))
     add_child(square)
 
+    # A small paved village plaza with planted beds, benches and lamp posts.
+    var plaza_center := square.position
+    var plaza_path := MeshInstance3D.new()
+    var plaza_path_mesh := BoxMesh.new()
+    plaza_path_mesh.size = Vector3(3.2, 0.10, 10.8)
+    plaza_path.mesh = plaza_path_mesh
+    plaza_path.position = plaza_center + Vector3(0.0, 0.15, 0.0)
+    plaza_path.material_override = _city_material(Color(0.59, 0.56, 0.49))
+    add_child(plaza_path)
+
+    for bed_index in range(4):
+        var bed_x := -4.4 if bed_index % 2 == 0 else 4.4
+        var bed_z := -3.2 if bed_index < 2 else 3.2
+        var flower_bed := MeshInstance3D.new()
+        var bed_mesh := BoxMesh.new()
+        bed_mesh.size = Vector3(2.8, 0.32, 2.2)
+        flower_bed.mesh = bed_mesh
+        flower_bed.position = plaza_center + Vector3(bed_x, 0.28, bed_z)
+        flower_bed.material_override = _city_material(Color(0.34, 0.29, 0.21))
+        add_child(flower_bed)
+
+        var flower_patch := MeshInstance3D.new()
+        var patch_mesh := BoxMesh.new()
+        patch_mesh.size = Vector3(2.45, 0.18, 1.85)
+        flower_patch.mesh = patch_mesh
+        flower_patch.position = plaza_center + Vector3(bed_x, 0.50, bed_z)
+        flower_patch.material_override = _city_material(Color(0.24, 0.43, 0.25))
+        add_child(flower_patch)
+
+        for shrub_index in range(3):
+            var shrub := MeshInstance3D.new()
+            var shrub_mesh := SphereMesh.new()
+            shrub_mesh.radial_segments = 6
+            shrub_mesh.rings = 4
+            shrub.mesh = shrub_mesh
+            shrub.scale = Vector3(0.34, 0.42, 0.34)
+            shrub.position = plaza_center + Vector3(bed_x - 0.65 + float(shrub_index) * 0.65, 0.88, bed_z)
+            shrub.material_override = _city_material(Color(0.18, 0.36, 0.19))
+            add_child(shrub)
+
+    for bench_side in [-1.0, 1.0]:
+        var plaza_bench := MeshInstance3D.new()
+        var bench_mesh := BoxMesh.new()
+        bench_mesh.size = Vector3(3.0, 0.32, 0.62)
+        plaza_bench.mesh = bench_mesh
+        plaza_bench.position = plaza_center + Vector3(bench_side * 5.0, 0.52, 0.0)
+        plaza_bench.material_override = _city_material(Color(0.39, 0.24, 0.14))
+        add_child(plaza_bench)
+
+        for bench_leg_x in [-1.1, 1.1]:
+            var bench_leg := MeshInstance3D.new()
+            var leg_mesh := BoxMesh.new()
+            leg_mesh.size = Vector3(0.18, 0.48, 0.22)
+            bench_leg.mesh = leg_mesh
+            bench_leg.position = plaza_center + Vector3(bench_side * 5.0 + bench_leg_x, 0.24, 0.0)
+            bench_leg.material_override = _city_material(Color(0.31, 0.29, 0.25))
+            add_child(bench_leg)
+
+    for lamp_side in [-1.0, 1.0]:
+        var plaza_lamp := MeshInstance3D.new()
+        var lamp_mesh := CylinderMesh.new()
+        lamp_mesh.top_radius = 0.07
+        lamp_mesh.bottom_radius = 0.11
+        lamp_mesh.height = 3.6
+        plaza_lamp.mesh = lamp_mesh
+        plaza_lamp.position = plaza_center + Vector3(lamp_side * 6.0, 1.9, -4.2)
+        plaza_lamp.material_override = _city_material(Color(0.25, 0.25, 0.23))
+        add_child(plaza_lamp)
+
+        var lamp_head := MeshInstance3D.new()
+        var head_mesh := SphereMesh.new()
+        head_mesh.radial_segments = 6
+        head_mesh.rings = 4
+        lamp_head.mesh = head_mesh
+        lamp_head.scale = Vector3(0.32, 0.24, 0.32)
+        lamp_head.position = plaza_center + Vector3(lamp_side * 6.0, 3.8, -4.2)
+        lamp_head.material_override = _city_material(Color(0.95, 0.83, 0.55))
+        add_child(lamp_head)
+
     for tree_index in range(3):
         var tree_pos := center + Vector3(
             half_span * 0.55 + float(tree_index - 1) * 4.0,
