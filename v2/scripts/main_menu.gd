@@ -7,7 +7,7 @@ var coins := 25000
 var owned_vehicles := {"پراید": true, "پژو ۲۰۶": false, "سمند": false, "پیکان وانت": false}
 const VEHICLE_PRICES := {"پراید": 0, "پژو ۲۰۶": 18000, "سمند": 30000, "پیکان وانت": 22000}
 var upgrades := {"engine": 0, "tires": 0, "suspension": 0}
-var settings := {"volume": 0.8, "engine_volume": 0.85, "effects_volume": 0.85, "nature_volume": 0.65, "shadows": true, "steering": 1.65, "graphics_quality": 1}
+var settings := {"volume": 0.8, "engine_volume": 0.85, "effects_volume": 0.85, "nature_volume": 0.65, "shadows": false, "steering": 1.65, "graphics_quality": 0}
 const SAVE_PATH := "user://oramanat_settings.cfg"
 const VEHICLE_PROFILES := {
     "پراید": {"power": 20.0, "speed": 42.0, "steering": 1.65, "paint": Color(0.72, 0.08, 0.06)},
