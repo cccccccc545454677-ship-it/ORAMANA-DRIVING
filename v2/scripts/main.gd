@@ -1209,14 +1209,38 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
         var z_offset := -half_span * 0.78 + row * (half_span * 1.48 / maxf(1.0, float((house_count / 2) - 1)))
         var height := 5.2 + float((i + seed_index) % 3) * 1.0
         var dimensions := Vector3(11.0 + float(i % 2) * 2.0, height, 9.0)
+        # Each successive row climbs the hillside; upper homes sit above
+        # the flat roof terraces of the lower row, forming a stepped village.
+        var terrace_rise := row * 2.45
+        var house_center := center + Vector3(x_offset, terrace_rise, z_offset)
         _make_village_house(
-            center + Vector3(x_offset, 0.0, z_offset),
+            house_center,
             dimensions,
             house_colors[(i + seed_index) % house_colors.size()],
             village_name,
             i,
             is_town and i == 0
         )
+
+        # Dry-stone retaining wall below the upper terrace, with a small stair link.
+        if i >= 2:
+            var retaining := MeshInstance3D.new()
+            var retaining_mesh := BoxMesh.new()
+            retaining_mesh.size = Vector3(dimensions.x + 1.8, 1.25, 0.72)
+            retaining.mesh = retaining_mesh
+            retaining.position = house_center + Vector3(0.0, -dimensions.y * 0.5 - 0.68, dimensions.z * 0.5 + 0.55)
+            retaining.material_override = _city_material(Color(0.43, 0.40, 0.34))
+            add_child(retaining)
+
+        if i % 2 == 1:
+            var terrace_stair := MeshInstance3D.new()
+            var stair_mesh := BoxMesh.new()
+            stair_mesh.size = Vector3(2.2, 0.22, 5.2)
+            terrace_stair.mesh = stair_mesh
+            terrace_stair.position = house_center + Vector3(-dimensions.x * 0.5 - 1.6, -0.75, dimensions.z * 0.5 + 2.2)
+            terrace_stair.rotation.x = -0.24
+            terrace_stair.material_override = _city_material(Color(0.52, 0.49, 0.42))
+            add_child(terrace_stair)
 
     # A few trees and a small shared square give each settlement a village identity.
     var square := MeshInstance3D.new()
