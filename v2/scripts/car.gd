@@ -157,6 +157,71 @@ func _build_car_body() -> void:
     collision.position = Vector3(0.0, 0.85, 0.0)
     add_child(collision)
     _build_lights()
+    _build_exterior_details(body_material, glass_material, tire_material, trim_material)
+
+func _build_exterior_details(body_material: Material, glass_material: Material, tire_material: Material, trim_material: Material) -> void:
+    var dark_trim := _material(Color(0.055, 0.06, 0.065))
+    var chrome := _material(Color(0.72, 0.75, 0.78))
+    var rubber := _material(Color(0.018, 0.02, 0.022))
+    var red := _material(Color(0.42, 0.018, 0.012))
+    var amber := _material(Color(1.0, 0.36, 0.025))
+
+    # Hood and trunk panel seams, front grille and registration plates.
+    _add_box("HoodPanel", Vector3(1.58, 0.035, 0.88), Vector3(0.0, 1.095, -1.30), body_material)
+    _add_box("TrunkPanel", Vector3(1.58, 0.035, 0.72), Vector3(0.0, 1.095, 1.38), body_material)
+    _add_box("FrontGrille", Vector3(0.72, 0.22, 0.045), Vector3(0.0, 0.78, -1.89), dark_trim)
+    for y_offset in [-0.065, 0.0, 0.065]:
+        _add_box("GrilleSlat", Vector3(0.62, 0.018, 0.018), Vector3(0.0, 0.78 + y_offset, -1.92), chrome)
+    _add_box("FrontPlate", Vector3(0.48, 0.12, 0.025), Vector3(0.0, 0.55, -1.96), chrome)
+    _add_box("RearPlate", Vector3(0.48, 0.12, 0.025), Vector3(0.0, 0.70, 1.96), chrome)
+    _add_box("RearPlateInset", Vector3(0.40, 0.075, 0.018), Vector3(0.0, 0.70, 1.98), dark_trim)
+
+    # Side glazing, pillars, door handles and protective side strips.
+    for side in [-1.0, 1.0]:
+        for z_pos in [-0.58, 0.34]:
+            _add_box("SideWindow", Vector3(0.035, 0.39, 0.72), Vector3(side * 0.785, 1.51, z_pos), glass_material)
+        _add_box("WindowPillar", Vector3(0.07, 0.55, 0.075), Vector3(side * 0.80, 1.48, -0.08), body_material)
+        _add_box("DoorHandleFront", Vector3(0.035, 0.045, 0.18), Vector3(side * 0.94, 1.05, -0.48), chrome)
+        _add_box("DoorHandleRear", Vector3(0.035, 0.045, 0.18), Vector3(side * 0.94, 1.05, 0.48), chrome)
+        _add_box("SideMolding", Vector3(0.035, 0.075, 1.48), Vector3(side * 0.94, 0.76, 0.0), dark_trim)
+        _add_box("SideMirrorStem", Vector3(0.10, 0.12, 0.10), Vector3(side * 0.88, 1.30, -0.86), dark_trim)
+        _add_box("SideMirror", Vector3(0.16, 0.14, 0.24), Vector3(side * 0.96, 1.34, -0.86), dark_trim)
+        _add_box("MirrorGlass", Vector3(0.025, 0.095, 0.17), Vector3(side * 1.045, 1.35, -0.86), chrome)
+        _add_box("FrontMudflap", Vector3(0.035, 0.30, 0.26), Vector3(side * 0.98, 0.38, -1.28), rubber)
+        _add_box("RearMudflap", Vector3(0.035, 0.30, 0.26), Vector3(side * 0.98, 0.38, 1.28), rubber)
+
+    # Wheel hubs and simple multi-spoke alloy-style rims.
+    for side in [-1.0, 1.0]:
+        for z_pos in [-1.22, 1.22]:
+            var rim := MeshInstance3D.new()
+            rim.name = "WheelRim"
+            var rim_mesh := CylinderMesh.new()
+            rim_mesh.top_radius = 0.235
+            rim_mesh.bottom_radius = 0.235
+            rim_mesh.height = 0.235
+            rim.mesh = rim_mesh
+            rim.rotation.z = PI * 0.5
+            rim.position = Vector3(side * 1.105, 0.42, z_pos)
+            rim.material_override = chrome
+            add_child(rim)
+            var hub := MeshInstance3D.new()
+            hub.name = "WheelHub"
+            var hub_mesh := CylinderMesh.new()
+            hub_mesh.top_radius = 0.075
+            hub_mesh.bottom_radius = 0.075
+            hub_mesh.height = 0.25
+            hub.mesh = hub_mesh
+            hub.rotation.z = PI * 0.5
+            hub.position = Vector3(side * 1.115, 0.42, z_pos)
+            hub.material_override = dark_trim
+            add_child(hub)
+
+    # Tail reflectors, indicators and windshield wiper details.
+    for side in [-1.0, 1.0]:
+        _add_box("RearReflector", Vector3(0.24, 0.10, 0.035), Vector3(side * 0.72, 0.70, 1.91), red)
+        _add_box("SideRepeater", Vector3(0.035, 0.09, 0.16), Vector3(side * 0.955, 0.90, -0.82), amber)
+    _add_box("WiperLeft", Vector3(0.035, 0.025, 0.52), Vector3(-0.34, 1.19, -1.18), dark_trim)
+    _add_box("WiperRight", Vector3(0.035, 0.025, 0.52), Vector3(0.25, 1.19, -1.18), dark_trim)
 
 func _add_box(node_name: String, size: Vector3, local_position: Vector3, material: Material) -> void:
     var part := MeshInstance3D.new()
