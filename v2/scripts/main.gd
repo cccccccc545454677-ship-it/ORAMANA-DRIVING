@@ -62,7 +62,10 @@ func _update_camera_modes(delta: float) -> void:
     else:
         var desired: Vector3 = PlayerCar.global_position + PlayerCar.global_transform.basis * camera_current_offset
         cam.global_position = cam.global_position.lerp(desired, minf(delta * 5.0, 1.0))
-        cam.look_at(PlayerCar.global_position + Vector3.UP * 1.1, Vector3.UP)
+        var look_target: Vector3 = PlayerCar.global_position + Vector3.UP * 1.1
+        var look_direction: Vector3 = look_target - cam.global_position
+        if look_direction.length_squared() > 0.0001:
+            cam.global_transform = Transform3D(Basis.looking_at(look_direction.normalized(), Vector3.UP), cam.global_position)
         cam.fov = lerpf(cam.fov, 70.0, minf(delta * 2.5, 1.0))
 
 
