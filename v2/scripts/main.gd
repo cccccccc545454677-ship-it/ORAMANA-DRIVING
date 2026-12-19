@@ -3692,6 +3692,8 @@ var race_time_limit := 120.0
 var race_player_finished := false
 var race_opponent_finished := false
 var race_event_index := 0
+var race_event_reward := 0
+var race_reward_paid := false
 
 func _setup_race_system() -> void:
     race_ui = CanvasLayer.new()
@@ -3721,6 +3723,8 @@ func start_race_event() -> bool:
     race_start_position = player.global_position
     race_finish_position_world = race_start_position + Vector3(0.0, 0.0, -float(event["distance"]))
     race_time_limit = float(event["limit"])
+    race_event_reward = int(event["reward"])
+    race_reward_paid = false
     race_time = 0.0
     race_countdown = 3.0
     race_player_finished = false
@@ -3748,10 +3752,13 @@ func _finish_race(player: Node3D, player_won: bool, timed_out: bool = false) -> 
         race_opponent.set("cruise_speed", 0.0)
     if player_won:
         race_finish_position = 1
+        var final_reward := maxi(race_event_reward, 0)
+        if not race_reward_paid and player.has_method("add_mission_reward"):
+            player.add_mission_reward(final_reward)
+            race_reward_paid = true
+        var wallet_balance := int(player.get("mission_coins"))
         if is_instance_valid(race_label):
-            race_label.text = "اول شدی! زمان: %.1f ثانیه | جایزه: %d سکه" % [race_time, 1500]
-        if player.has_method("add_mission_reward"):
-            player.add_mission_reward(1500)
+            race_label.text = "اول شدی! زمان: %.1f ثانیه | جایزه: %d سکه | موجودی: %d" % [race_time, final_reward, wallet_balance]
     elif race_opponent_finished:
         race_finish_position = 2
         if is_instance_valid(race_label):
