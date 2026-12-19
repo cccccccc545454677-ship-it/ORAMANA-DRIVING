@@ -535,6 +535,48 @@ func _show_main_menu() -> void:
 
 
 # Procedural first-pass town center for Javanrud. Layout is illustrative, not surveyed.
+func _add_realistic_city_alley(start_point: Vector3, end_point: Vector3, width: float, surface_material: Material) -> void:
+    var direction := end_point - start_point
+    var distance := direction.length()
+    var segment_count := maxi(2, int(ceil(distance / 8.0)))
+    for segment_index in range(segment_count):
+        var t0 := float(segment_index) / float(segment_count)
+        var t1 := float(segment_index + 1) / float(segment_count)
+        var a := start_point.lerp(end_point, t0)
+        var b := start_point.lerp(end_point, t1)
+        var midpoint := (a + b) * 0.5
+        var segment := MeshInstance3D.new()
+        var road_mesh := BoxMesh.new()
+        road_mesh.size = Vector3(width, 0.16, maxf(0.5, a.distance_to(b) + 0.25))
+        segment.mesh = road_mesh
+        segment.position = midpoint + Vector3(0.0, 0.08, 0.0)
+        segment.look_at(Vector3(b.x, midpoint.y, b.z), Vector3.UP)
+        segment.material_override = surface_material
+        add_child(segment)
+
+        var body := StaticBody3D.new()
+        body.position = segment.position
+        body.rotation = segment.rotation
+        var collision := CollisionShape3D.new()
+        var shape := BoxShape3D.new()
+        shape.size = road_mesh.size
+        collision.shape = shape
+        body.add_child(collision)
+        add_child(body)
+
+    # Narrow raised curbs on both sides of the alley.
+    var side := Vector3(-direction.z, 0.0, direction.x).normalized()
+    for side_sign in [-1.0, 1.0]:
+        var curb := MeshInstance3D.new()
+        var curb_mesh := BoxMesh.new()
+        curb_mesh.size = Vector3(0.22, 0.28, distance)
+        curb.mesh = curb_mesh
+        curb.position = (start_point + end_point) * 0.5 + side * side_sign * (width * 0.5 + 0.16) + Vector3(0.0, 0.14, 0.0)
+        curb.look_at(Vector3(end_point.x, curb.position.y, end_point.z), Vector3.UP)
+        curb.material_override = _city_material(Color(0.48, 0.47, 0.42))
+        add_child(curb)
+
+
 func _build_javanrud_city() -> void:
     var asphalt := _city_material(Color(0.13, 0.14, 0.15))
     var sidewalk := _city_material(Color(0.57, 0.57, 0.53))
