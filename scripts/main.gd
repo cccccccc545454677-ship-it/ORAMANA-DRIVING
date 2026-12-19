@@ -16,6 +16,7 @@ var touch_right := false
 var touch_clutch := false
 var current_gear := 1
 var gear_limits := [0.0, 12.0, 22.0, 32.0, 42.0, 52.0]
+var traffic_cars: Array[Node3D] = []
 
 func _ready() -> void:
     _make_world()
@@ -49,6 +50,12 @@ func _physics_process(delta: float) -> void:
     car.velocity.x = forward.x * speed
     car.velocity.z = forward.z * speed
     car.move_and_slide()
+
+    # Move the Javanrud traffic toward the player and recycle cars beyond the road.
+    for traffic_car in traffic_cars:
+        traffic_car.position.z += 9.0 * delta
+        if traffic_car.position.z > 22.0:
+            traffic_car.position.z = -220.0
 
 func _make_world() -> void:
     var env := WorldEnvironment.new()
@@ -100,13 +107,24 @@ func _make_world() -> void:
         _box("Street lamp light", Vector3(7.95, 4.9, zpos - 10.0), Vector3(0.55, 0.16, 0.35), Color(1.0, 0.88, 0.58), false)
 
 
-    # Simple moving traffic vehicles (prototype traffic).
+    # Moving traffic cars on the Javanrud road.
     for i in range(4):
         var traffic_z := -55.0 - float(i) * 62.0
-        _box("Traffic car body", Vector3(5.2, 0.85, traffic_z), Vector3(2.0, 0.9, 4.0), Color(0.12, 0.34, 0.72), true)
-        _box("Traffic car cabin", Vector3(5.2, 1.48, traffic_z - 0.15), Vector3(1.65, 0.55, 1.9), Color(0.18, 0.22, 0.27), true)
-        _box("Traffic car body", Vector3(-5.4, 0.85, traffic_z - 30.0), Vector3(2.0, 0.9, 4.0), Color(0.72, 0.18, 0.12), true)
-        _box("Traffic car cabin", Vector3(-5.4, 1.48, traffic_z - 30.15), Vector3(1.65, 0.55, 1.9), Color(0.18, 0.22, 0.27), true)
+        var traffic_car := Node3D.new()
+        traffic_car.name = "JavanrudTrafficCar_%d" % i
+        traffic_car.position = Vector3(5.2, 0.0, traffic_z)
+        _car_part(traffic_car, Vector3(0, 0.85, 0), Vector3(2.0, 0.9, 4.0), Color(0.12, 0.34, 0.72))
+        _car_part(traffic_car, Vector3(0, 1.48, -0.15), Vector3(1.65, 0.55, 1.9), Color(0.18, 0.22, 0.27))
+        add_child(traffic_car)
+        traffic_cars.append(traffic_car)
+
+        var opposite_car := Node3D.new()
+        opposite_car.name = "JavanrudTrafficCar_Opposite_%d" % i
+        opposite_car.position = Vector3(-5.4, 0.0, traffic_z - 30.0)
+        _car_part(opposite_car, Vector3(0, 0.85, 0), Vector3(2.0, 0.9, 4.0), Color(0.72, 0.18, 0.12))
+        _car_part(opposite_car, Vector3(0, 1.48, -0.15), Vector3(1.65, 0.55, 1.9), Color(0.18, 0.22, 0.27))
+        add_child(opposite_car)
+        traffic_cars.append(opposite_car)
 
     # More varied low-rise buildings along the road.
     for i in range(6):
