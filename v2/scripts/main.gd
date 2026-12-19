@@ -260,25 +260,38 @@ func _setup_daylight() -> void:
 
     var sky := Sky.new()
     var sky_material := ProceduralSkyMaterial.new()
-    sky_material.sky_top_color = Color(0.12, 0.43, 0.82)
-    sky_material.sky_horizon_color = Color(0.62, 0.82, 0.98)
-    sky_material.ground_bottom_color = Color(0.28, 0.32, 0.25)
-    sky_material.ground_horizon_color = Color(0.62, 0.72, 0.58)
+    sky_material.sky_top_color = Color(0.10, 0.39, 0.78)
+    sky_material.sky_horizon_color = Color(0.66, 0.84, 0.98)
+    sky_material.sky_curve = 0.18
+    sky_material.ground_bottom_color = Color(0.27, 0.31, 0.25)
+    sky_material.ground_horizon_color = Color(0.58, 0.70, 0.57)
+    sky_material.ground_curve = 0.12
+    sky_material.energy_multiplier = 1.0
     sky.sky_material = sky_material
+    sky.radiance_size = Sky.RADIANCE_SIZE_256
 
     environment.sky = sky
-    environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    environment.ambient_light_color = Color(0.78, 0.82, 0.88)
-    environment.ambient_light_energy = 0.85
+    environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+    environment.ambient_light_energy = 0.72
+    environment.ambient_light_sky_contribution = 0.82
+    environment.reflected_light_source = Environment.REFLECTION_SOURCE_BG
+    environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    environment.tonemap_exposure = 1.0
+    environment.tonemap_white = 1.1
+    environment.adjustment_enabled = true
+    environment.adjustment_brightness = 1.03
+    environment.adjustment_contrast = 1.04
+    environment.adjustment_saturation = 1.06
+    environment.fog_enabled = false
     world.environment = environment
     add_child(world)
 
     var sun := DirectionalLight3D.new()
     sun.name = "DaylightSunWithSoftShadows"
     sun.rotation_degrees = Vector3(-48.0, -28.0, 0.0)
-    sun.light_energy = 1.15
+    sun.light_color = Color(1.0, 0.96, 0.88)
+    sun.light_energy = 1.18
     sun.shadow_enabled = true
-    # Keep useful shadow coverage around the player without rendering the entire map.
     sun.directional_shadow_max_distance = 180.0
     sun.directional_shadow_blend_splits = true
     sun.directional_shadow_bias = 0.045
