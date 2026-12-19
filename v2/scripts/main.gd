@@ -22,6 +22,7 @@ func _ready() -> void:
     _build_regional_repair_shops()
     _build_mountain_scenery()
     _spawn_player_car()
+    _setup_mission_system()
     _show_main_menu()
 
 func _setup_daylight() -> void:
@@ -1622,3 +1623,53 @@ func _add_repair_garage(garage_name: String, world_position: Vector3) -> void:
     root.add_child(sign)
 
     add_child(root)
+
+
+var mission_active := false
+var mission_completed := 0
+var mission_target := Vector3.ZERO
+var mission_reward := 500
+var mission_label: Label
+var mission_root: CanvasLayer
+
+func _setup_mission_system() -> void:
+    mission_root = CanvasLayer.new()
+    mission_root.name = "MissionUI"
+    mission_label = Label.new()
+    mission_label.text = "ماموریت: آماده"
+    mission_label.position = Vector2(18.0, 170.0)
+    mission_label.add_theme_font_size_override("font_size", 22)
+    mission_label.add_theme_color_override("font_color", Color(1.0, 1.0, 0.85))
+    mission_root.add_child(mission_label)
+    add_child(mission_root)
+
+func start_delivery_mission() -> bool:
+    if mission_active:
+        return false
+    var destinations := [
+        {"name": "بازار جوانرود", "position": Vector3(24.0, 0.0, 92.0)},
+        {"name": "مرکز پاوه", "position": Vector3(-230.0, 0.0, -180.0)},
+        {"name": "بازار روانسر", "position": Vector3(280.0, 0.0, 285.0)},
+        {"name": "مرکز ثلاث باباجانی", "position": Vector3(-355.0, 0.0, 205.0)}
+    ]
+    var destination: Dictionary = destinations[mission_completed % destinations.size()]
+    mission_target = destination["position"]
+    mission_reward = 500 + mission_completed * 100
+    mission_active = true
+    if is_instance_valid(mission_label):
+        mission_label.text = "ماموریت: برو به " + str(destination["name"])
+    return true
+
+func _process(_delta: float) -> void:
+    if not mission_active:
+        return
+    var player := get_node_or_null("PlayerCar") as Node3D
+    if not is_instance_valid(player):
+        return
+    if Vector2(player.global_position.x - mission_target.x, player.global_position.z - mission_target.z).length() < 12.0:
+        mission_active = false
+        mission_completed += 1
+        if is_instance_valid(mission_label):
+            mission_label.text = "ماموریت انجام شد! جایزه: %d سکه" % mission_reward
+        if player.has_method("add_mission_reward"):
+            player.add_mission_reward(mission_reward)
