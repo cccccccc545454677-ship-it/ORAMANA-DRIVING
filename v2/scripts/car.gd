@@ -319,6 +319,7 @@ func _build_car_body() -> void:
     add_child(collision)
     _build_lights()
     _build_exterior_details(body_material, glass_material, tire_material, trim_material)
+    _build_pride_sedan_details(body_material, glass_material, trim_material)
 
 func _build_exterior_details(body_material: Material, glass_material: Material, tire_material: Material, trim_material: Material) -> void:
     var dark_trim := _material(Color(0.055, 0.06, 0.065))
@@ -383,6 +384,48 @@ func _build_exterior_details(body_material: Material, glass_material: Material, 
         _add_box("SideRepeater", Vector3(0.035, 0.09, 0.16), Vector3(side * 0.955, 0.90, -0.82), amber)
     _add_box("WiperLeft", Vector3(0.035, 0.025, 0.52), Vector3(-0.34, 1.19, -1.18), dark_trim)
     _add_box("WiperRight", Vector3(0.035, 0.025, 0.52), Vector3(0.25, 1.19, -1.18), dark_trim)
+
+func _build_pride_sedan_details(body_material: Material, glass_material: Material, trim_material: Material) -> void:
+    var black := _material(Color(0.035, 0.04, 0.045))
+    var chrome := _material(Color(0.72, 0.74, 0.72))
+    var glass_edge := _material(Color(0.055, 0.065, 0.07))
+    var lamp_white := _material(Color(0.92, 0.88, 0.72))
+    var tail_red := _material(Color(0.48, 0.025, 0.018))
+
+    # More recognizable compact-sedan roof and window frame silhouette.
+    _add_box("PrideRoofPanel", Vector3(1.38, 0.12, 1.30), Vector3(0.0, 1.82, -0.12), body_material)
+    for side in [-1.0, 1.0]:
+        _add_box("FrontPillar", Vector3(0.075, 0.66, 0.09), Vector3(side * 0.70, 1.54, -1.02), body_material)
+        _add_box("RearPillar", Vector3(0.075, 0.64, 0.09), Vector3(side * 0.70, 1.53, 0.76), body_material)
+        _add_box("CenterPillar", Vector3(0.075, 0.62, 0.09), Vector3(side * 0.80, 1.52, -0.08), body_material)
+        _add_box("FrontDoorSeam", Vector3(0.018, 0.48, 0.018), Vector3(side * 0.952, 0.91, -0.08), black)
+        _add_box("RearDoorSeam", Vector3(0.018, 0.48, 0.018), Vector3(side * 0.952, 0.91, 0.90), black)
+        _add_box("SideSkirt", Vector3(0.08, 0.12, 1.95), Vector3(side * 0.91, 0.48, 0.0), black)
+        _add_box("FrontFenderMarker", Vector3(0.035, 0.10, 0.20), Vector3(side * 0.96, 0.91, -1.45), lamp_white)
+        _add_box("RoofRainGutter", Vector3(0.035, 0.035, 1.20), Vector3(side * 0.70, 1.89, -0.12), chrome)
+
+    # Hood character lines, front fascia and rear trunk trim.
+    for side in [-1.0, 1.0]:
+        _add_box("HoodCrease", Vector3(0.025, 0.018, 0.72), Vector3(side * 0.55, 1.12, -1.32), trim_material)
+    _add_box("FrontLowerIntake", Vector3(0.90, 0.12, 0.045), Vector3(0.0, 0.61, -1.91), black)
+    _add_box("FrontBadge", Vector3(0.12, 0.12, 0.035), Vector3(0.0, 0.80, -1.95), chrome)
+    _add_box("RearTrunkTrim", Vector3(0.82, 0.055, 0.035), Vector3(0.0, 0.88, 1.91), chrome)
+    _add_box("RearLowerValance", Vector3(1.25, 0.12, 0.05), Vector3(0.0, 0.48, 1.89), black)
+
+    # More defined headlamp and tail-lamp housings, with amber indicator sections.
+    for side in [-1.0, 1.0]:
+        _add_box("HeadlampHousing", Vector3(0.48, 0.24, 0.10), Vector3(side * 0.66, 0.94, -1.88), black)
+        _add_box("HeadlampLens", Vector3(0.40, 0.17, 0.035), Vector3(side * 0.66, 0.95, -1.94), lamp_white)
+        _add_box("HeadlampIndicator", Vector3(0.10, 0.15, 0.04), Vector3(side * 0.82, 0.94, -1.95), _material(Color(1.0, 0.36, 0.025)))
+        _add_box("TailLampHousing", Vector3(0.34, 0.36, 0.09), Vector3(side * 0.72, 0.91, 1.89), black)
+        _add_box("TailLampLens", Vector3(0.27, 0.27, 0.04), Vector3(side * 0.72, 0.92, 1.94), tail_red)
+        _add_box("RearIndicatorLens", Vector3(0.10, 0.12, 0.045), Vector3(side * 0.72, 0.78, 1.95), lamp_white)
+
+    # Exterior details: fuel flap, exhaust tip and short radio antenna.
+    _add_box("FuelFillerDoor", Vector3(0.025, 0.20, 0.22), Vector3(0.94, 1.02, 1.12), trim_material)
+    _add_box("ExhaustTip", Vector3(0.12, 0.09, 0.22), Vector3(-0.68, 0.39, 1.94), chrome)
+    _add_box("RadioAntennaBase", Vector3(0.08, 0.04, 0.08), Vector3(0.48, 1.91, 0.62), black)
+    _add_box("RadioAntenna", Vector3(0.025, 0.30, 0.025), Vector3(0.48, 2.08, 0.62), black)
 
 func _add_box(node_name: String, size: Vector3, local_position: Vector3, material: Material) -> void:
     var part := MeshInstance3D.new()
