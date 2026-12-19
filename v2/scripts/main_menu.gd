@@ -182,56 +182,78 @@ func _select_car_color(paint: Color) -> void:
         _paint_car(car)
 
 func _show_garage() -> void:
-    var layout := _make_base("گاراژ و نگهداری خودرو")
+    _refresh_wallet()
+    var layout := _make_base("گاراژ و تعمیرگاه")
     _add_label(layout, "موجودی: " + str(coins) + " سکه")
     _add_label(layout, "خودروی فعال: " + selected_vehicle)
     var car := get_parent().get_node_or_null("PlayerCar")
-    if car:
-        _add_label(layout, "سلامت خودرو: " + str(roundi(car.vehicle_health)) + " درصد")
-        _add_label(layout, "بنزین: " + str(snappedf(car.fuel_liters, 0.1)) + " لیتر")
+    if is_instance_valid(car):
+        var health := clampf(float(car.vehicle_health), 0.0, 100.0)
+        var fuel := clampf(float(car.fuel_liters), 0.0, float(car.FUEL_CAPACITY))
+        var missing_health := 100.0 - health
+        var missing_fuel := float(car.FUEL_CAPACITY) - fuel
+        var repair_cost := int(ceil(missing_health * 30.0))
+        var fuel_cost := int(ceil(missing_fuel * 40.0))
+        _add_label(layout, "سلامت خودرو: " + str(roundi(health)) + " از ۱۰۰")
+        _add_label(layout, "بنزین: " + str(snappedf(fuel, 0.1)) + " از " + str(car.FUEL_CAPACITY) + " لیتر")
+        _add_label(layout, "وضعیت: " + ("آماده حرکت" if health > 0.0 and fuel > 0.0 else "نیازمند تعمیر یا سوخت"))
+        _add_button(layout, "تعمیر کامل — " + str(repair_cost) + " سکه", _garage_repair)
+        _add_button(layout, "سوخت‌گیری — " + str(fuel_cost) + " سکه", _garage_refuel)
         _add_button(layout, "شست‌وشوی خودرو — ۳۰۰ سکه", _garage_wash)
-        _add_button(layout, "تعمیر کامل — ۱۲۰۰ سکه", _garage_repair)
-        _add_button(layout, "پر کردن باک — ۸۰۰ سکه", _garage_refuel)
+        if absf(float(car.speed)) > 0.5:
+            _add_label(layout, "برای تعمیر و سوخت‌گیری، خودرو باید متوقف باشد.")
     else:
-        _add_label(layout, "برای نگهداری، ابتدا وارد بازی شو.")
+        _add_label(layout, "خودرو هنوز وارد محیط بازی نشده است.")
+        _add_label(layout, "پس از شروع رانندگی، گاراژ در دسترس خواهد بود.")
     _add_button(layout, "بازگشت به منو", _build_menu)
 
 func _garage_wash() -> void:
-    if coins < 300:
+    var car := get_parent().get_node_or_null("PlayerCar")
+    if not is_instance_valid(car) or absf(float(car.speed)) > 0.5:
         _show_garage()
         return
     if not _spend_wallet(300):
         _show_garage()
         return
-    var car := get_parent().get_node_or_null("PlayerCar")
-    if car:
-        _paint_car(car)
+    _paint_car(car)
     _save_settings()
     _show_garage()
 
 func _garage_repair() -> void:
-    if coins < 1200:
-        _show_garage()
-        return
-    if not _spend_wallet(1200):
-        _show_garage()
-        return
     var car := get_parent().get_node_or_null("PlayerCar")
-    if car:
-        car.vehicle_health = 100.0
+    if not is_instance_valid(car) or absf(float(car.speed)) > 0.5:
+        _show_garage()
+        return
+    var missing_health := 100.0 - clampf(float(car.vehicle_health), 0.0, 100.0)
+    var cost := int(ceil(missing_health * 30.0))
+    if missing_health <= 0.0:
+        _show_garage()
+        return
+    if not _spend_wallet(cost):
+        _show_garage()
+        return
+    car.vehicle_health = 100.0
+    car.engine_stalled = false
+    car._update_damage_visuals()
     _save_settings()
     _show_garage()
 
 func _garage_refuel() -> void:
-    if coins < 800:
-        _show_garage()
-        return
-    if not _spend_wallet(800):
-        _show_garage()
-        return
     var car := get_parent().get_node_or_null("PlayerCar")
-    if car:
-        car.fuel_liters = car.FUEL_CAPACITY
+    if not is_instance_valid(car) or absf(float(car.speed)) > 0.5:
+        _show_garage()
+        return
+    var missing_fuel := float(car.FUEL_CAPACITY) - clampf(float(car.fuel_liters), 0.0, float(car.FUEL_CAPACITY))
+    var cost := int(ceil(missing_fuel * 40.0))
+    if missing_fuel <= 0.0:
+        _show_garage()
+        return
+    if not _spend_wallet(cost):
+        _show_garage()
+        return
+    car.fuel_liters = car.FUEL_CAPACITY
+    if car.vehicle_health > 0.0:
+        car.engine_stalled = false
     _save_settings()
     _show_garage()
 
