@@ -146,6 +146,8 @@ func _ready() -> void:
 
 var lateral_velocity := 0.0
 var traction_factor := 1.0
+var upgrade_tire_grip := 1.0
+var upgrade_suspension_strength := 1.0
 var lateral_drift_speed := 0.0
 var tire_slip_ratio := 0.0
 var drift_angle := 0.0
@@ -160,7 +162,7 @@ func _apply_driving_physics(delta: float) -> void:
     var speed_ratio := clampf(absf(forward_speed) / maxf(max_speed, 1.0), 0.0, 1.0)
 
     # Tire grip varies with speed, steering load and rear handbrake use.
-    var grip := lerpf(10.0, 4.2, speed_ratio)
+    var grip := lerpf(10.0, 4.2, speed_ratio) * clampf(upgrade_tire_grip, 1.0, 1.45)
     if handbrake_input:
         grip *= lerpf(1.0, 0.24, handbrake_amount)
     if abs_active:
@@ -199,7 +201,7 @@ func _apply_driving_physics(delta: float) -> void:
     var braking_pitch := (1.0 if brake_input else 0.0) * 0.035
     var acceleration_pitch := throttle_input * 0.018
     var target_compression := impact_force + braking_pitch + acceleration_pitch
-    suspension_velocity += (target_compression - suspension_compression) * 18.0 * delta
+    suspension_velocity += (target_compression - suspension_compression) * (18.0 * clampf(upgrade_suspension_strength, 1.0, 1.4)) * delta
     suspension_velocity = move_toward(suspension_velocity, 0.0, 4.5 * delta)
     suspension_compression = clampf(suspension_compression + suspension_velocity * delta, -0.10, 0.22)
     body_pitch_visual = lerpf(body_pitch_visual, braking_pitch - acceleration_pitch, minf(delta * 5.0, 1.0))
