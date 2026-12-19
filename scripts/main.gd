@@ -21,6 +21,8 @@ var engine_player: AudioStreamPlayer
 var engine_playback: AudioStreamGeneratorPlayback
 var audio_phase := 0.0
 var horn_active := false
+var world_environment: WorldEnvironment
+var sun_light: DirectionalLight3D
 
 func _ready() -> void:
     _make_world()
@@ -64,6 +66,7 @@ func _physics_process(delta: float) -> void:
 
 func _make_world() -> void:
     var env := WorldEnvironment.new()
+    world_environment = env
     var environment := Environment.new()
     environment.background_mode = Environment.BG_SKY
     environment.sky = Sky.new()
@@ -74,6 +77,7 @@ func _make_world() -> void:
     add_child(env)
 
     var sun := DirectionalLight3D.new()
+    sun_light = sun
     sun.rotation_degrees = Vector3(-48, -28, 0)
     sun.light_energy = 1.2
     add_child(sun)
@@ -299,6 +303,13 @@ func _make_hud() -> void:
     title.add_theme_font_size_override("font_size", 28)
     layer.add_child(title)
 
+    var quality_button := Button.new()
+    quality_button.text = "کیفیت گرافیک"
+    quality_button.position = Vector2(24, 105)
+    quality_button.custom_minimum_size = Vector2(190, 52)
+    quality_button.pressed.connect(_show_graphics_settings)
+    layer.add_child(quality_button)
+
     var speed_label := Label.new()
     speed_label.name = "SpeedLabel"
     speed_label.position = Vector2(24, 58)
@@ -357,6 +368,43 @@ func _touch_button(parent: HBoxContainer, caption: String, action: String) -> vo
         "horn":
             button.button_down.connect(func(): horn_active = true)
             button.button_up.connect(func(): horn_active = false)
+
+func _show_graphics_settings() -> void:
+    var dialog := AcceptDialog.new()
+    dialog.title = "تنظیم کیفیت گرافیک"
+    dialog.dialog_text = "کیفیت موردنظر را انتخاب کنید:"
+    var choices := OptionButton.new()
+    choices.add_item("کم - مناسب گوشی‌های ضعیف", 0)
+    choices.add_item("متوسط", 1)
+    choices.add_item("زیاد - کیفیت بهتر")
+    choices.position = Vector2(20, 70)
+    choices.custom_minimum_size = Vector2(300, 48)
+    dialog.add_child(choices)
+    dialog.confirmed.connect(func(): _apply_graphics_quality(choices.selected))
+    add_child(dialog)
+    dialog.popup_centered(Vector2i(360, 190))
+
+func _apply_graphics_quality(level: int) -> void:
+    var viewport := get_viewport()
+    match level:
+        0:
+            viewport.msaa_3d = Viewport.MSAA_DISABLED
+            if sun_light != null:
+                sun_light.shadow_enabled = false
+            if world_environment != null:
+                world_environment.environment.glow_enabled = false
+        1:
+            viewport.msaa_3d = Viewport.MSAA_2X
+            if sun_light != null:
+                sun_light.shadow_enabled = false
+            if world_environment != null:
+                world_environment.environment.glow_enabled = false
+        _:
+            viewport.msaa_3d = Viewport.MSAA_4X
+            if sun_light != null:
+                sun_light.shadow_enabled = true
+            if world_environment != null:
+                world_environment.environment.glow_enabled = true
 
 func _make_audio() -> void:
     engine_player = AudioStreamPlayer.new()
