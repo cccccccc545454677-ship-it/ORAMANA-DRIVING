@@ -767,7 +767,7 @@ func _spawn_player_car() -> void:
     car.add_child(camera)
     camera.current = true
     camera.position = Vector3(0.0, 4.8, 9.5)
-    camera.look_at(car.position + Vector3(0.0, 1.0, -4.0), Vector3.UP)
+    camera.look_at_from_position(camera.global_position, car.global_position + Vector3(0.0, 1.0, -4.0), Vector3.UP)
 
     var controls_script = load("res://scripts/mobile_controls.gd")
     var controls = CanvasLayer.new()
@@ -807,7 +807,7 @@ func _add_realistic_city_alley(start_point: Vector3, end_point: Vector3, width: 
         segment.position = midpoint + Vector3(0.0, 0.08, 0.0)
         segment.material_override = surface_material
         add_child(segment)
-        segment.look_at(Vector3(b.x, midpoint.y, b.z), Vector3.UP)
+        segment.look_at_from_position(segment.global_position, Vector3(b.x, midpoint.y, b.z), Vector3.UP)
         _add_stone_paving_joints(segment, width, a.distance_to(b))
 
         var body := StaticBody3D.new()
@@ -830,7 +830,7 @@ func _add_realistic_city_alley(start_point: Vector3, end_point: Vector3, width: 
         curb.position = (start_point + end_point) * 0.5 + side * side_sign * (width * 0.5 + 0.16) + Vector3(0.0, 0.14, 0.0)
         curb.material_override = _city_material(Color(0.48, 0.47, 0.42))
         add_child(curb)
-        curb.look_at(Vector3(end_point.x, curb.position.y, end_point.z), Vector3.UP)
+        curb.look_at_from_position(curb.global_position, Vector3(end_point.x, curb.global_position.y, end_point.z), Vector3.UP)
 
 
 func _add_tree_canopy_layers(parent: Node3D, tree_position: Vector3, canopy_scale: Vector3, variant: int = 0) -> void:
@@ -2791,7 +2791,7 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
             stream_piece.position = mid
             stream_piece.material_override = water_material
             add_child(stream_piece)
-            stream_piece.look_at(a, Vector3.UP)
+            stream_piece.look_at_from_position(stream_piece.global_position, a, Vector3.UP)
 
             # Natural banks on both sides of the stream.
             for bank_side in [-1.0, 1.0]:
@@ -2802,7 +2802,7 @@ func _build_one_village(center: Vector3, village_name: String, is_town: bool, se
                 bank.position = mid + Vector3(bank_side * 1.55, 0.12, 0.0)
                 bank.material_override = bank_material
                 add_child(bank)
-                bank.look_at(a, Vector3.UP)
+                bank.look_at_from_position(bank.global_position, a, Vector3.UP)
 
         # A small spring pool at the upper end of the stream.
         var spring := MeshInstance3D.new()
