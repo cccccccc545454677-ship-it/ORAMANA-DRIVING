@@ -4,29 +4,13 @@ config_version=5
 config/name="Ranandegi Oramanat"
 run/main_scene="res://scenes/main.tscn"
 
-[rendering]
-renderer/rendering_method="gl_compatibility"
-renderer/rendering_method.mobile="gl_compatibility"
-textures/default_filters/use_nearest_mipmap_filter=false
-environment/defaults/default_clear_color=Color(0.45, 0.7, 0.95, 1)
-
-
-; Mobile-first rendering profile
-[rendering]
-renderer/rendering_method="gl_compatibility"
-renderer/rendering_method.mobile="gl_compatibility"
-textures/default_filters/use_nearest_mipmap_filter=false
-textures/default_filters/anisotropic_filtering_level=2
-environment/defaults/default_clear_color=Color(0.45, 0.72, 0.94, 1)
-
-
-; Android release and performance defaults
-[application]
-config/name="رانندگی اورامانات"
-
 [debug]
 gdscript/warnings/enable=true
 
 [rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
 textures/default_filters/anisotropic_filtering_level=2
 textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.45, 0.72, 0.94, 1)
