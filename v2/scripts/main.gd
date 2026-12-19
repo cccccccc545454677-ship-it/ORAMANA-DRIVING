@@ -3,6 +3,15 @@ extends Node3D
 # Regional road prototype: clear daytime only.
 const MAP_DATA_PATH := "res://data/region_map.json"
 
+var nature_audio_player: AudioStreamPlayer
+var nature_audio_playback: AudioStreamGeneratorPlayback
+var nature_audio_phase := 0.0
+var nature_noise_state := 73421
+var nature_filtered_noise := 0.0
+var bird_call_timer := 5.0
+var bird_call_remaining := 0.0
+var bird_call_phase := 0.0
+
 
 var camera_mode_index := 0
 var camera_modes := ["تعقیب", "نزدیک", "کابین"]
@@ -217,6 +226,48 @@ func _apply_mobile_quality_settings() -> void:
         viewport.use_taa = false
 
 
+func _setup_nature_audio() -> void:
+    # Quiet outdoor ambience only: soft wind and occasional synthesized bird calls.
+    # No background music is created or played.
+    nature_audio_player = AudioStreamPlayer.new()
+    nature_audio_player.name = "OutdoorNatureAmbience"
+    nature_audio_player.volume_db = -17.0
+    var generator := AudioStreamGenerator.new()
+    generator.mix_rate = 22050.0
+    generator.buffer_length = 0.24
+    nature_audio_player.stream = generator
+    add_child(nature_audio_player)
+    nature_audio_player.play()
+    nature_audio_playback = nature_audio_player.get_stream_playback() as AudioStreamGeneratorPlayback
+
+
+func _update_nature_audio(delta: float) -> void:
+    if not is_instance_valid(nature_audio_playback):
+        return
+    var sample_rate := 22050.0
+    bird_call_timer = maxf(0.0, bird_call_timer - delta)
+    if bird_call_timer <= 0.0 and bird_call_remaining <= 0.0:
+        bird_call_remaining = randf_range(0.45, 0.9)
+        bird_call_timer = randf_range(7.0, 14.0)
+        bird_call_phase = 0.0
+    var frames := mini(nature_audio_playback.get_frames_available(), int(sample_rate * 0.10))
+    for i in range(frames):
+        nature_noise_state = int((nature_noise_state * 1103515245 + 12345) & 0x7fffffff)
+        var white_noise := float(nature_noise_state) / 1073741824.0 - 1.0
+        nature_filtered_noise = nature_filtered_noise * 0.965 + white_noise * 0.035
+        nature_audio_phase += TAU * 0.07 / sample_rate
+        var wind := nature_filtered_noise * 0.16 + sin(nature_audio_phase) * 0.018
+        var bird := 0.0
+        if bird_call_remaining > 0.0:
+            var bird_frequency := 1850.0 + 420.0 * sin(bird_call_phase * 0.7)
+            bird_call_phase += TAU * bird_frequency / sample_rate
+            var chirp_envelope := maxf(0.0, sin(PI * clampf(bird_call_remaining / 0.9, 0.0, 1.0)))
+            bird = sin(bird_call_phase) * chirp_envelope * 0.055
+            bird_call_remaining -= 1.0 / sample_rate
+        var sample := clampf(wind + bird, -0.22, 0.22)
+        nature_audio_playback.push_frame(Vector2(sample, sample))
+
+
 func _apply_audio_policy() -> void:
     # No background music. Keep vehicle and environmental sound effects available.
     var music_bus := AudioServer.get_bus_index("Music")
@@ -225,6 +276,7 @@ func _apply_audio_policy() -> void:
 
 func _ready() -> void:
     _apply_audio_policy()
+    _setup_nature_audio()
     _apply_mobile_quality_settings()
     call_deferred("_load_game_progress")
     _build_minimap()
@@ -4059,6 +4111,7 @@ func _process_traffic_lights(delta: float) -> void:
             material.emission_energy_multiplier = 1.8 if is_active else 0.0
 
 func _process(delta: float) -> void:
+    _update_nature_audio(delta)
     _process_traffic_lights(delta)
     _process_missions(delta)
     save_timer += delta
