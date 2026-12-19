@@ -269,6 +269,58 @@ func _build_detailed_cabin() -> void:
     instrument_mesh.size = Vector3(0.48, 0.18, 0.06)
     _add_cabin_detail(cabin, "InstrumentCluster", instrument_mesh, Vector3(-0.40, 0.91, -0.74), dark_mat)
 
+    # Richer interior: instrument binnacle, gauge faces, vents, switches and door hardware.
+    var gauge_housing := BoxMesh.new()
+    gauge_housing.size = Vector3(0.62, 0.25, 0.16)
+    _add_cabin_detail(cabin, "GaugeBinnacle", gauge_housing, Vector3(-0.40, 0.99, -0.78), dark_mat)
+    var gauge_face := CylinderMesh.new()
+    gauge_face.top_radius = 0.075
+    gauge_face.bottom_radius = 0.075
+    gauge_face.height = 0.018
+    for gauge_index in range(3):
+        var gauge := _add_cabin_detail(cabin, "GaugeFace" + str(gauge_index), gauge_face, Vector3(-0.59 + float(gauge_index) * 0.19, 1.00, -0.87), glass_mat)
+        gauge.rotation.x = PI * 0.5
+    var vent_mesh := BoxMesh.new()
+    vent_mesh.size = Vector3(0.24, 0.055, 0.025)
+    for side in [-1.0, 1.0]:
+        _add_cabin_detail(cabin, "DashboardVent" + str(side), vent_mesh, Vector3(side * 0.58, 0.87, -0.78), dark_mat)
+    var radio_mesh := BoxMesh.new()
+    radio_mesh.size = Vector3(0.25, 0.10, 0.045)
+    _add_cabin_detail(cabin, "RadioPanel", radio_mesh, Vector3(0.0, 0.63, -0.285), dark_mat)
+    var climate_mesh := BoxMesh.new()
+    climate_mesh.size = Vector3(0.25, 0.07, 0.045)
+    _add_cabin_detail(cabin, "ClimateControls", climate_mesh, Vector3(0.0, 0.48, -0.285), dark_mat)
+    for button_index in range(4):
+        var button := BoxMesh.new()
+        button.size = Vector3(0.035, 0.035, 0.025)
+        _add_cabin_detail(cabin, "ConsoleButton" + str(button_index), button, Vector3(-0.105 + float(button_index) * 0.07, 0.57, -0.29), trim_mat)
+    var handbrake_mesh := BoxMesh.new()
+    handbrake_mesh.size = Vector3(0.055, 0.20, 0.28)
+    _add_cabin_detail(cabin, "HandbrakeLever", handbrake_mesh, Vector3(0.23, 0.42, 0.22), dark_mat)
+    var glovebox_mesh := BoxMesh.new()
+    glovebox_mesh.size = Vector3(0.48, 0.17, 0.035)
+    _add_cabin_detail(cabin, "Glovebox", glovebox_mesh, Vector3(0.49, 0.63, -0.48), trim_mat)
+    var center_armrest := BoxMesh.new()
+    center_armrest.size = Vector3(0.22, 0.10, 0.44)
+    _add_cabin_detail(cabin, "CenterArmrest", center_armrest, Vector3(0.0, 0.50, 0.38), seat_mat)
+    var seat_cushion := BoxMesh.new()
+    seat_cushion.size = Vector3(0.50, 0.035, 0.48)
+    for side in [-1.0, 1.0]:
+        _add_cabin_detail(cabin, "SeatCushionPanel" + str(side), seat_cushion, Vector3(side * 0.48, 0.52, 0.30), trim_mat)
+        var door_pull := BoxMesh.new()
+        door_pull.size = Vector3(0.16, 0.045, 0.12)
+        _add_cabin_detail(cabin, "DoorPullHandle" + str(side), door_pull, Vector3(side * 0.84, 0.58, 0.22), dark_mat)
+        var window_switch := BoxMesh.new()
+        window_switch.size = Vector3(0.10, 0.035, 0.06)
+        _add_cabin_detail(cabin, "WindowSwitch" + str(side), window_switch, Vector3(side * 0.79, 0.55, 0.28), black_mat if false else dark_mat)
+    var floor_mesh := BoxMesh.new()
+    floor_mesh.size = Vector3(1.48, 0.06, 1.70)
+    _add_cabin_detail(cabin, "CabinFloor", floor_mesh, Vector3(0.0, 0.19, 0.05), dark_mat)
+    var roof_handle := BoxMesh.new()
+    roof_handle.size = Vector3(0.20, 0.035, 0.06)
+    for side in [-1.0, 1.0]:
+        _add_cabin_detail(cabin, "RoofGrabHandle" + str(side), roof_handle, Vector3(side * 0.57, 1.43, 0.12), dark_mat)
+
 func _build_car_body() -> void:
     var body_material := _material(Color(0.72, 0.08, 0.06))
     var glass_material := _material(Color(0.10, 0.17, 0.22))
