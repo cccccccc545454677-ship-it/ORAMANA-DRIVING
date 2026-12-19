@@ -13,6 +13,7 @@ func _ready() -> void:
     _build_salas_city()
     _build_regional_villages()
     _add_architecture_details()
+    _build_commercial_centers()
     _build_mountain_scenery()
     _spawn_player_car()
     _show_main_menu()
@@ -1028,3 +1029,101 @@ func _add_building_box(parent: Node3D, size: Vector3, local_position: Vector3, m
     detail.position = local_position
     detail.material_override = material
     parent.add_child(detail)
+
+
+# Small commercial squares and distinct public-service storefronts in the four towns.
+func _build_commercial_centers() -> void:
+    _build_commercial_hub(Vector3(38.0, 0.0, 38.0), "جوانرود", ["بازار مرکزی", "داروخانه", "بانک", "کافه"])
+    _build_commercial_hub(Vector3(-218.0, 0.0, -220.0), "پاوه", ["بازار پاوه", "سوغات", "نانوایی", "کافه"])
+    _build_commercial_hub(Vector3(300.0, 0.0, 300.0), "روانسر", ["مرکز خرید", "داروخانه", "بانک", "سوپرمارکت"])
+    _build_commercial_hub(Vector3(-340.0, 0.0, 205.0), "ثلاث باباجانی", ["بازار", "نانوایی", "فروشگاه", "خدمات"])
+
+func _build_commercial_hub(center: Vector3, town_name: String, shop_names: Array) -> void:
+    var plaza := StaticBody3D.new()
+    plaza.name = "CommercialPlaza"
+    plaza.position = center + Vector3(0.0, -0.18, 0.0)
+
+    var plaza_mesh := BoxMesh.new()
+    plaza_mesh.size = Vector3(76.0, 0.28, 54.0)
+    var plaza_surface := MeshInstance3D.new()
+    plaza_surface.mesh = plaza_mesh
+    plaza_surface.material_override = _city_material(Color(0.52, 0.51, 0.46))
+    plaza.add_child(plaza_surface)
+
+    var plaza_collision := CollisionShape3D.new()
+    var plaza_shape := BoxShape3D.new()
+    plaza_shape.size = plaza_mesh.size
+    plaza_collision.shape = plaza_shape
+    plaza.add_child(plaza_collision)
+    add_child(plaza)
+
+    var offsets := [
+        Vector3(-25.0, 0.0, -12.0),
+        Vector3(-8.0, 0.0, -12.0),
+        Vector3(9.0, 0.0, -12.0),
+        Vector3(26.0, 0.0, -12.0)
+    ]
+    for i in range(shop_names.size()):
+        _make_commercial_shop(
+            center + offsets[i],
+            str(shop_names[i]),
+            town_name,
+            i
+        )
+
+    var plaza_sign := Label3D.new()
+    plaza_sign.text = "مرکز خدمات و خرید " + town_name
+    plaza_sign.font_size = 34
+    plaza_sign.position = center + Vector3(0.0, 9.0, -27.0)
+    plaza_sign.modulate = Color(1.0, 0.9, 0.62)
+    plaza_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    add_child(plaza_sign)
+
+func _make_commercial_shop(center: Vector3, shop_name: String, town_name: String, index: int) -> void:
+    var shop := StaticBody3D.new()
+    shop.name = "Commercial_" + shop_name
+    shop.position = center + Vector3(0.0, 4.0, 0.0)
+
+    var wall_colors := [
+        Color(0.78, 0.70, 0.59),
+        Color(0.70, 0.73, 0.69),
+        Color(0.78, 0.75, 0.65),
+        Color(0.68, 0.67, 0.61)
+    ]
+    var body_mesh := BoxMesh.new()
+    body_mesh.size = Vector3(15.0, 8.0, 12.0)
+    var body := MeshInstance3D.new()
+    body.mesh = body_mesh
+    body.material_override = _city_material(wall_colors[index % wall_colors.size()])
+    shop.add_child(body)
+
+    var collision := CollisionShape3D.new()
+    var collision_shape := BoxShape3D.new()
+    collision_shape.size = body_mesh.size
+    collision.shape = collision_shape
+    shop.add_child(collision)
+
+    # Shopfront glazing and entrance.
+    _add_building_box(shop, Vector3(5.2, 3.2, 0.18), Vector3(-3.2, -0.7, -6.1), _city_material(Color(0.10, 0.25, 0.33)))
+    _add_building_box(shop, Vector3(2.2, 3.2, 0.2), Vector3(3.0, -0.7, -6.15), _city_material(Color(0.26, 0.17, 0.11)))
+    _add_building_box(shop, Vector3(12.0, 0.65, 2.0), Vector3(0.0, -1.0, -7.0), _city_material(Color(0.58, 0.22, 0.14)))
+    _add_building_box(shop, Vector3(15.6, 0.45, 12.6), Vector3(0.0, 4.25, 0.0), _city_material(Color(0.34, 0.30, 0.26)))
+
+    var sign := Label3D.new()
+    sign.text = shop_name
+    sign.font_size = 24
+    sign.position = Vector3(0.0, 2.1, -6.3)
+    sign.modulate = Color(1.0, 0.95, 0.78)
+    shop.add_child(sign)
+
+    # Two outdoor display stands, kept clear of the doorway.
+    for side in [-1.0, 1.0]:
+        var display := MeshInstance3D.new()
+        var display_mesh := BoxMesh.new()
+        display_mesh.size = Vector3(1.8, 1.1, 0.9)
+        display.mesh = display_mesh
+        display.position = Vector3(side * 5.3, -3.0, -7.2)
+        display.material_override = _city_material(Color(0.35, 0.39, 0.33))
+        shop.add_child(display)
+
+    add_child(shop)
