@@ -1065,6 +1065,46 @@ func _build_car_body() -> void:
             _build_samand_sedan_details(body_material, glass_material, trim_material)
         _:
             _build_pride_sedan_details(body_material, glass_material, trim_material)
+    _build_vehicle_specific_front_details()
+
+func _build_vehicle_specific_front_details() -> void:
+    var dark := _material(Color(0.025, 0.032, 0.04))
+    var chrome := _material(Color(0.68, 0.71, 0.73))
+    var red := _material(Color(0.72, 0.025, 0.025))
+    var amber := _material(Color(1.0, 0.38, 0.035))
+    var grille_width := 0.82
+    var grille_height := 0.15
+    match vehicle_model_name:
+        "پژو ۲۰۶", "پژو 206", "۲۰۶", "206":
+            grille_width = 0.72
+            grille_height = 0.12
+            _add_box("VehicleFrontBadge", Vector3(0.12, 0.10, 0.035), Vector3(0.0, 0.86, -1.91), chrome)
+            _add_box("VehicleLowerIntake", Vector3(1.12, 0.13, 0.045), Vector3(0.0, 0.58, -1.91), dark)
+        "پژو ۴۰۵", "پژو 405", "۴۰۵", "405":
+            grille_width = 1.02
+            _add_box("VehicleFrontChromeBar", Vector3(1.08, 0.035, 0.035), Vector3(0.0, 0.85, -1.91), chrome)
+            _add_box("VehicleLowerIntake", Vector3(1.20, 0.12, 0.045), Vector3(0.0, 0.57, -1.91), dark)
+        "سمند":
+            grille_width = 0.90
+            _add_box("VehicleFrontBadge", Vector3(0.16, 0.11, 0.035), Vector3(0.0, 0.85, -1.92), chrome)
+            _add_box("VehicleLowerIntake", Vector3(1.18, 0.14, 0.045), Vector3(0.0, 0.58, -1.91), dark)
+        "دنا", "دنا پلاس":
+            grille_width = 0.88
+            grille_height = 0.20
+            _add_box("VehicleFrontChromeBar", Vector3(0.96, 0.045, 0.04), Vector3(0.0, 0.89, -1.92), chrome)
+            _add_box("VehicleLowerIntake", Vector3(1.22, 0.16, 0.045), Vector3(0.0, 0.56, -1.91), dark)
+        "تیبا", "تیبا ۱":
+            grille_width = 0.76
+            _add_box("VehicleFrontBadge", Vector3(0.12, 0.09, 0.035), Vector3(0.0, 0.84, -1.91), chrome)
+        "پیکان وانت":
+            grille_width = 0.92
+            _add_box("VehicleFrontChromeBar", Vector3(1.02, 0.045, 0.04), Vector3(0.0, 0.84, -1.91), chrome)
+        _:
+            grille_width = 0.82
+    _add_box("VehicleSpecificGrille", Vector3(grille_width, grille_height, 0.045), Vector3(0.0, 0.77, -1.91), dark)
+    for side in [-1.0, 1.0]:
+        _add_box("VehicleFrontIndicatorTrim", Vector3(0.16, 0.055, 0.025), Vector3(side * 0.78, 0.76, -1.91), amber)
+        _add_box("VehicleRearReflectorTrim", Vector3(0.30, 0.045, 0.025), Vector3(side * 0.63, 0.73, 1.91), red)
 
 func _build_openable_doors(body_material: Material, glass_material: Material, trim_material: Material) -> void:
     door_hinges.clear()
