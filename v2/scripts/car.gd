@@ -156,6 +156,7 @@ var drift_angle := 0.0
 var suspension_bounce := 0.0
 var previous_vertical_speed := 0.0
 var update_mobile_visuals := true
+var smoothed_steering_input: float = 0.0
 
 func _apply_driving_physics(delta: float) -> void:
     var forward := -global_transform.basis.z
@@ -170,11 +171,14 @@ func _apply_driving_physics(delta: float) -> void:
         grip *= lerpf(1.0, 0.24, handbrake_amount)
     if abs_active:
         grip *= 0.82
-    var steering_load := absf(steering_input) * speed_ratio
+    # Smooth steering response to prevent abrupt direction changes on touch controls.
+    var steering_response := 7.5 if OS.has_feature("mobile") else 10.0
+    smoothed_steering_input = move_toward(smoothed_steering_input, steering_input, steering_response * delta)
+    var steering_load := absf(smoothed_steering_input) * speed_ratio
     var grip_limit := lerpf(1.0, 0.58, steering_load)
     grip *= grip_limit
     # Steering generates a small lateral force; reduced grip lets the car slide naturally.
-    var cornering_force := steering_input * absf(forward_speed) * 0.16 * (1.0 - grip_limit + 0.25)
+    var cornering_force := smoothed_steering_input * absf(forward_speed) * 0.16 * (1.0 - grip_limit + 0.25)
     lateral_speed += cornering_force * delta
     lateral_speed = move_toward(lateral_speed, 0.0, grip * delta)
     lateral_drift_speed = clampf(lateral_speed, -absf(speed) * 0.48, absf(speed) * 0.48)
@@ -184,7 +188,7 @@ func _apply_driving_physics(delta: float) -> void:
 
     # Steering becomes less aggressive as speed rises.
     var steering_scale := lerpf(1.0, 0.42, speed_ratio)
-    var steering_amount := steering_input * steering_scale
+    var steering_amount := smoothed_steering_input * steering_scale
     if absf(forward_speed) > 0.25:
         var direction_sign := signf(forward_speed)
         var turn_rate := steering_amount * steering_speed * clampf(absf(forward_speed) / 5.0, 0.0, 1.0)
@@ -208,7 +212,7 @@ func _apply_driving_physics(delta: float) -> void:
     suspension_velocity = move_toward(suspension_velocity, 0.0, 4.5 * delta)
     suspension_compression = clampf(suspension_compression + suspension_velocity * delta, -0.10, 0.22)
     body_pitch_visual = lerpf(body_pitch_visual, braking_pitch - acceleration_pitch, minf(delta * 5.0, 1.0))
-    body_roll_visual = lerpf(body_roll_visual, -steering_input * clampf(absf(speed) / 35.0, 0.0, 1.0) * 0.045, minf(delta * 4.0, 1.0))
+    body_roll_visual = lerpf(body_roll_visual, -smoothed_steering_input * clampf(absf(speed) / 35.0, 0.0, 1.0) * 0.045, minf(delta * 4.0, 1.0))
     if not OS.has_feature("mobile") or update_mobile_visuals:
         for wheel_index in range(all_wheels.size()):
             var wheel := all_wheels[wheel_index]
