@@ -713,9 +713,23 @@ func _build_detailed_cabin() -> void:
         var door_pull := BoxMesh.new()
         door_pull.size = Vector3(0.16, 0.045, 0.12)
         _add_cabin_detail(cabin, "DoorPullHandle" + str(side), door_pull, Vector3(side * 0.84, 0.58, 0.22), dark_mat)
+        var inner_latch := BoxMesh.new()
+        inner_latch.size = Vector3(0.12, 0.025, 0.035)
+        _add_cabin_detail(cabin, "InteriorDoorLatch" + str(side), inner_latch, Vector3(side * 0.83, 0.68, 0.05), trim_mat)
+        var door_armrest := BoxMesh.new()
+        door_armrest.size = Vector3(0.12, 0.075, 0.58)
+        _add_cabin_detail(cabin, "DoorArmrest" + str(side), door_armrest, Vector3(side * 0.82, 0.52, 0.30), soft_mat)
+        var lock_pin := CylinderMesh.new()
+        lock_pin.top_radius = 0.012
+        lock_pin.bottom_radius = 0.012
+        lock_pin.height = 0.11
+        _add_cabin_detail(cabin, "DoorLockPin" + str(side), lock_pin, Vector3(side * 0.82, 0.79, 0.72), dark_mat)
         var window_switch := BoxMesh.new()
         window_switch.size = Vector3(0.10, 0.035, 0.06)
         _add_cabin_detail(cabin, "WindowSwitch" + str(side), window_switch, Vector3(side * 0.79, 0.55, 0.28), dark_mat)
+        var speaker_grille := BoxMesh.new()
+        speaker_grille.size = Vector3(0.18, 0.012, 0.18)
+        _add_cabin_detail(cabin, "DoorSpeakerGrille" + str(side), speaker_grille, Vector3(side * 0.82, 0.36, 0.43), dark_mat)
     var floor_mesh := BoxMesh.new()
     floor_mesh.size = Vector3(1.48, 0.06, 1.70)
     _add_cabin_detail(cabin, "CabinFloor", floor_mesh, Vector3(0.0, 0.19, 0.05), dark_mat)
