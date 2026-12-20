@@ -562,7 +562,7 @@ func _build_detailed_cabin() -> void:
         needle_part.rotation.z = deg_to_rad(-18.0 + float(gauge_index) * 14.0)
     var gear_pattern := BoxMesh.new()
     gear_pattern.size = Vector3(0.12, 0.012, 0.08)
-    _add_cabin_detail(cabin, "GearPatternPlate", gear_pattern, Vector3(0.0, 0.985, 0.12), chrome if false else trim_mat)
+    _add_cabin_detail(cabin, "GearPatternPlate", gear_pattern, Vector3(0.0, 0.985, 0.12), trim_mat)
 
 func _build_car_body() -> void:
     var body_material := _material(Color(0.72, 0.08, 0.06))
