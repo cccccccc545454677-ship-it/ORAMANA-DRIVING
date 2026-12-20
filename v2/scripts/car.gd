@@ -619,6 +619,36 @@ func _build_detailed_cabin() -> void:
     glovebox_line.size = Vector3(0.40, 0.012, 0.012)
     _add_cabin_detail(cabin, "GloveboxAccentLine", glovebox_line, Vector3(0.49, 0.655, -0.505), satin_mat)
 
+
+    # More detailed front seats with layered cushions, bolsters and stitching.
+    var seat_fabric := _material(Color(0.105, 0.115, 0.12))
+    var seat_side := _material(Color(0.075, 0.082, 0.088))
+    var seat_stitch := _material(Color(0.30, 0.31, 0.30))
+    for seat_index in range(2):
+        var x_pos := -0.43 + float(seat_index) * 0.86
+        var cushion := BoxMesh.new()
+        cushion.size = Vector3(0.62, 0.16, 0.58)
+        _add_cabin_detail(cabin, "SeatCushion" + str(seat_index), cushion, Vector3(x_pos, 0.34, -0.02), seat_fabric)
+        var backrest := BoxMesh.new()
+        backrest.size = Vector3(0.62, 0.78, 0.18)
+        var back_part := _add_cabin_detail(cabin, "SeatBackrest" + str(seat_index), backrest, Vector3(x_pos, 0.76, 0.25), seat_fabric)
+        back_part.rotation.x = deg_to_rad(-7.0)
+        var headrest := BoxMesh.new()
+        headrest.size = Vector3(0.34, 0.22, 0.16)
+        _add_cabin_detail(cabin, "SeatHeadrest" + str(seat_index), headrest, Vector3(x_pos, 1.24, 0.28), seat_fabric)
+        for side in [-1.0, 1.0]:
+            var bolster := BoxMesh.new()
+            bolster.size = Vector3(0.10, 0.68, 0.20)
+            var bolster_part := _add_cabin_detail(cabin, "SeatBolster" + str(seat_index) + "_" + str(side), bolster, Vector3(x_pos + side * 0.27, 0.77, 0.16), seat_side)
+            bolster_part.rotation.x = deg_to_rad(-7.0)
+            var seam := BoxMesh.new()
+            seam.size = Vector3(0.012, 0.58, 0.012)
+            var seam_part := _add_cabin_detail(cabin, "SeatStitch" + str(seat_index) + "_" + str(side), seam, Vector3(x_pos + side * 0.19, 0.77, 0.145), seat_stitch)
+            seam_part.rotation.x = deg_to_rad(-7.0)
+        var cushion_seam := BoxMesh.new()
+        cushion_seam.size = Vector3(0.012, 0.012, 0.42)
+        _add_cabin_detail(cabin, "SeatCushionSeam" + str(seat_index), cushion_seam, Vector3(x_pos, 0.425, -0.02), seat_stitch)
+
 func _build_car_body() -> void:
     var body_material := _material(Color(0.72, 0.08, 0.06))
     var glass_material := _material(Color(0.10, 0.17, 0.22))
