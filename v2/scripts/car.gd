@@ -726,7 +726,7 @@ func _build_detailed_cabin() -> void:
         _add_cabin_detail(cabin, "InteriorDoorLatch" + str(side), inner_latch, Vector3(side * 0.83, 0.68, 0.05), trim_mat)
         var door_armrest := BoxMesh.new()
         door_armrest.size = Vector3(0.12, 0.075, 0.58)
-        _add_cabin_detail(cabin, "DoorArmrest" + str(side), door_armrest, Vector3(side * 0.82, 0.52, 0.30), soft_mat)
+        _add_cabin_detail(cabin, "DoorArmrest" + str(side), door_armrest, Vector3(side * 0.82, 0.52, 0.30), trim_mat)
         var lock_pin := CylinderMesh.new()
         lock_pin.top_radius = 0.012
         lock_pin.bottom_radius = 0.012
