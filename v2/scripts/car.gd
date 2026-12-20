@@ -133,6 +133,83 @@ func apply_vehicle_profile(model_name: String, power: float, speed_limit: float,
     acceleration = power
     max_speed = speed_limit
     steering_speed = steering
+    _build_selected_vehicle_profile_visuals()
+
+func _build_selected_vehicle_profile_visuals() -> void:
+    var previous := get_node_or_null("VehicleProfileVisuals")
+    if is_instance_valid(previous):
+        previous.queue_free()
+    var profile_root := Node3D.new()
+    profile_root.name = "VehicleProfileVisuals"
+    add_child(profile_root)
+    var paint := StandardMaterial3D.new()
+    paint.albedo_color = Color(0.72, 0.08, 0.06)
+    paint.roughness = 0.3
+    paint.metallic = 0.2
+    var dark_glass := StandardMaterial3D.new()
+    dark_glass.albedo_color = Color(0.07, 0.12, 0.16, 0.82)
+    dark_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    dark_glass.roughness = 0.16
+    var trim := _material(Color(0.10, 0.11, 0.12))
+    var roof_size := Vector3(1.48, 0.10, 1.18)
+    var roof_z := -0.18
+    var rear_deck_size := Vector3(1.45, 0.10, 0.48)
+    var rear_deck_z := 1.12
+    match vehicle_model_name:
+        "پژو ۲۰۶", "پژو 206", "۲۰۶", "206":
+            roof_size = Vector3(1.48, 0.12, 1.05)
+            roof_z = -0.10
+            rear_deck_size = Vector3(1.35, 0.12, 0.42)
+            rear_deck_z = 1.12
+        "پژو ۴۰۵", "پژو 405", "۴۰۵", "405", "سمند":
+            roof_size = Vector3(1.52, 0.12, 1.30)
+            roof_z = -0.12
+            rear_deck_size = Vector3(1.50, 0.12, 0.58)
+            rear_deck_z = 1.08
+        "دنا", "دنا پلاس":
+            roof_size = Vector3(1.50, 0.12, 1.22)
+            roof_z = -0.12
+            rear_deck_size = Vector3(1.48, 0.13, 0.55)
+            rear_deck_z = 1.10
+        "تیبا", "تیبا ۱":
+            roof_size = Vector3(1.46, 0.11, 1.16)
+            roof_z = -0.14
+        "پیکان وانت":
+            roof_size = Vector3(1.42, 0.12, 0.82)
+            roof_z = -0.42
+            var bed := MeshInstance3D.new()
+            bed.name = "PickupCargoBed"
+            var bed_mesh := BoxMesh.new()
+            bed_mesh.size = Vector3(1.48, 0.24, 1.22)
+            bed.mesh = bed_mesh
+            bed.position = Vector3(0.0, 0.91, 1.12)
+            bed.material_override = trim
+            profile_root.add_child(bed)
+            for side in [-1.0, 1.0]:
+                var rail := MeshInstance3D.new()
+                rail.name = "PickupBedRail"
+                var rail_mesh := BoxMesh.new()
+                rail_mesh.size = Vector3(0.07, 0.48, 1.25)
+                rail.mesh = rail_mesh
+                rail.position = Vector3(side * 0.73, 1.13, 1.12)
+                rail.material_override = paint
+                profile_root.add_child(rail)
+    var roof := MeshInstance3D.new()
+    roof.name = "VehicleProfileRoof"
+    var roof_mesh := BoxMesh.new()
+    roof_mesh.size = roof_size
+    roof.mesh = roof_mesh
+    roof.position = Vector3(0.0, 1.82, roof_z)
+    roof.material_override = paint
+    profile_root.add_child(roof)
+    var rear_deck := MeshInstance3D.new()
+    rear_deck.name = "VehicleProfileRearDeck"
+    var deck_mesh := BoxMesh.new()
+    deck_mesh.size = rear_deck_size
+    rear_deck.mesh = deck_mesh
+    rear_deck.position = Vector3(0.0, 1.12, rear_deck_z)
+    rear_deck.material_override = paint
+    profile_root.add_child(rear_deck)
 
 const GEAR_LIMITS := [0.0, 12.0, 22.0, 32.0, 42.0, 52.0]
 
