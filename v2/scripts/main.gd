@@ -502,8 +502,8 @@ func _setup_daylight() -> void:
 
     environment.sky = sky
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-    environment.ambient_light_energy = 0.72
-    environment.ambient_light_sky_contribution = 0.82
+    environment.ambient_light_energy = 0.82
+    environment.ambient_light_sky_contribution = 0.88
     environment.reflected_light_source = Environment.REFLECTION_SOURCE_BG
     environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     environment.tonemap_exposure = 1.0
@@ -524,8 +524,9 @@ func _setup_daylight() -> void:
     sun.shadow_enabled = true
     sun.directional_shadow_max_distance = 90.0
     sun.directional_shadow_blend_splits = true
-    sun.shadow_bias = 0.06
-    sun.shadow_normal_bias = 1.4
+    sun.shadow_bias = 0.045
+    sun.shadow_normal_bias = 1.1
+    sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
     add_child(sun)
 
 func _build_regional_roads() -> void:
