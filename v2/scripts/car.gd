@@ -305,7 +305,7 @@ func _physics_process(delta: float) -> void:
         speed = move_toward(speed, 0.0, (1.2 if clutch_engagement < 0.05 else engine_braking) * delta)
 
     speed = clampf(speed, -10.0, minf(max_speed, gear_limit if gear > 0 else max_speed))
-    rotation.y -= steering_input * steering_speed * delta * clampf(absf(speed) / 8.0, 0.0, 1.0)
+    # Steering rotation is already integrated in _apply_driving_physics; do not apply it twice.
     if is_instance_valid(steering_wheel_mesh):
         steering_wheel_mesh.rotation.z = steering_input * 0.78
     if is_instance_valid(gear_lever_mesh):
