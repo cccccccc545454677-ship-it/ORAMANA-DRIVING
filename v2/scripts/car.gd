@@ -1896,7 +1896,13 @@ func _build_lights() -> void:
         _add_box("TailLightReverseSection", Vector3(0.11, 0.075, 0.025), Vector3(x, 0.84, 1.88), _material(Color(0.82, 0.86, 0.84)))
         _add_box("TailLightUpperRedSection", Vector3(0.30, 0.055, 0.025), Vector3(x, 1.025, 1.88), _material(Color(0.52, 0.012, 0.008)))
         _add_box("TailLightAmberSection", Vector3(0.09, 0.10, 0.025), Vector3(x + (0.16 if x > 0.0 else -0.16), 0.91, 1.88), _material(Color(1.0, 0.28, 0.012)))
-        _brake_lamp_nodes.append(_make_lamp("BrakeLight", Vector3(x, 0.91, 1.875), Vector3(0.30, 0.16, 0.035), Color(1.0, 0.015, 0.005)))
+        # Layered LED signature bars inside each rear lamp.
+        for led_index: int in range(3):
+            var led_bar := _make_lamp("RearTailLED", Vector3(x, 0.865 + float(led_index) * 0.045, 1.967), Vector3(0.22, 0.014, 0.012), Color(1.0, 0.025, 0.012))
+            _tail_lamp_nodes.append(led_bar)
+        var reverse_lamp := _make_lamp("ReverseLight", Vector3(x, 0.825, 1.969), Vector3(0.12, 0.045, 0.012), Color(0.88, 0.94, 1.0))
+        reverse_lamp.material_override.emission_energy_multiplier = 0.0
+        _brake_lamp_nodes.append(_make_lamp("BrakeLight", Vector3(x, 0.91, 1.975), Vector3(0.30, 0.16, 0.018), Color(1.0, 0.015, 0.005)))
         var brake_glow := OmniLight3D.new()
         brake_glow.name = "BrakeGlow"
         brake_glow.position = Vector3(x, 0.92, 1.98)
@@ -1909,6 +1915,9 @@ func _build_lights() -> void:
 
         _indicator_nodes.append(_make_lamp("FrontIndicator", Vector3(x * 1.25, 0.90, -1.86), Vector3(0.16, 0.12, 0.04), Color(1.0, 0.38, 0.015)))
         _indicator_nodes.append(_make_lamp("RearIndicator", Vector3(x * 1.25, 0.90, 1.87), Vector3(0.16, 0.12, 0.04), Color(1.0, 0.38, 0.015)))
+
+    # High-mounted center brake lamp at the top of the rear window.
+    _brake_lamp_nodes.append(_make_lamp("CenterHighMountedBrakeLight", Vector3(0.0, 1.72, 1.63), Vector3(0.42, 0.045, 0.018), Color(1.0, 0.012, 0.004)))
 
 func _set_lamp_energy(lamp: MeshInstance3D, energy: float) -> void:
     var material := lamp.material_override as StandardMaterial3D
