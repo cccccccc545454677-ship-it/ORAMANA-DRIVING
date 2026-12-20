@@ -131,9 +131,13 @@ func _show_parking() -> void:
     var layout := _make_base("پارکینگ خودرو")
     _add_label(layout, "موجودی: " + str(coins) + " سکه")
     _add_label(layout, "خودروی انتخاب‌شده: " + selected_vehicle)
+    var selected_profile: Dictionary = VEHICLE_PROFILES.get(selected_vehicle, VEHICLE_PROFILES["پراید"])
+    _add_label(layout, "قدرت موتور: " + str(selected_profile["power"]) + " | سرعت هدف: " + str(selected_profile["speed"]))
+    _add_label(layout, "رنگ فعلی خودرو در نمایشگاه")
     for model_name in VEHICLE_PROFILES.keys():
         if bool(owned_vehicles.get(model_name, false)):
-            _add_button(layout, "انتخاب " + model_name, _select_vehicle.bind(model_name))
+            var selection_caption := ("✓ خودروی فعال: " if model_name == selected_vehicle else "انتخاب ")
+            _add_button(layout, selection_caption + model_name, _select_vehicle.bind(model_name))
             if model_name != "پراید":
                 _add_button(layout, "فروش " + model_name + " — " + str(int(VEHICLE_PRICES[model_name] * 0.7)) + " سکه", _sell_vehicle.bind(model_name))
         else:
