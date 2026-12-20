@@ -307,19 +307,33 @@ func _load_game_progress() -> void:
 
 
 func _apply_mobile_quality_settings() -> void:
-    # Keep a bright clear daytime look while reducing costly effects on phones.
+    # Low-cost rendering preset for Android phones.
     RenderingServer.set_default_clear_color(Color(0.45, 0.72, 0.94, 1.0))
-    if ProjectSettings.has_setting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality"):
-        RenderingServer.directional_shadow_atlas_set_size(1024, true)
-    # Balanced shadow quality for mobile: retain crisp silhouettes without expensive AA.
-    if ProjectSettings.has_setting("rendering/lights_and_shadows/directional_shadow/size"):
-        ProjectSettings.set_setting("rendering/lights_and_shadows/directional_shadow/size", 1024)
     var viewport := get_viewport()
     if is_instance_valid(viewport):
         viewport.msaa_3d = Viewport.MSAA_DISABLED
         viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
         viewport.use_taa = false
+        if OS.has_feature("mobile"):
+            viewport.scaling_3d_scale = 0.72
+    if OS.has_feature("mobile"):
+        ProjectSettings.set_setting("rendering/lights_and_shadows/directional_shadow/size", 512)
 
+
+
+func _apply_mobile_scene_optimization() -> void:
+    if not OS.has_feature("mobile"):
+        return
+    # Disable expensive real-time shadows on the low-end mobile preset.
+    var pending: Array[Node] = [self]
+    while not pending.is_empty():
+        var node: Node = pending.pop_back()
+        for child in node.get_children():
+            pending.append(child)
+        if node is Light3D:
+            (node as Light3D).shadow_enabled = false
+        if node is GeometryInstance3D:
+            (node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _setup_nature_audio() -> void:
     # Quiet outdoor ambience only: soft wind and occasional synthesized bird calls.
@@ -416,7 +430,8 @@ func _set_loading_progress(percent: float, message: String) -> void:
         loading_progress.value = percent
 
 func _initialize_world() -> void:
-    _setup_nature_audio()
+    if not OS.has_feature("mobile"):
+        _setup_nature_audio()
     call_deferred("_load_game_progress")
     _build_minimap()
     _build_hud_panel()
@@ -456,6 +471,7 @@ func _initialize_world() -> void:
     _build_parking_showroom()
     _setup_mission_system()
     _setup_race_system()
+    _apply_mobile_scene_optimization()
     await get_tree().process_frame
     _set_loading_progress(100, "آماده شد!")
     await get_tree().create_timer(0.35).timeout
