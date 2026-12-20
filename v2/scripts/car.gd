@@ -1090,17 +1090,34 @@ func _build_car_body() -> void:
                 sidewall_ring.rotation.z = PI * 0.5
                 sidewall_ring.material_override = sidewall_material
                 add_child(sidewall_ring)
-            for tread_index in range(16):
-                var tread_angle := TAU * float(tread_index) / 16.0
-                var tread := MeshInstance3D.new()
-                tread.name = "TireTreadBlock"
-                var tread_mesh := BoxMesh.new()
-                tread_mesh.size = Vector3(0.17, 0.045, 0.075)
-                tread.mesh = tread_mesh
-                tread.position = Vector3(x, 0.42 + sin(tread_angle) * 0.382, z + cos(tread_angle) * 0.382)
-                tread.rotation.x = tread_angle
-                tread.material_override = tire_material
-                add_child(tread)
+            # Directional zig-zag tread blocks across the tire crown.
+            var tread_groove_material := _material(Color(0.018, 0.019, 0.021))
+            tread_groove_material.roughness = 0.98
+            for tread_index in range(28):
+                var tread_angle := TAU * float(tread_index) / 28.0
+                for tread_lane: float in [-1.0, 0.0, 1.0]:
+                    var tread := MeshInstance3D.new()
+                    tread.name = "TireTreadBlock"
+                    var tread_mesh := BoxMesh.new()
+                    tread_mesh.size = Vector3(0.115, 0.035, 0.052)
+                    tread.mesh = tread_mesh
+                    tread.position = Vector3(x + tread_lane * 0.065, 0.42 + sin(tread_angle) * 0.384, z + cos(tread_angle) * 0.384)
+                    tread.rotation.x = tread_angle
+                    tread.rotation.y = tread_lane * 0.22
+                    tread.material_override = tire_material
+                    add_child(tread)
+            # Fine circumferential grooves at both shoulders.
+            for shoulder: float in [-1.0, 1.0]:
+                var groove := MeshInstance3D.new()
+                groove.name = "TireShoulderGroove"
+                var groove_mesh := TorusMesh.new()
+                groove_mesh.inner_radius = 0.365
+                groove_mesh.outer_radius = 0.372
+                groove.mesh = groove_mesh
+                groove.position = Vector3(x + shoulder * 0.075, 0.42, z)
+                groove.rotation.z = PI * 0.5
+                groove.material_override = tread_groove_material
+                add_child(groove)
             # Brake rotor and caliper details, visible through the alloy spokes.
             var brake_rotor_material := _material(Color(0.30, 0.32, 0.33))
             brake_rotor_material.metallic = 0.72
