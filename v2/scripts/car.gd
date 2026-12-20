@@ -89,7 +89,7 @@ func _find_cabin_controls() -> void:
 
 func _animate_cabin_controls(delta: float) -> void:
     if is_instance_valid(steering_wheel_node):
-        var target_angle := -steering_input * 1.05
+        var target_angle := -smoothed_steering_input * 1.05
         steering_visual_angle = lerpf(steering_visual_angle, target_angle, minf(delta * 9.0, 1.0))
         steering_wheel_node.rotation.z = steering_visual_angle
     if is_instance_valid(gear_lever_node):
@@ -210,6 +210,122 @@ func _build_selected_vehicle_profile_visuals() -> void:
     rear_deck.position = Vector3(0.0, 1.12, rear_deck_z)
     rear_deck.material_override = paint
     profile_root.add_child(rear_deck)
+
+    # Model-specific hood creases, trunk seam, door handles and side protection.
+    var chrome := _material(Color(0.68, 0.71, 0.73))
+    var dark_trim := _material(Color(0.045, 0.05, 0.055))
+    var handle_z_front := -0.48
+    var handle_z_rear := 0.48
+    var hood_line_spacing := 0.54
+    var trunk_width := 1.18
+    match vehicle_model_name:
+        "پژو ۲۰۶", "پژو 206", "۲۰۶", "206":
+            handle_z_front = -0.43
+            handle_z_rear = 0.42
+            hood_line_spacing = 0.48
+            trunk_width = 1.02
+        "پژو ۴۰۵", "پژو 405", "۴۰۵", "405", "سمند":
+            hood_line_spacing = 0.59
+            trunk_width = 1.28
+        "دنا", "دنا پلاس":
+            hood_line_spacing = 0.56
+            trunk_width = 1.26
+        "تیبا", "تیبا ۱":
+            hood_line_spacing = 0.50
+            trunk_width = 1.10
+        "پیکان وانت":
+            hood_line_spacing = 0.52
+            trunk_width = 1.20
+    for side in [-1.0, 1.0]:
+        var hood_line := MeshInstance3D.new()
+        hood_line.name = "VehicleHoodCrease"
+        var hood_mesh := BoxMesh.new()
+        hood_mesh.size = Vector3(0.025, 0.018, 0.72)
+        hood_line.mesh = hood_mesh
+        hood_line.position = Vector3(side * hood_line_spacing, 1.105, -1.32)
+        hood_line.material_override = chrome
+        profile_root.add_child(hood_line)
+        var handle := MeshInstance3D.new()
+        handle.name = "VehicleDoorHandle"
+        var handle_mesh := BoxMesh.new()
+        handle_mesh.size = Vector3(0.035, 0.05, 0.17)
+        handle.mesh = handle_mesh
+        handle.position = Vector3(side * 0.955, 1.06, handle_z_front)
+        handle.material_override = chrome
+        profile_root.add_child(handle)
+        if vehicle_model_name != "پیکان وانت":
+            var rear_handle := MeshInstance3D.new()
+            rear_handle.name = "VehicleRearDoorHandle"
+            rear_handle.mesh = handle_mesh
+            rear_handle.position = Vector3(side * 0.955, 1.06, handle_z_rear)
+            rear_handle.material_override = chrome
+            profile_root.add_child(rear_handle)
+        var side_line := MeshInstance3D.new()
+        side_line.name = "VehicleSideCharacterLine"
+        var side_mesh := BoxMesh.new()
+        side_mesh.size = Vector3(0.025, 0.025, 1.45)
+        side_line.mesh = side_mesh
+        side_line.position = Vector3(side * 0.955, 0.83, 0.08)
+        side_line.material_override = trim
+        profile_root.add_child(side_line)
+
+    var trunk_seam := MeshInstance3D.new()
+    trunk_seam.name = "VehicleTrunkSeam"
+    var trunk_mesh := BoxMesh.new()
+    trunk_mesh.size = Vector3(trunk_width, 0.018, 0.025)
+    trunk_seam.mesh = trunk_mesh
+    trunk_seam.position = Vector3(0.0, 1.18, 1.46)
+    trunk_seam.material_override = dark_trim
+    profile_root.add_child(trunk_seam)
+
+    # Extra pickup bed tailgate detail, separate from sedan trunk trim.
+    if vehicle_model_name == "پیکان وانت":
+        var tailgate := MeshInstance3D.new()
+        tailgate.name = "PickupTailgate"
+        var tailgate_mesh := BoxMesh.new()
+        tailgate_mesh.size = Vector3(1.38, 0.32, 0.07)
+        tailgate.mesh = tailgate_mesh
+        tailgate.position = Vector3(0.0, 1.02, 1.78)
+        tailgate.material_override = paint
+        profile_root.add_child(tailgate)
+
+    # A model-specific dashboard trim and seat accent suggest each cabin variant.
+    var cabin_trim_color := Color(0.12, 0.13, 0.14)
+    var seat_accent_color := Color(0.16, 0.17, 0.18)
+    match vehicle_model_name:
+        "پژو ۲۰۶", "پژو 206", "۲۰۶", "206":
+            cabin_trim_color = Color(0.16, 0.17, 0.18)
+            seat_accent_color = Color(0.10, 0.12, 0.14)
+        "پژو ۴۰۵", "پژو 405", "۴۰۵", "405":
+            cabin_trim_color = Color(0.20, 0.19, 0.17)
+        "سمند":
+            cabin_trim_color = Color(0.18, 0.17, 0.15)
+        "دنا", "دنا پلاس":
+            cabin_trim_color = Color(0.08, 0.10, 0.12)
+            seat_accent_color = Color(0.13, 0.14, 0.16)
+        "تیبا", "تیبا ۱":
+            cabin_trim_color = Color(0.14, 0.15, 0.16)
+        "پیکان وانت":
+            cabin_trim_color = Color(0.19, 0.17, 0.14)
+    var cabin_trim := _material(cabin_trim_color)
+    var seat_accent := _material(seat_accent_color)
+    for side in [-1.0, 1.0]:
+        var cabin_door_insert := MeshInstance3D.new()
+        cabin_door_insert.name = "VehicleCabinDoorInsert"
+        var insert_mesh := BoxMesh.new()
+        insert_mesh.size = Vector3(0.025, 0.18, 0.50)
+        cabin_door_insert.mesh = insert_mesh
+        cabin_door_insert.position = Vector3(side * 0.79, 0.68, 0.06)
+        cabin_door_insert.material_override = cabin_trim
+        profile_root.add_child(cabin_door_insert)
+        var seat_stripe := MeshInstance3D.new()
+        seat_stripe.name = "VehicleSeatAccent"
+        var stripe_mesh := BoxMesh.new()
+        stripe_mesh.size = Vector3(0.045, 0.38, 0.035)
+        seat_stripe.mesh = stripe_mesh
+        seat_stripe.position = Vector3(side * 0.48, 0.90, 0.43)
+        seat_stripe.material_override = seat_accent
+        profile_root.add_child(seat_stripe)
 
 const GEAR_LIMITS := [0.0, 12.0, 22.0, 32.0, 42.0, 52.0]
 
@@ -1169,7 +1285,7 @@ func _animate_vehicle_doors(delta: float) -> void:
         var target_angle := 0.0
         if doors_open:
             target_angle = door_open_angle * side_sign
-        hinge.rotation.y = lerpf(hinge.rotation.y, target_angle, minf(delta * 4.5, 1.0))
+        hinge.rotation.y = lerpf(hinge.rotation.y, target_angle, minf(delta * 6.0, 1.0))
 
 func _build_exterior_details(body_material: Material, glass_material: Material, tire_material: Material, trim_material: Material, mirror_material: Material) -> void:
     var dark_trim := _material(Color(0.055, 0.06, 0.065))
