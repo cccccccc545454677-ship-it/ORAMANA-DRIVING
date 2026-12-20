@@ -310,23 +310,12 @@ func _physics_process(delta: float) -> void:
 
     speed = clampf(speed, -10.0, minf(max_speed, gear_limit if gear > 0 else max_speed))
     # Steering rotation is already integrated in _apply_driving_physics; do not apply it twice.
-    if is_instance_valid(steering_wheel_mesh):
-        steering_wheel_mesh.rotation.z = steering_input * 0.78
-    if is_instance_valid(gear_lever_mesh):
-        var lever_target := Vector3(0.0, 0.0, 0.0)
-        match gear:
-            -1: lever_target = Vector3(-0.10, 0.0, 0.16)
-            0: lever_target = Vector3(0.0, 0.0, 0.0)
-            1: lever_target = Vector3(-0.10, 0.0, -0.12)
-            2: lever_target = Vector3(0.10, 0.0, -0.12)
-            3: lever_target = Vector3(-0.10, 0.0, -0.02)
-            4: lever_target = Vector3(0.10, 0.0, -0.02)
-            5: lever_target = Vector3(0.10, 0.0, 0.10)
-        gear_lever_mesh.position = gear_lever_mesh.position.lerp(Vector3(0.0, 1.10, 0.12) + lever_target, 12.0 * delta)
-    for front_wheel in front_wheels:
-        front_wheel.rotation.y = -steering_input * 0.38
-    if is_instance_valid(handbrake_lever_mesh):
-        handbrake_lever_mesh.rotation.x = lerpf(handbrake_lever_mesh.rotation.x, -handbrake_amount * 0.62, minf(delta * 10.0, 1.0))
+    # Cosmetic controls and wheel visuals update at a reduced rate on mobile.
+    if update_mobile_visuals:
+        for front_wheel in front_wheels:
+            front_wheel.rotation.y = -steering_input * 0.38
+        if is_instance_valid(handbrake_lever_mesh):
+            handbrake_lever_mesh.rotation.x = lerpf(handbrake_lever_mesh.rotation.x, -handbrake_amount * 0.62, minf(_mobile_visual_delta * 10.0, 1.0))
     var forward := -global_transform.basis.z
     velocity.x = forward.x * speed + global_transform.basis.x.x * lateral_drift_speed
     velocity.z = forward.z * speed + global_transform.basis.x.z * lateral_drift_speed
@@ -335,7 +324,8 @@ func _physics_process(delta: float) -> void:
     move_and_slide()
     _process_collision_damage(impact_velocity)
     brake_lights_on = (brake_input and brake_pressure > 0.05) or handbrake_input
-    _update_lights(delta)
+    if update_mobile_visuals:
+        _update_lights(_mobile_visual_delta if OS.has_feature("mobile") else delta)
 
 func _process_collision_damage(impact_velocity: Vector3) -> void:
     if crash_cooldown > 0.0:
