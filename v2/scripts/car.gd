@@ -124,6 +124,8 @@ var engine_sound_pulse := 0.12
 var effect_audio_player: AudioStreamPlayer3D
 var horn_active := false
 var skid_sound_clock := 0.0
+var _mobile_visual_timer := 0.0
+var _mobile_visual_delta := 0.0
 
 func apply_vehicle_profile(model_name: String, power: float, speed_limit: float, steering: float) -> void:
     vehicle_model_name = model_name
@@ -206,12 +208,13 @@ func _apply_driving_physics(delta: float) -> void:
     suspension_compression = clampf(suspension_compression + suspension_velocity * delta, -0.10, 0.22)
     body_pitch_visual = lerpf(body_pitch_visual, braking_pitch - acceleration_pitch, minf(delta * 5.0, 1.0))
     body_roll_visual = lerpf(body_roll_visual, -steering_input * clampf(absf(speed) / 35.0, 0.0, 1.0) * 0.045, minf(delta * 4.0, 1.0))
-    for wheel_index in range(all_wheels.size()):
-        var wheel := all_wheels[wheel_index]
-        var rest := wheel_rest_positions[wheel_index]
-        var axle_factor := 1.0 if rest.z < 0.0 else 0.82
-        var wheel_offset := -suspension_compression * axle_factor + sin(float(wheel_index) * 1.7 + float(Time.get_ticks_msec()) * 0.012) * minf(impact_force, 0.025)
-        wheel.position.y = lerpf(wheel.position.y, rest.y + wheel_offset, minf(delta * 12.0, 1.0))
+    if not OS.has_feature("mobile") or update_mobile_visuals:
+        for wheel_index in range(all_wheels.size()):
+            var wheel := all_wheels[wheel_index]
+            var rest := wheel_rest_positions[wheel_index]
+            var axle_factor := 1.0 if rest.z < 0.0 else 0.82
+            var wheel_offset := -suspension_compression * axle_factor + sin(float(wheel_index) * 1.7 + float(Time.get_ticks_msec()) * 0.012) * minf(impact_force, 0.025)
+            wheel.position.y = lerpf(wheel.position.y, rest.y + wheel_offset, minf(delta * 12.0, 1.0))
     rotation.x = lerpf(rotation.x, body_pitch_visual, minf(delta * 4.0, 1.0))
     rotation.z = lerpf(rotation.z, body_roll_visual, minf(delta * 4.0, 1.0))
 
@@ -219,10 +222,21 @@ func _physics_process(delta: float) -> void:
     crash_cooldown = maxf(crash_cooldown - delta, 0.0)
     last_crash_intensity = move_toward(last_crash_intensity, 0.0, delta * 2.5)
     gear_shift_cooldown = maxf(gear_shift_cooldown - delta, 0.0)
-    _update_engine_audio(delta)
-    _update_tire_effects(delta)
-    _animate_cabin_controls(delta)
-    _animate_vehicle_doors(delta)
+    # Throttle expensive cosmetic updates on mobile; core vehicle physics stays full-rate.
+    var update_mobile_visuals := true
+    if OS.has_feature("mobile"):
+        _mobile_visual_timer += delta
+        update_mobile_visuals = _mobile_visual_timer >= 0.05
+        if update_mobile_visuals:
+            _mobile_visual_delta = _mobile_visual_timer
+            _mobile_visual_timer = 0.0
+    else:
+        _mobile_visual_delta = delta
+    if update_mobile_visuals:
+        _update_engine_audio(_mobile_visual_delta)
+        _update_tire_effects(_mobile_visual_delta)
+        _animate_cabin_controls(_mobile_visual_delta)
+        _animate_vehicle_doors(_mobile_visual_delta)
     _apply_driving_physics(delta)
     # Clutch pedal is 1.0 when fully pressed. Engagement happens gradually near the bite point.
     clutch_engagement = clampf((0.82 - clutch_input) / 0.42, 0.0, 1.0)
