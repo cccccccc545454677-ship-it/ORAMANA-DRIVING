@@ -629,6 +629,31 @@ func _build_car_body() -> void:
             wheel.position = Vector3(x, 0.42, z)
             wheel.material_override = tire_material
             add_child(wheel)
+            # Raised sidewall rings and restrained tread blocks add tire definition.
+            var sidewall_material := _material(Color(0.055, 0.057, 0.06))
+            sidewall_material.roughness = 0.92
+            for tire_face: float in [-1.0, 1.0]:
+                var sidewall_ring := MeshInstance3D.new()
+                sidewall_ring.name = "TireSidewallRing"
+                var sidewall_mesh := TorusMesh.new()
+                sidewall_mesh.inner_radius = 0.315
+                sidewall_mesh.outer_radius = 0.335
+                sidewall_ring.mesh = sidewall_mesh
+                sidewall_ring.position = Vector3(x + tire_face * 0.113, 0.42, z)
+                sidewall_ring.rotation.z = PI * 0.5
+                sidewall_ring.material_override = sidewall_material
+                add_child(sidewall_ring)
+            for tread_index in range(16):
+                var tread_angle := TAU * float(tread_index) / 16.0
+                var tread := MeshInstance3D.new()
+                tread.name = "TireTreadBlock"
+                var tread_mesh := BoxMesh.new()
+                tread_mesh.size = Vector3(0.17, 0.045, 0.075)
+                tread.mesh = tread_mesh
+                tread.position = Vector3(x, 0.42 + sin(tread_angle) * 0.382, z + cos(tread_angle) * 0.382)
+                tread.rotation.x = tread_angle
+                tread.material_override = tire_material
+                add_child(tread)
             # Detailed alloy-style wheel faces on both sides of each tire.
             for face_side: float in [-1.0, 1.0]:
                 var rim := MeshInstance3D.new()
