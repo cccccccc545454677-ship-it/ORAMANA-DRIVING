@@ -729,6 +729,48 @@ func _build_detailed_cabin() -> void:
     rpm_unit.position = Vector3(-0.40, 0.965, -0.91)
     cabin.add_child(rpm_unit)
 
+
+    # Cabin material pass: distinct matte plastics, woven-look upholstery and rubber.
+    var dashboard_finish := StandardMaterial3D.new()
+    dashboard_finish.albedo_color = Color(0.075, 0.083, 0.088)
+    dashboard_finish.roughness = 0.94
+    dashboard_finish.metallic = 0.02
+    var fabric_finish := StandardMaterial3D.new()
+    fabric_finish.albedo_color = Color(0.115, 0.125, 0.13)
+    fabric_finish.roughness = 1.0
+    var rubber_finish := StandardMaterial3D.new()
+    rubber_finish.albedo_color = Color(0.035, 0.04, 0.043)
+    rubber_finish.roughness = 0.98
+    var soft_trim_finish := StandardMaterial3D.new()
+    soft_trim_finish.albedo_color = Color(0.20, 0.21, 0.215)
+    soft_trim_finish.roughness = 0.88
+    var metal_finish := StandardMaterial3D.new()
+    metal_finish.albedo_color = Color(0.34, 0.36, 0.37)
+    metal_finish.metallic = 0.62
+    metal_finish.roughness = 0.34
+    for part in cabin.get_children():
+        if not (part is MeshInstance3D):
+            continue
+        var mesh_part := part as MeshInstance3D
+        var part_name := mesh_part.name.to_lower()
+        if part_name.contains("seat") or part_name.contains("headrest") or part_name.contains("stitch"):
+            mesh_part.material_override = fabric_finish
+        elif part_name.contains("pedal") or part_name.contains("floor") or part_name.contains("gearboot"):
+            mesh_part.material_override = rubber_finish
+        elif part_name.contains("dashboard") or part_name.contains("glovebox") or part_name.contains("console") or part_name.contains("vent"):
+            mesh_part.material_override = dashboard_finish
+        elif part_name.contains("trim") or part_name.contains("door") or part_name.contains("visor"):
+            mesh_part.material_override = soft_trim_finish
+        elif part_name.contains("spoke") or part_name.contains("bezel") or part_name.contains("adjuster"):
+            mesh_part.material_override = metal_finish
+    var carpet := BoxMesh.new()
+    carpet.size = Vector3(1.38, 0.018, 1.52)
+    _add_cabin_detail(cabin, "TexturedCabinCarpet", carpet, Vector3(0.0, 0.225, 0.12), rubber_finish)
+    var door_insert := BoxMesh.new()
+    door_insert.size = Vector3(0.018, 0.20, 0.52)
+    for side: float in [-1.0, 1.0]:
+        _add_cabin_detail(cabin, "DoorFabricInsert" + str(side), door_insert, Vector3(side * 0.815, 0.62, 0.04), fabric_finish)
+
 func _build_car_body() -> void:
     var body_material := _material(Color(0.72, 0.08, 0.06))
     var glass_material := _material(Color(0.10, 0.17, 0.22))
