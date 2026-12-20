@@ -155,6 +155,7 @@ var tire_slip_ratio := 0.0
 var drift_angle := 0.0
 var suspension_bounce := 0.0
 var previous_vertical_speed := 0.0
+var update_mobile_visuals := true
 
 func _apply_driving_physics(delta: float) -> void:
     var forward := -global_transform.basis.z
@@ -223,7 +224,6 @@ func _physics_process(delta: float) -> void:
     last_crash_intensity = move_toward(last_crash_intensity, 0.0, delta * 2.5)
     gear_shift_cooldown = maxf(gear_shift_cooldown - delta, 0.0)
     # Throttle expensive cosmetic updates on mobile; core vehicle physics stays full-rate.
-    var update_mobile_visuals := true
     if OS.has_feature("mobile"):
         _mobile_visual_timer += delta
         update_mobile_visuals = _mobile_visual_timer >= 0.05
