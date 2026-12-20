@@ -506,7 +506,11 @@ func _physics_process(delta: float) -> void:
     # Cosmetic controls and wheel visuals update at a reduced rate on mobile.
     if update_mobile_visuals:
         for front_wheel in front_wheels:
-            front_wheel.rotation.y = -steering_input * 0.38
+            front_wheel.rotation.y = -smoothed_steering_input * 0.38
+        # Rotate all tire meshes around their axle so wheel motion follows vehicle speed.
+        var wheel_spin_delta := -speed * _mobile_visual_delta / 0.39
+        for wheel in all_wheels:
+            wheel.rotate_object_local(Vector3.UP, wheel_spin_delta)
         if is_instance_valid(handbrake_lever_mesh):
             handbrake_lever_mesh.rotation.x = lerpf(handbrake_lever_mesh.rotation.x, -handbrake_amount * 0.62, minf(_mobile_visual_delta * 10.0, 1.0))
     var forward := -global_transform.basis.z
@@ -1161,6 +1165,18 @@ func _build_car_body() -> void:
                     add_child(bolt)
             all_wheels.append(wheel)
             wheel_rest_positions.append(wheel.position)
+            # Raised tread blocks on the tire shoulder improve the visible rubber profile.
+            for tread_index: int in range(12):
+                var tread := MeshInstance3D.new()
+                tread.name = "TireTreadBlock"
+                var tread_mesh := BoxMesh.new()
+                tread_mesh.size = Vector3(0.235, 0.045, 0.075)
+                tread.mesh = tread_mesh
+                var tread_angle := TAU * float(tread_index) / 12.0
+                tread.position = Vector3(x, 0.42 + sin(tread_angle) * 0.365, z + cos(tread_angle) * 0.365)
+                tread.rotation.x = tread_angle
+                tread.material_override = tire_material
+                add_child(tread)
             if z < 0.0:
                 front_wheels.append(wheel)
 
@@ -1368,6 +1384,8 @@ func _build_exterior_details(body_material: Material, glass_material: Material, 
         _add_box("SideMirrorStem", Vector3(0.10, 0.12, 0.10), Vector3(side * 0.88, 1.30, -0.86), dark_trim)
         _add_box("SideMirror", Vector3(mirror_width, mirror_height, mirror_length), Vector3(side * 0.96, 1.34, -0.86), dark_trim)
         _add_box("MirrorGlass", Vector3(0.025, mirror_height * 0.68, mirror_length * 0.70), Vector3(side * 1.045, 1.35, -0.86), mirror_material)
+        _add_box("MirrorIndicatorLens", Vector3(0.018, 0.025, mirror_length * 0.56), Vector3(side * 1.052, 1.285, -0.86), amber)
+        _add_box("MirrorInnerBezel", Vector3(0.012, mirror_height * 0.82, mirror_length * 0.82), Vector3(side * 1.035, 1.35, -0.86), glass_edge)
         _add_box("FrontMudflap", Vector3(0.035, 0.30, 0.26), Vector3(side * 0.98, 0.38, -1.28), rubber)
         _add_box("RearMudflap", Vector3(0.035, 0.30, 0.26), Vector3(side * 0.98, 0.38, 1.28), rubber)
 
