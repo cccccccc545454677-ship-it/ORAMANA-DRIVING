@@ -549,6 +549,18 @@ func _build_car_body() -> void:
         mirror_surface.roughness = 0.10
     var tire_material := _material(Color(0.035, 0.035, 0.04))
     var trim_material := _material(Color(0.72, 0.72, 0.68))
+    var body_surface := body_material as StandardMaterial3D
+    if body_surface:
+        body_surface.roughness = 0.26
+        body_surface.metallic = 0.24
+        body_surface.clearcoat_enabled = true
+        body_surface.clearcoat = 0.42
+    var rim_material := _material(Color(0.58, 0.61, 0.64))
+    rim_material.metallic = 0.88
+    rim_material.roughness = 0.22
+    var rim_dark_material := _material(Color(0.045, 0.05, 0.055))
+    rim_dark_material.metallic = 0.25
+    rim_dark_material.roughness = 0.38
 
     _add_box("LowerBody", Vector3(1.85, 0.58, 3.65), Vector3(0.0, 0.78, 0.0), body_material)
     _add_box("Cabin", Vector3(1.55, 0.68, 1.85), Vector3(0.0, 1.36, -0.18), body_material)
@@ -586,6 +598,51 @@ func _build_car_body() -> void:
             wheel.position = Vector3(x, 0.42, z)
             wheel.material_override = tire_material
             add_child(wheel)
+            # Detailed alloy-style wheel faces on both sides of each tire.
+            for face_side: float in [-1.0, 1.0]:
+                var rim := MeshInstance3D.new()
+                rim.name = "AlloyRim"
+                var rim_mesh := TorusMesh.new()
+                rim_mesh.inner_radius = 0.185
+                rim_mesh.outer_radius = 0.285
+                rim.mesh = rim_mesh
+                rim.position = Vector3(x + face_side * 0.116, 0.42, z)
+                rim.rotation.z = PI * 0.5
+                rim.material_override = rim_material
+                add_child(rim)
+                var hub := MeshInstance3D.new()
+                hub.name = "WheelHub"
+                var hub_mesh := CylinderMesh.new()
+                hub_mesh.top_radius = 0.105
+                hub_mesh.bottom_radius = 0.105
+                hub_mesh.height = 0.035
+                hub.mesh = hub_mesh
+                hub.position = Vector3(x + face_side * 0.132, 0.42, z)
+                hub.rotation.z = PI * 0.5
+                hub.material_override = rim_dark_material
+                add_child(hub)
+                for spoke_index in range(5):
+                    var spoke_angle := TAU * float(spoke_index) / 5.0
+                    var spoke := MeshInstance3D.new()
+                    spoke.name = "RimSpoke"
+                    var spoke_mesh := BoxMesh.new()
+                    spoke_mesh.size = Vector3(0.035, 0.045, 0.19)
+                    spoke.mesh = spoke_mesh
+                    spoke.position = Vector3(x + face_side * 0.137, 0.42 + sin(spoke_angle) * 0.105, z + cos(spoke_angle) * 0.105)
+                    spoke.rotation.x = spoke_angle
+                    spoke.material_override = rim_material
+                    add_child(spoke)
+                for bolt_index in range(5):
+                    var bolt_angle := TAU * float(bolt_index) / 5.0
+                    var bolt := MeshInstance3D.new()
+                    bolt.name = "WheelLug"
+                    var bolt_mesh := SphereMesh.new()
+                    bolt_mesh.radius = 0.018
+                    bolt_mesh.height = 0.036
+                    bolt.mesh = bolt_mesh
+                    bolt.position = Vector3(x + face_side * 0.145, 0.42 + sin(bolt_angle) * 0.145, z + cos(bolt_angle) * 0.145)
+                    bolt.material_override = rim_material
+                    add_child(bolt)
             all_wheels.append(wheel)
             wheel_rest_positions.append(wheel.position)
             if z < 0.0:
@@ -1035,6 +1092,19 @@ func _add_steering_wheel(material: Material) -> void:
     wheel.rotation.x = deg_to_rad(68.0)
     wheel.material_override = material
     add_child(wheel)
+    # Three-spoke steering wheel and metallic center cap.
+    for spoke_index in range(3):
+        var spoke_angle := TAU * float(spoke_index) / 3.0
+        var spoke := MeshInstance3D.new()
+        spoke.name = "SteeringWheelSpoke"
+        var spoke_mesh := BoxMesh.new()
+        spoke_mesh.size = Vector3(0.045, 0.28, 0.055)
+        spoke.mesh = spoke_mesh
+        spoke.position = Vector3(-0.43 + sin(spoke_angle) * 0.16, 1.27 + cos(spoke_angle) * 0.16, -0.72)
+        spoke.rotation.z = -spoke_angle
+        spoke.rotation.x = deg_to_rad(68.0)
+        spoke.material_override = material
+        add_child(spoke)
     var hub := MeshInstance3D.new()
     var hub_mesh := CylinderMesh.new()
     hub_mesh.top_radius = 0.10
