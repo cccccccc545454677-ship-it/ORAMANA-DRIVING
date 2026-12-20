@@ -315,9 +315,9 @@ func _apply_mobile_quality_settings() -> void:
         viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
         viewport.use_taa = false
         if OS.has_feature("mobile"):
-            viewport.scaling_3d_scale = 0.82
+            viewport.scaling_3d_scale = 0.78
     if OS.has_feature("mobile"):
-        ProjectSettings.set_setting("rendering/lights_and_shadows/directional_shadow/size", 512)
+        ProjectSettings.set_setting("rendering/lights_and_shadows/directional_shadow/size", 256)
 
 
 
