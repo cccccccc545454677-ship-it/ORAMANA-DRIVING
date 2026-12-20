@@ -371,36 +371,96 @@ func _apply_audio_policy() -> void:
         AudioServer.set_bus_mute(music_bus, true)
         AudioServer.set_bus_volume_db(music_bus, -80.0)
 
+var loading_layer: CanvasLayer
+var loading_label: Label
+var loading_progress: ProgressBar
+
 func _ready() -> void:
     _apply_audio_policy()
-    _setup_nature_audio()
     _apply_mobile_quality_settings()
+    _show_loading_screen()
+    call_deferred("_initialize_world")
+
+func _show_loading_screen() -> void:
+    loading_layer = CanvasLayer.new()
+    loading_layer.name = "LoadingScreen"
+    add_child(loading_layer)
+    var background := ColorRect.new()
+    background.color = Color(0.035, 0.055, 0.075, 1.0)
+    background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    loading_layer.add_child(background)
+    var center := CenterContainer.new()
+    center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    loading_layer.add_child(center)
+    var box := VBoxContainer.new()
+    box.custom_minimum_size = Vector2(280, 100)
+    box.add_theme_constant_override("separation", 14)
+    center.add_child(box)
+    loading_label = Label.new()
+    loading_label.text = "در حال آماده‌سازی رانندگی اورامانات..."
+    loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    loading_label.add_theme_font_size_override("font_size", 20)
+    box.add_child(loading_label)
+    loading_progress = ProgressBar.new()
+    loading_progress.min_value = 0
+    loading_progress.max_value = 100
+    loading_progress.value = 0
+    loading_progress.custom_minimum_size = Vector2(280, 18)
+    loading_progress.show_percentage = true
+    box.add_child(loading_progress)
+
+func _set_loading_progress(percent: float, message: String) -> void:
+    if is_instance_valid(loading_label):
+        loading_label.text = message
+    if is_instance_valid(loading_progress):
+        loading_progress.value = percent
+
+func _initialize_world() -> void:
+    _setup_nature_audio()
     call_deferred("_load_game_progress")
     _build_minimap()
     _build_hud_panel()
     _create_camera_mode_button()
     _setup_daylight()
+    await get_tree().process_frame
+    _set_loading_progress(10, "در حال ساخت زمین و جاده‌ها...")
     _build_terrain_floor()
     _build_regional_roads()
+    await get_tree().process_frame
+    _set_loading_progress(25, "در حال ساخت شهرها...")
     _build_javanrud_city()
+    await get_tree().process_frame
     _build_paveh_city()
+    await get_tree().process_frame
     _build_ravansar_city()
+    await get_tree().process_frame
     _build_salas_city()
+    await get_tree().process_frame
+    _set_loading_progress(50, "در حال ساخت روستاها و ساختمان‌ها...")
     _build_regional_villages()
     _add_architecture_details()
+    await get_tree().process_frame
     _build_commercial_centers()
     _build_traffic_signs()
     _build_traffic_lights()
+    await get_tree().process_frame
+    _set_loading_progress(70, "در حال آماده‌سازی خودروها و محیط...")
     _spawn_regional_traffic()
     _spawn_regional_pedestrians()
     _build_regional_fuel_stations()
     _build_regional_repair_shops()
     _build_garage_building()
     _build_mountain_scenery()
+    await get_tree().process_frame
     _spawn_player_car()
     _build_parking_showroom()
     _setup_mission_system()
     _setup_race_system()
+    await get_tree().process_frame
+    _set_loading_progress(100, "آماده شد!")
+    await get_tree().create_timer(0.35).timeout
+    if is_instance_valid(loading_layer):
+        loading_layer.queue_free()
     _show_main_menu()
 
 func _setup_daylight() -> void:
