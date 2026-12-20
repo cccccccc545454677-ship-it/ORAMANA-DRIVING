@@ -1649,6 +1649,18 @@ func _make_javanrud_building(center: Vector3, dimensions: Vector3, facade: Color
     roof.material_override = _city_material(Color(0.34, 0.29, 0.25))
     building.add_child(roof)
 
+    # Roof parapet and corner caps create a more finished town-house silhouette.
+    var parapet_material := _city_material(Color(0.68, 0.64, 0.56))
+    for side: float in [-1.0, 1.0]:
+        var parapet := MeshInstance3D.new()
+        parapet.name = "RoofParapet"
+        var parapet_mesh := BoxMesh.new()
+        parapet_mesh.size = Vector3(dimensions.x + 0.4, 0.48, 0.22)
+        parapet.mesh = parapet_mesh
+        parapet.position = Vector3(0.0, dimensions.y * 0.5 + 0.78, side * (dimensions.z * 0.5 + 0.35))
+        parapet.material_override = parapet_material
+        building.add_child(parapet)
+
     var window_material := _city_material(Color(0.13, 0.29, 0.38))
     for side in [-1.0, 1.0]:
         var window := MeshInstance3D.new()
@@ -1658,6 +1670,21 @@ func _make_javanrud_building(center: Vector3, dimensions: Vector3, facade: Color
         window.position = Vector3(side * 6.0, 0.8, -dimensions.z * 0.5 - 0.12)
         window.material_override = window_material
         building.add_child(window)
+        # Window mullions and a projecting stone sill.
+        var mullion := MeshInstance3D.new()
+        var mullion_mesh := BoxMesh.new()
+        mullion_mesh.size = Vector3(0.10, 2.0, 0.10)
+        mullion.mesh = mullion_mesh
+        mullion.position = window.position + Vector3(0.0, 0.0, -0.12)
+        mullion.material_override = parapet_material
+        building.add_child(mullion)
+        var window_sill := MeshInstance3D.new()
+        var sill_mesh := BoxMesh.new()
+        sill_mesh.size = Vector3(4.35, 0.16, 0.38)
+        window_sill.mesh = sill_mesh
+        window_sill.position = window.position + Vector3(0.0, -1.08, -0.10)
+        window_sill.material_override = parapet_material
+        building.add_child(window_sill)
 
     var door := MeshInstance3D.new()
     var door_mesh := BoxMesh.new()
@@ -1666,6 +1693,13 @@ func _make_javanrud_building(center: Vector3, dimensions: Vector3, facade: Color
     door.position = Vector3(0.0, -dimensions.y * 0.5 + 1.9, -dimensions.z * 0.5 - 0.14)
     door.material_override = _city_material(Color(0.25, 0.17, 0.11))
     building.add_child(door)
+    var door_handle := MeshInstance3D.new()
+    var handle_mesh := SphereMesh.new()
+    handle_mesh.radius = 0.075
+    door_handle.mesh = handle_mesh
+    door_handle.position = Vector3(0.72, -dimensions.y * 0.5 + 1.9, -dimensions.z * 0.5 - 0.28)
+    door_handle.material_override = _city_material(Color(0.78, 0.70, 0.45))
+    building.add_child(door_handle)
 
     if is_shop:
         var awning := MeshInstance3D.new()
