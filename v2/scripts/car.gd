@@ -893,6 +893,45 @@ func _build_pride_sedan_details(body_material: Material, glass_material: Materia
     _add_box("RadioAntennaBase", Vector3(0.08, 0.04, 0.08), Vector3(0.48, 1.91, 0.62), black)
     _add_box("RadioAntenna", Vector3(0.025, 0.30, 0.025), Vector3(0.48, 2.08, 0.62), black)
 
+    # Final exterior trim pass: wheel-arch edging, side glass and practical details.
+    var arch_material := _material(Color(0.055, 0.06, 0.065))
+    var window_material := _material(Color(0.055, 0.095, 0.12))
+    var rubber_material := _material(Color(0.025, 0.028, 0.03))
+    var glass_surface := window_material as StandardMaterial3D
+    glass_surface.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    glass_surface.albedo_color.a = 0.58
+    glass_surface.roughness = 0.16
+    for side: float in [-1.0, 1.0]:
+        for wheel_z: float in [-1.22, 1.22]:
+            var arch := MeshInstance3D.new()
+            arch.name = "PrideWheelArchTrim"
+            var arch_mesh := TorusMesh.new()
+            arch_mesh.inner_radius = 0.405
+            arch_mesh.outer_radius = 0.455
+            arch.mesh = arch_mesh
+            arch.position = Vector3(side * 0.965, 0.43, wheel_z)
+            arch.rotation.y = PI * 0.5
+            arch.material_override = arch_material
+            add_child(arch)
+        _add_box("PrideFrontSideGlass", Vector3(0.035, 0.35, 0.72), Vector3(side * 0.79, 1.55, -0.48), window_material)
+        _add_box("PrideRearSideGlass", Vector3(0.035, 0.32, 0.48), Vector3(side * 0.79, 1.54, 0.40), window_material)
+        _add_box("PrideWindowBeltTrim", Vector3(0.045, 0.045, 1.30), Vector3(side * 0.80, 1.34, -0.08), rubber_material)
+        _add_box("PrideMirrorBase", Vector3(0.09, 0.10, 0.12), Vector3(side * 0.91, 1.30, -0.87), black)
+        _add_box("PrideMirrorGlass", Vector3(0.045, 0.14, 0.20), Vector3(side * 0.99, 1.36, -0.87), chrome)
+        _add_box("PrideMudguardEdge", Vector3(0.035, 0.045, 0.66), Vector3(side * 0.97, 0.24, 0.0), rubber_material)
+    # Rear-window defroster strips and boot-lid panel line.
+    for line_index in range(6):
+        var defroster := BoxMesh.new()
+        defroster.size = Vector3(1.12, 0.012, 0.012)
+        var line := MeshInstance3D.new()
+        line.name = "PrideRearWindowDefroster"
+        line.mesh = defroster
+        line.position = Vector3(0.0, 1.48 - float(line_index) * 0.055, 0.815)
+        line.material_override = chrome
+        add_child(line)
+    _add_box("PrideTrunkPanelLine", Vector3(1.38, 0.018, 0.018), Vector3(0.0, 1.02, 1.90), black)
+    _add_box("PrideRearReflector", Vector3(0.42, 0.055, 0.025), Vector3(0.0, 0.70, 1.94), tail_red)
+
 func _build_peugeot_206_details(body_material: Material, glass_material: Material, trim_material: Material) -> void:
     var black := _material(Color(0.025, 0.03, 0.035))
     var dark_glass := _material(Color(0.055, 0.095, 0.12))
