@@ -1177,6 +1177,34 @@ func _build_exterior_details(body_material: Material, glass_material: Material, 
     var rubber := _material(Color(0.018, 0.02, 0.022))
     var red := _material(Color(0.42, 0.018, 0.012))
     var amber := _material(Color(1.0, 0.36, 0.025))
+    var mirror_width := 0.16
+    var mirror_height := 0.14
+    var mirror_length := 0.24
+    var side_molding_height := 0.075
+    match vehicle_model_name:
+        "پژو ۲۰۶", "پژو 206", "۲۰۶", "206":
+            mirror_width = 0.18
+            mirror_height = 0.13
+            mirror_length = 0.22
+            side_molding_height = 0.055
+        "پژو ۴۰۵", "پژو 405", "۴۰۵", "405", "سمند":
+            mirror_width = 0.19
+            mirror_height = 0.15
+            mirror_length = 0.26
+        "دنا", "دنا پلاس":
+            mirror_width = 0.20
+            mirror_height = 0.14
+            mirror_length = 0.27
+            side_molding_height = 0.045
+        "تیبا", "تیبا ۱":
+            mirror_width = 0.15
+            mirror_height = 0.13
+            mirror_length = 0.21
+        "پیکان وانت":
+            mirror_width = 0.21
+            mirror_height = 0.17
+            mirror_length = 0.29
+            side_molding_height = 0.09
 
     # Hood and trunk panel seams, front grille and registration plates.
     _add_box("HoodPanel", Vector3(1.58, 0.035, 0.88), Vector3(0.0, 1.095, -1.30), body_material)
@@ -1195,10 +1223,10 @@ func _build_exterior_details(body_material: Material, glass_material: Material, 
         _add_box("WindowPillar", Vector3(0.07, 0.55, 0.075), Vector3(side * 0.80, 1.48, -0.08), body_material)
         _add_box("DoorHandleFront", Vector3(0.035, 0.045, 0.18), Vector3(side * 0.94, 1.05, -0.48), chrome)
         _add_box("DoorHandleRear", Vector3(0.035, 0.045, 0.18), Vector3(side * 0.94, 1.05, 0.48), chrome)
-        _add_box("SideMolding", Vector3(0.035, 0.075, 1.48), Vector3(side * 0.94, 0.76, 0.0), dark_trim)
+        _add_box("SideMolding", Vector3(0.035, side_molding_height, 1.48), Vector3(side * 0.94, 0.76, 0.0), dark_trim)
         _add_box("SideMirrorStem", Vector3(0.10, 0.12, 0.10), Vector3(side * 0.88, 1.30, -0.86), dark_trim)
-        _add_box("SideMirror", Vector3(0.16, 0.14, 0.24), Vector3(side * 0.96, 1.34, -0.86), dark_trim)
-        _add_box("MirrorGlass", Vector3(0.025, 0.095, 0.17), Vector3(side * 1.045, 1.35, -0.86), mirror_material)
+        _add_box("SideMirror", Vector3(mirror_width, mirror_height, mirror_length), Vector3(side * 0.96, 1.34, -0.86), dark_trim)
+        _add_box("MirrorGlass", Vector3(0.025, mirror_height * 0.68, mirror_length * 0.70), Vector3(side * 1.045, 1.35, -0.86), mirror_material)
         _add_box("FrontMudflap", Vector3(0.035, 0.30, 0.26), Vector3(side * 0.98, 0.38, -1.28), rubber)
         _add_box("RearMudflap", Vector3(0.035, 0.30, 0.26), Vector3(side * 0.98, 0.38, 1.28), rubber)
 
