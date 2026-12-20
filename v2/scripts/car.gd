@@ -413,6 +413,14 @@ func _apply_driving_physics(delta: float) -> void:
             var axle_factor := 1.0 if rest.z < 0.0 else 0.82
             var wheel_offset := -suspension_compression * axle_factor + sin(float(wheel_index) * 1.7 + float(Time.get_ticks_msec()) * 0.012) * minf(impact_force, 0.025)
             wheel.position.y = lerpf(wheel.position.y, rest.y + wheel_offset, minf(delta * 12.0, 1.0))
+            # Roll the wheel around its axle using signed forward speed.
+            wheel.rotate_object_local(Vector3.RIGHT, -forward_speed * delta / 0.39)
+            # Front wheels visibly follow the smoothed steering input.
+            if rest.z < 0.0:
+                wheel.rotation.y = -smoothed_steering_input * 0.42
+        var steering_visual := find_child("DetailedSteeringWheelRim", true, false) as Node3D
+        if steering_visual:
+            steering_visual.rotation.z = -smoothed_steering_input * 0.62
     rotation.x = lerpf(rotation.x, body_pitch_visual, minf(delta * 4.0, 1.0))
     rotation.z = lerpf(rotation.z, body_roll_visual, minf(delta * 4.0, 1.0))
 
