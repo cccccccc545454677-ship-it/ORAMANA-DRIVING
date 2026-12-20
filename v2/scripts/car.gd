@@ -687,6 +687,48 @@ func _build_detailed_cabin() -> void:
     shift_mark.size = Vector3(0.025, 0.008, 0.025)
     _add_cabin_detail(cabin, "GearKnobShiftMark", shift_mark, Vector3(0.0, 1.295, 0.12), wheel_trim)
 
+
+    # Instrument cluster finish: dial bezels, calibrated tick marks and unit labels.
+    var bezel_mat := _material(Color(0.30, 0.32, 0.33))
+    var dial_mark_mat := _material(Color(0.88, 0.89, 0.84))
+    var needle_red_mat := _material(Color(0.82, 0.12, 0.075))
+    var dial_centers := [Vector2(-0.59, 1.00), Vector2(-0.40, 1.00), Vector2(-0.21, 1.00)]
+    for dial_index in range(3):
+        var center: Vector2 = dial_centers[dial_index]
+        var bezel := TorusMesh.new()
+        bezel.inner_radius = 0.066
+        bezel.outer_radius = 0.074
+        bezel.rings = 8
+        bezel.ring_segments = 24
+        var bezel_part := _add_cabin_detail(cabin, "InstrumentBezel" + str(dial_index), bezel, Vector3(center.x, center.y, -0.888), bezel_mat)
+        bezel_part.rotation.x = PI * 0.5
+        for mark_index in range(11):
+            var angle := deg_to_rad(-135.0 + float(mark_index) * 27.0)
+            var mark := BoxMesh.new()
+            mark.size = Vector3(0.006, 0.016 if mark_index % 5 == 0 else 0.010, 0.006)
+            var mark_part := _add_cabin_detail(cabin, "DialTick" + str(dial_index) + "_" + str(mark_index), mark, Vector3(center.x + sin(angle) * 0.052, center.y + cos(angle) * 0.052, -0.901), dial_mark_mat)
+            mark_part.rotation.z = -angle
+        var needle := BoxMesh.new()
+        needle.size = Vector3(0.008, 0.055, 0.008)
+        var needle_part := _add_cabin_detail(cabin, "InstrumentNeedleTip" + str(dial_index), needle, Vector3(center.x, center.y + 0.018, -0.909), needle_red_mat)
+        needle_part.rotation.z = deg_to_rad(-12.0 + float(dial_index) * 12.0)
+    var speed_unit := Label3D.new()
+    speed_unit.name = "SpeedometerUnitLabel"
+    speed_unit.text = "km/h"
+    speed_unit.font_size = 24
+    speed_unit.pixel_size = 0.001
+    speed_unit.modulate = Color(0.92, 0.92, 0.86)
+    speed_unit.position = Vector3(-0.59, 0.965, -0.91)
+    cabin.add_child(speed_unit)
+    var rpm_unit := Label3D.new()
+    rpm_unit.name = "TachometerUnitLabel"
+    rpm_unit.text = "x1000 r/min"
+    rpm_unit.font_size = 17
+    rpm_unit.pixel_size = 0.001
+    rpm_unit.modulate = Color(0.92, 0.92, 0.86)
+    rpm_unit.position = Vector3(-0.40, 0.965, -0.91)
+    cabin.add_child(rpm_unit)
+
 func _build_car_body() -> void:
     var body_material := _material(Color(0.72, 0.08, 0.06))
     var glass_material := _material(Color(0.10, 0.17, 0.22))
