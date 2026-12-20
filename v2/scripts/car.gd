@@ -1067,6 +1067,31 @@ func _build_car_body() -> void:
                 tread.rotation.x = tread_angle
                 tread.material_override = tire_material
                 add_child(tread)
+            # Brake rotor and caliper details, visible through the alloy spokes.
+            var brake_rotor_material := _material(Color(0.30, 0.32, 0.33))
+            brake_rotor_material.metallic = 0.72
+            brake_rotor_material.roughness = 0.48
+            var brake_caliper_material := _material(Color(0.58, 0.075, 0.035))
+            for brake_side: float in [-1.0, 1.0]:
+                var rotor := MeshInstance3D.new()
+                rotor.name = "BrakeDiscRotor"
+                var rotor_mesh := CylinderMesh.new()
+                rotor_mesh.top_radius = 0.215
+                rotor_mesh.bottom_radius = 0.215
+                rotor_mesh.height = 0.026
+                rotor.mesh = rotor_mesh
+                rotor.position = Vector3(x + brake_side * 0.087, 0.42, z)
+                rotor.rotation.z = PI * 0.5
+                rotor.material_override = brake_rotor_material
+                add_child(rotor)
+            var caliper := MeshInstance3D.new()
+            caliper.name = "BrakeCaliper"
+            var caliper_mesh := BoxMesh.new()
+            caliper_mesh.size = Vector3(0.075, 0.19, 0.13)
+            caliper.mesh = caliper_mesh
+            caliper.position = Vector3(x + 0.105, 0.55, z - 0.12)
+            caliper.material_override = brake_caliper_material
+            add_child(caliper)
             # Detailed alloy-style wheel faces on both sides of each tire.
             for face_side: float in [-1.0, 1.0]:
                 var rim := MeshInstance3D.new()
