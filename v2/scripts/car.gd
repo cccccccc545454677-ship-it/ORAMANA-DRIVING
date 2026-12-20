@@ -1322,7 +1322,11 @@ func _build_lights() -> void:
     _headlight_beams.clear()
     _brake_glow_lights.clear()
     for x in [-0.66, 0.66]:
-        _headlamp_nodes.append(_make_lamp("Headlight", Vector3(x, 0.91, -1.84), Vector3(0.42, 0.22, 0.055), Color(1.0, 0.94, 0.72)))
+        var headlamp := _make_lamp("Headlight", Vector3(x, 0.91, -1.84), Vector3(0.42, 0.22, 0.055), Color(1.0, 0.94, 0.72))
+        _headlamp_nodes.append(headlamp)
+        _add_box("HeadlightInnerReflector", Vector3(0.31, 0.14, 0.018), Vector3(x, 0.91, -1.878), _material(Color(0.82, 0.84, 0.80)))
+        _add_box("HeadlightAmberCorner", Vector3(0.075, 0.15, 0.02), Vector3(x + (0.17 if x > 0.0 else -0.17), 0.91, -1.88), _material(Color(1.0, 0.34, 0.015)))
+        _add_box("HeadlightLowerTrim", Vector3(0.40, 0.025, 0.025), Vector3(x, 0.79, -1.88), _material(Color(0.16, 0.17, 0.17)))
         var beam := SpotLight3D.new()
         beam.name = "HeadlightBeam"
         beam.position = Vector3(x, 0.92, -1.88)
@@ -1336,6 +1340,9 @@ func _build_lights() -> void:
         _headlight_beams.append(beam)
 
         _tail_lamp_nodes.append(_make_lamp("TailLight", Vector3(x, 0.91, 1.84), Vector3(0.42, 0.22, 0.055), Color(0.65, 0.015, 0.01)))
+        _add_box("TailLightReverseSection", Vector3(0.11, 0.075, 0.025), Vector3(x, 0.84, 1.88), _material(Color(0.82, 0.86, 0.84)))
+        _add_box("TailLightUpperRedSection", Vector3(0.30, 0.055, 0.025), Vector3(x, 1.025, 1.88), _material(Color(0.52, 0.012, 0.008)))
+        _add_box("TailLightAmberSection", Vector3(0.09, 0.10, 0.025), Vector3(x + (0.16 if x > 0.0 else -0.16), 0.91, 1.88), _material(Color(1.0, 0.28, 0.012)))
         _brake_lamp_nodes.append(_make_lamp("BrakeLight", Vector3(x, 0.91, 1.875), Vector3(0.30, 0.16, 0.035), Color(1.0, 0.015, 0.005)))
         var brake_glow := OmniLight3D.new()
         brake_glow.name = "BrakeGlow"
