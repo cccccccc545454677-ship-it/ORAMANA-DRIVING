@@ -564,6 +564,29 @@ func _build_detailed_cabin() -> void:
     gear_pattern.size = Vector3(0.12, 0.012, 0.08)
     _add_cabin_detail(cabin, "GearPatternPlate", gear_pattern, Vector3(0.0, 0.985, 0.12), trim_mat)
 
+
+    # Fine cabin finish: seat stitching, dashboard vent slats and steering badge.
+    var stitch_mat := _material(Color(0.42, 0.43, 0.41))
+    for side: float in [-1.0, 1.0]:
+        for seam_index in range(3):
+            var seam := BoxMesh.new()
+            seam.size = Vector3(0.012, 0.012, 0.34)
+            var seam_part := _add_cabin_detail(cabin, "SeatStitch" + str(side) + "_" + str(seam_index), seam, Vector3(side * 0.48 - 0.19 + float(seam_index) * 0.19, 0.626, 0.30), stitch_mat)
+        for vent_index in range(3):
+            var slat := BoxMesh.new()
+            slat.size = Vector3(0.19, 0.009, 0.012)
+            _add_cabin_detail(cabin, "VentSlat" + str(side) + "_" + str(vent_index), slat, Vector3(side * 0.58, 0.87 - float(vent_index) * 0.018, -0.80), trim_mat)
+    var steering_badge := CylinderMesh.new()
+    steering_badge.top_radius = 0.045
+    steering_badge.bottom_radius = 0.045
+    steering_badge.height = 0.012
+    var badge := _add_cabin_detail(cabin, "SteeringCenterBadge", steering_badge, Vector3(-0.43, 1.27, -0.765), buckle_mat)
+    badge.rotation.x = deg_to_rad(68.0)
+    var seat_adjuster := BoxMesh.new()
+    seat_adjuster.size = Vector3(0.22, 0.025, 0.045)
+    for side: float in [-1.0, 1.0]:
+        _add_cabin_detail(cabin, "SeatAdjuster" + str(side), seat_adjuster, Vector3(side * 0.48, 0.31, 0.56), dark_mat)
+
 func _build_car_body() -> void:
     var body_material := _material(Color(0.72, 0.08, 0.06))
     var glass_material := _material(Color(0.10, 0.17, 0.22))
