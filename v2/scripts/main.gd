@@ -857,7 +857,7 @@ func _spawn_player_car() -> void:
     car.set_script(load("res://scripts/car.gd"))
     car.position = Vector3(0.0, 1.2, 0.0)
     add_child(car)
-    PlayerCar = car as OramanatCar
+    PlayerCar = car
 
     var camera := Camera3D.new()
     camera.name = "FollowCamera"
