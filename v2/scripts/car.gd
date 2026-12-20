@@ -932,6 +932,30 @@ func _build_pride_sedan_details(body_material: Material, glass_material: Materia
     _add_box("PrideTrunkPanelLine", Vector3(1.38, 0.018, 0.018), Vector3(0.0, 1.02, 1.90), black)
     _add_box("PrideRearReflector", Vector3(0.42, 0.055, 0.025), Vector3(0.0, 0.70, 1.94), tail_red)
 
+    # Body-shape refinement: layered bumpers, hood edge, rocker and trunk contours.
+    var bumper_black := _material(Color(0.045, 0.05, 0.055))
+    var body_highlight := _material(Color(0.34, 0.36, 0.38))
+    var grille_dark := _material(Color(0.018, 0.022, 0.025))
+    var reflector := _material(Color(0.78, 0.025, 0.012))
+    # Front bumper upper/lower lips and recessed air intake.
+    _add_box("PrideFrontBumperMain", Vector3(1.72, 0.22, 0.16), Vector3(0.0, 0.52, -1.88), body_material)
+    _add_box("PrideFrontBumperLowerLip", Vector3(1.62, 0.055, 0.12), Vector3(0.0, 0.405, -1.91), bumper_black)
+    _add_box("PrideFrontBumperUpperLine", Vector3(1.58, 0.025, 0.035), Vector3(0.0, 0.635, -1.965), body_highlight)
+    _add_box("PrideFrontAirIntakeInset", Vector3(0.72, 0.085, 0.025), Vector3(0.0, 0.535, -1.975), grille_dark)
+    for side: float in [-1.0, 1.0]:
+        _add_box("PrideFrontBumperCorner", Vector3(0.12, 0.14, 0.08), Vector3(side * 0.80, 0.51, -1.94), bumper_black)
+        _add_box("PrideFrontFogBlank", Vector3(0.13, 0.075, 0.025), Vector3(side * 0.67, 0.52, -1.985), chrome)
+        _add_box("PrideRearBumperMain", Vector3(1.72, 0.22, 0.16), Vector3(0.0, 0.52, 1.88), body_material)
+        _add_box("PrideRearBumperCorner", Vector3(0.12, 0.14, 0.08), Vector3(side * 0.80, 0.51, 1.94), bumper_black)
+        _add_box("PrideRearBumperReflector", Vector3(0.18, 0.045, 0.025), Vector3(side * 0.62, 0.52, 1.985), reflector)
+        _add_box("PrideHoodOuterEdge", Vector3(0.025, 0.025, 1.16), Vector3(side * 0.78, 1.105, -1.24), body_highlight)
+        _add_box("PrideLowerDoorRidge", Vector3(0.025, 0.055, 1.34), Vector3(side * 0.963, 0.69, -0.02), body_highlight)
+    _add_box("PrideHoodFrontSeam", Vector3(1.42, 0.018, 0.018), Vector3(0.0, 1.105, -1.82), black)
+    _add_box("PrideTrunkRearSeam", Vector3(1.34, 0.018, 0.018), Vector3(0.0, 1.105, 1.82), black)
+    _add_box("PrideRearBumperLowerTrim", Vector3(1.45, 0.055, 0.06), Vector3(0.0, 0.405, 1.93), bumper_black)
+    _add_box("PrideFrontLicensePlateFrame", Vector3(0.48, 0.13, 0.025), Vector3(0.0, 0.70, -1.985), chrome)
+    _add_box("PrideFrontLicensePlate", Vector3(0.42, 0.09, 0.012), Vector3(0.0, 0.70, -2.002), _material(Color(0.88, 0.89, 0.86)))
+
 func _build_peugeot_206_details(body_material: Material, glass_material: Material, trim_material: Material) -> void:
     var black := _material(Color(0.025, 0.03, 0.035))
     var dark_glass := _material(Color(0.055, 0.095, 0.12))
