@@ -1399,7 +1399,7 @@ func _build_exterior_details(body_material: Material, glass_material: Material, 
         _add_box("SideMirror", Vector3(mirror_width, mirror_height, mirror_length), Vector3(side * 0.96, 1.34, -0.86), dark_trim)
         _add_box("MirrorGlass", Vector3(0.025, mirror_height * 0.68, mirror_length * 0.70), Vector3(side * 1.045, 1.35, -0.86), mirror_material)
         _add_box("MirrorIndicatorLens", Vector3(0.018, 0.025, mirror_length * 0.56), Vector3(side * 1.052, 1.285, -0.86), amber)
-        _add_box("MirrorInnerBezel", Vector3(0.012, mirror_height * 0.82, mirror_length * 0.82), Vector3(side * 1.035, 1.35, -0.86), glass_edge)
+        _add_box("MirrorInnerBezel", Vector3(0.012, mirror_height * 0.82, mirror_length * 0.82), Vector3(side * 1.035, 1.35, -0.86), dark_trim)
         _add_box("FrontMudflap", Vector3(0.035, 0.30, 0.26), Vector3(side * 0.98, 0.38, -1.28), rubber)
         _add_box("RearMudflap", Vector3(0.035, 0.30, 0.26), Vector3(side * 0.98, 0.38, 1.28), rubber)
 
