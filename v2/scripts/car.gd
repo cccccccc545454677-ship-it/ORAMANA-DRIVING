@@ -587,6 +587,38 @@ func _build_detailed_cabin() -> void:
     for side: float in [-1.0, 1.0]:
         _add_cabin_detail(cabin, "SeatAdjuster" + str(side), seat_adjuster, Vector3(side * 0.48, 0.31, 0.56), dark_mat)
 
+
+    # Refined Pride dashboard: layered fascia, instrument hood and tactile controls.
+    var fascia_mat := _material(Color(0.095, 0.105, 0.112))
+    var satin_mat := _material(Color(0.24, 0.25, 0.25))
+    var display_mat := StandardMaterial3D.new()
+    display_mat.albedo_color = Color(0.025, 0.07, 0.075)
+    display_mat.emission_enabled = true
+    display_mat.emission = Color(0.04, 0.22, 0.18)
+    display_mat.emission_energy_multiplier = 0.35
+    var fascia := BoxMesh.new()
+    fascia.size = Vector3(1.58, 0.20, 0.10)
+    _add_cabin_detail(cabin, "DashboardFasciaLayer", fascia, Vector3(0.0, 0.79, -0.70), fascia_mat)
+    var hood := BoxMesh.new()
+    hood.size = Vector3(0.68, 0.12, 0.23)
+    _add_cabin_detail(cabin, "InstrumentClusterHood", hood, Vector3(-0.40, 1.095, -0.77), dark_mat)
+    var display := BoxMesh.new()
+    display.size = Vector3(0.30, 0.075, 0.018)
+    _add_cabin_detail(cabin, "DashboardDigitalDisplay", display, Vector3(-0.40, 0.965, -0.89), display_mat)
+    var trim_line := BoxMesh.new()
+    trim_line.size = Vector3(1.48, 0.012, 0.014)
+    _add_cabin_detail(cabin, "DashboardSatinTrim", trim_line, Vector3(0.0, 0.735, -0.762), satin_mat)
+    for knob_index in range(3):
+        var knob := CylinderMesh.new()
+        knob.top_radius = 0.027
+        knob.bottom_radius = 0.027
+        knob.height = 0.025
+        var knob_part := _add_cabin_detail(cabin, "ClimateKnob" + str(knob_index), knob, Vector3(-0.09 + float(knob_index) * 0.09, 0.455, -0.315), satin_mat)
+        knob_part.rotation.x = deg_to_rad(90.0)
+    var glovebox_line := BoxMesh.new()
+    glovebox_line.size = Vector3(0.40, 0.012, 0.012)
+    _add_cabin_detail(cabin, "GloveboxAccentLine", glovebox_line, Vector3(0.49, 0.655, -0.505), satin_mat)
+
 func _build_car_body() -> void:
     var body_material := _material(Color(0.72, 0.08, 0.06))
     var glass_material := _material(Color(0.10, 0.17, 0.22))
