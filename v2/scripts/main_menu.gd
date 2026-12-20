@@ -4,15 +4,18 @@ var root_control: Control
 var selected_color := Color(0.72, 0.08, 0.06)
 var selected_vehicle := "پراید"
 var coins := 25000
-var owned_vehicles := {"پراید": true, "پژو ۲۰۶": false, "سمند": false, "پیکان وانت": false}
-const VEHICLE_PRICES := {"پراید": 0, "پژو ۲۰۶": 18000, "سمند": 30000, "پیکان وانت": 22000}
+var owned_vehicles := {"پراید": true, "پژو ۲۰۶": false, "پژو ۴۰۵": false, "سمند": false, "تیبا": false, "دنا پلاس": false, "پیکان وانت": false}
+const VEHICLE_PRICES := {"پراید": 0, "پژو ۲۰۶": 18000, "پژو ۴۰۵": 24000, "سمند": 30000, "تیبا": 20000, "دنا پلاس": 42000, "پیکان وانت": 22000}
 var upgrades := {"engine": 0, "tires": 0, "suspension": 0}
 var settings := {"volume": 0.8, "engine_volume": 0.85, "effects_volume": 0.85, "nature_volume": 0.65, "shadows": false, "steering": 1.65, "graphics_quality": 1}
 const SAVE_PATH := "user://oramanat_settings.cfg"
 const VEHICLE_PROFILES := {
     "پراید": {"power": 20.0, "speed": 42.0, "steering": 1.65, "paint": Color(0.72, 0.08, 0.06)},
     "پژو ۲۰۶": {"power": 23.0, "speed": 48.0, "steering": 1.85, "paint": Color(0.12, 0.30, 0.72)},
+    "پژو ۴۰۵": {"power": 24.0, "speed": 49.0, "steering": 1.55, "paint": Color(0.68, 0.70, 0.72)},
     "سمند": {"power": 25.0, "speed": 50.0, "steering": 1.45, "paint": Color(0.78, 0.78, 0.74)},
+    "تیبا": {"power": 21.0, "speed": 44.0, "steering": 1.72, "paint": Color(0.18, 0.36, 0.62)},
+    "دنا پلاس": {"power": 27.0, "speed": 53.0, "steering": 1.62, "paint": Color(0.08, 0.10, 0.14)},
     "پیکان وانت": {"power": 17.0, "speed": 36.0, "steering": 1.35, "paint": Color(0.12, 0.42, 0.20)}
 }
 const UPGRADE_COSTS := {"engine": [5000, 9000, 15000], "tires": [3500, 6500, 10000], "suspension": [4000, 7500, 12000]}
