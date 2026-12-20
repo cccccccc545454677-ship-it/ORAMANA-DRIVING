@@ -729,6 +729,25 @@ func _build_mountain_scenery() -> void:
         hill.material_override = rock_materials[i % rock_materials.size()]
         add_child(hill)
 
+        # Broken ridge peaks give the mountain skyline a more natural silhouette.
+        for peak_index in range(3):
+            var peak := MeshInstance3D.new()
+            peak.name = "JaggedMountainRidge"
+            var peak_mesh := CylinderMesh.new()
+            peak_mesh.top_radius = 0.8
+            peak_mesh.bottom_radius = 7.0 + float((i + peak_index) % 4) * 1.8
+            peak_mesh.height = 13.0 + float((i * 3 + peak_index) % 9) * 2.0
+            peak_mesh.radial_segments = 7
+            peak.mesh = peak_mesh
+            peak.position = hill.position + Vector3(
+                -width * 0.34 + float(peak_index) * width * 0.34,
+                height * 0.58 + peak_mesh.height * 0.28,
+                -depth * 0.22 + float((peak_index % 2)) * depth * 0.28
+            )
+            peak.rotation.z = deg_to_rad(float((i + peak_index) % 7 - 3) * 3.0)
+            peak.material_override = rock_materials[(i + peak_index + 1) % rock_materials.size()]
+            add_child(peak)
+
         # Exposed angular rock faces near the foot of selected ridges.
         for rock_index in range(3):
             var outcrop := MeshInstance3D.new()
@@ -920,7 +939,7 @@ func _add_tree_canopy_layers(parent: Node3D, tree_position: Vector3, canopy_scal
         Color(0.31, 0.45, 0.22),
         Color(0.18, 0.38, 0.25)
     ]
-    for clump_index in range(5):
+    for clump_index in range(7):
         var clump := MeshInstance3D.new()
         clump.name = "LayeredTreeFoliage"
         var clump_mesh := SphereMesh.new()
@@ -940,6 +959,9 @@ func _add_tree_canopy_layers(parent: Node3D, tree_position: Vector3, canopy_scal
             sin(angle) * canopy_scale.z * spread
         )
         clump.material_override = _city_material(leaf_colors[(variant + clump_index) % leaf_colors.size()])
+        if clump_index >= 5:
+            clump.scale *= Vector3(0.58, 0.66, 0.58)
+            clump.position += Vector3(0.0, canopy_scale.y * 0.32, 0.0)
         parent.add_child(clump)
 
 
