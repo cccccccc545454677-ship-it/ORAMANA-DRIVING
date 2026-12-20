@@ -620,6 +620,7 @@ func _add_road_segment(a: Vector3, b: Vector3, width: float, road_class: String)
     road_mesh.position.y = 0.11
     road_mesh.material_override = road_material
     road_body.add_child(road_mesh)
+    _add_asphalt_surface_detail(road_body, width, length, int(round(segment_center.x + segment_center.z)), 0.205)
 
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
@@ -942,7 +943,7 @@ func _add_tree_canopy_layers(parent: Node3D, tree_position: Vector3, canopy_scal
         parent.add_child(clump)
 
 
-func _add_asphalt_surface_detail(parent: Node3D, width: float, length: float, seed_value: int = 0) -> void:
+func _add_asphalt_surface_detail(parent: Node3D, width: float, length: float, seed_value: int = 0, surface_y: float = 0.091) -> void:
     var patch_dark := _city_material(Color(0.105, 0.112, 0.116))
     var patch_light := _city_material(Color(0.17, 0.18, 0.18))
     var crack_material := _city_material(Color(0.075, 0.08, 0.08))
@@ -954,7 +955,7 @@ func _add_asphalt_surface_detail(parent: Node3D, width: float, length: float, se
         patch.mesh = patch_mesh
         var px := -width * 0.34 + float((patch_index * 3 + seed_value) % 7) * width * 0.095
         var pz := -length * 0.42 + float((patch_index * 5 + seed_value) % 9) * length * 0.105
-        patch.position = Vector3(px, 0.091, pz)
+        patch.position = Vector3(px, surface_y, pz)
         patch.material_override = patch_dark if patch_index % 2 == 0 else patch_light
         parent.add_child(patch)
 
@@ -964,7 +965,7 @@ func _add_asphalt_surface_detail(parent: Node3D, width: float, length: float, se
         var seam_mesh := BoxMesh.new()
         seam_mesh.size = Vector3(0.055, 0.014, minf(length * 0.55, 5.0))
         repair_strip.mesh = seam_mesh
-        repair_strip.position = Vector3(width * 0.18, 0.094, 0.0)
+        repair_strip.position = Vector3(width * 0.18, surface_y + 0.003, 0.0)
         repair_strip.material_override = crack_material
         parent.add_child(repair_strip)
 
@@ -1361,6 +1362,7 @@ func _build_javanrud_city() -> void:
         [Vector3(-90.0, -0.22, -210.0), Vector3(-90.0, -0.22, 210.0), 8.0],
         [Vector3(90.0, -0.22, -210.0), Vector3(90.0, -0.22, 210.0), 8.0]
     ]
+    var road_index := 0
     for spec in road_specs:
         var a: Vector3 = spec[0]
         var b: Vector3 = spec[1]
@@ -1374,6 +1376,8 @@ func _build_javanrud_city() -> void:
         road.position = (a + b) * 0.5
         road.rotation.y = atan2(delta.x, delta.z)
         add_child(road)
+        _add_asphalt_surface_detail(road, width, delta.length(), road_index)
+        road_index += 1
 
     # Sidewalk strips on both sides of the two main town streets.
     for z in [-6.8, 6.8]:
@@ -2073,6 +2077,7 @@ func _add_ravansar_road(start: Vector3, finish: Vector3, width: float, material:
     road.position = (start + finish) * 0.5
     road.rotation.y = atan2(delta.x, delta.z)
     add_child(road)
+    _add_asphalt_surface_detail(road, width, delta.length(), int(round(start.x + start.z)))
 
     var body := StaticBody3D.new()
     body.position = road.position
@@ -2319,6 +2324,7 @@ func _add_salas_road(start: Vector3, finish: Vector3, width: float, material: Ma
     road.position = (start + finish) * 0.5
     road.rotation.y = atan2(delta.x, delta.z)
     add_child(road)
+    _add_asphalt_surface_detail(road, width, delta.length(), int(round(start.x + start.z)))
 
     var body := StaticBody3D.new()
     body.position = road.position
