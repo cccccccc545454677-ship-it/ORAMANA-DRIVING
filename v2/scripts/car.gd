@@ -598,6 +598,23 @@ func _build_car_body() -> void:
     collision.position = Vector3(0.0, 0.85, 0.0)
     add_child(collision)
     _build_lights()
+    # Additional Pride-style exterior details: grille, badge, handles and hood creases.
+    var grille_material := _material(Color(0.035, 0.045, 0.05))
+    var chrome_material := _material(Color(0.68, 0.70, 0.68))
+    var grille_surface := chrome_material as StandardMaterial3D
+    if grille_surface:
+        grille_surface.metallic = 0.72
+        grille_surface.roughness = 0.24
+    _add_box("FrontGrille", Vector3(0.78, 0.16, 0.045), Vector3(0.0, 0.79, -1.855), grille_material)
+    _add_box("GrilleUpperTrim", Vector3(0.92, 0.035, 0.035), Vector3(0.0, 0.90, -1.87), chrome_material)
+    _add_box("FrontBadge", Vector3(0.13, 0.09, 0.025), Vector3(0.0, 0.82, -1.89), chrome_material)
+    _add_box("HoodCreaseLeft", Vector3(0.035, 0.018, 0.92), Vector3(-0.57, 1.085, -1.23), chrome_material)
+    _add_box("HoodCreaseRight", Vector3(0.035, 0.018, 0.92), Vector3(0.57, 1.085, -1.23), chrome_material)
+    for side: float in [-1.0, 1.0]:
+        _add_box("DoorHandle", Vector3(0.035, 0.055, 0.19), Vector3(side * 0.94, 0.91, -0.40), chrome_material)
+        _add_box("SideMarker", Vector3(0.035, 0.075, 0.12), Vector3(side * 0.94, 0.76, -1.35), chrome_material)
+        _add_box("MudFlap", Vector3(0.035, 0.32, 0.22), Vector3(side * 0.94, 0.30, 1.38), grille_material)
+    _add_box("RearPlate", Vector3(0.48, 0.12, 0.025), Vector3(0.0, 0.73, 1.86), chrome_material)
     _build_exterior_details(body_material, glass_material, tire_material, trim_material, mirror_material)
     _build_openable_doors(body_material, glass_material, trim_material)
     _build_damage_visuals()
