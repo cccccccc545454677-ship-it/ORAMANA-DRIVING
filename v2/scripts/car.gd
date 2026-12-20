@@ -1857,6 +1857,27 @@ func _build_lights() -> void:
         var headlamp := _make_lamp("Headlight", Vector3(x, 0.91, -1.84), Vector3(lamp_width, lamp_height, 0.055), Color(1.0, 0.94, 0.72))
         _headlamp_nodes.append(headlamp)
         _add_box("HeadlightInnerReflector", Vector3(lamp_width * 0.72, lamp_height * 0.64, 0.018), Vector3(x, 0.91, -1.878), _material(Color(0.82, 0.84, 0.80)))
+        # Twin projector lenses and a slim daytime-running-light strip.
+        for projector_offset: float in [-0.105, 0.105]:
+            var projector := MeshInstance3D.new()
+            projector.name = "HeadlightProjectorLens"
+            var projector_mesh := SphereMesh.new()
+            projector_mesh.radius = 0.052
+            projector_mesh.height = 0.035
+            projector.mesh = projector_mesh
+            projector.position = Vector3(x + projector_offset, 0.91, -1.904)
+            var projector_material := StandardMaterial3D.new()
+            projector_material.albedo_color = Color(0.92, 0.96, 1.0)
+            projector_material.emission_enabled = true
+            projector_material.emission = Color(0.78, 0.88, 1.0)
+            projector_material.emission_energy_multiplier = 0.0
+            projector_material.metallic = 0.35
+            projector_material.roughness = 0.18
+            projector.material_override = projector_material
+            add_child(projector)
+            _headlamp_nodes.append(projector)
+        var drl := _make_lamp("DaytimeRunningLight", Vector3(x, 0.805, -1.902), Vector3(lamp_width * 0.76, 0.018, 0.018), Color(0.72, 0.86, 1.0))
+        _headlamp_nodes.append(drl)
         _add_box("HeadlightAmberCorner", Vector3(0.075, 0.15, 0.02), Vector3(x + (0.17 if x > 0.0 else -0.17), 0.91, -1.88), _material(Color(1.0, 0.34, 0.015)))
         _add_box("HeadlightLowerTrim", Vector3(0.40, 0.025, 0.025), Vector3(x, 0.79, -1.88), _material(Color(0.16, 0.17, 0.17)))
         var beam := SpotLight3D.new()
