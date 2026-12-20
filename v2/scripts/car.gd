@@ -527,6 +527,43 @@ func _build_detailed_cabin() -> void:
     for side in [-1.0, 1.0]:
         _add_cabin_detail(cabin, "RoofGrabHandle" + str(side), roof_handle, Vector3(side * 0.57, 1.43, 0.12), dark_mat)
 
+
+    # Additional Pride cabin finish: seat belts, buckles, visor panels and roof light.
+    var belt_mat := _material(Color(0.10, 0.12, 0.13))
+    var buckle_mat := _material(Color(0.72, 0.58, 0.16))
+    var soft_mat := _material(Color(0.19, 0.20, 0.21))
+    for side: float in [-1.0, 1.0]:
+        var belt := BoxMesh.new()
+        belt.size = Vector3(0.035, 0.58, 0.045)
+        var belt_part := _add_cabin_detail(cabin, "FrontSeatBelt" + str(side), belt, Vector3(side * 0.69, 0.88, 0.43), belt_mat)
+        belt_part.rotation.z = side * deg_to_rad(24.0)
+        var buckle := BoxMesh.new()
+        buckle.size = Vector3(0.075, 0.045, 0.055)
+        _add_cabin_detail(cabin, "SeatBeltBuckle" + str(side), buckle, Vector3(side * 0.30, 0.48, 0.18), buckle_mat)
+        var speaker := CylinderMesh.new()
+        speaker.top_radius = 0.085
+        speaker.bottom_radius = 0.085
+        speaker.height = 0.025
+        var speaker_part := _add_cabin_detail(cabin, "DoorSpeaker" + str(side), speaker, Vector3(side * 0.82, 0.39, 0.43), dark_mat)
+        speaker_part.rotation.z = PI * 0.5
+        var visor := BoxMesh.new()
+        visor.size = Vector3(0.48, 0.045, 0.16)
+        _add_cabin_detail(cabin, "SunVisor" + str(side), visor, Vector3(side * 0.34, 1.38, -0.78), soft_mat)
+    var roof_light := BoxMesh.new()
+    roof_light.size = Vector3(0.16, 0.035, 0.10)
+    _add_cabin_detail(cabin, "InteriorRoofLight", roof_light, Vector3(0.0, 1.47, 0.02), buckle_mat)
+    var dash_lower := BoxMesh.new()
+    dash_lower.size = Vector3(1.48, 0.12, 0.22)
+    _add_cabin_detail(cabin, "DashboardLowerTrim", dash_lower, Vector3(0.0, 0.68, -0.48), trim_mat)
+    for gauge_index in range(3):
+        var needle := BoxMesh.new()
+        needle.size = Vector3(0.012, 0.095, 0.018)
+        var needle_part := _add_cabin_detail(cabin, "GaugeNeedle" + str(gauge_index), needle, Vector3(-0.59 + float(gauge_index) * 0.19, 1.015, -0.89), buckle_mat)
+        needle_part.rotation.z = deg_to_rad(-18.0 + float(gauge_index) * 14.0)
+    var gear_pattern := BoxMesh.new()
+    gear_pattern.size = Vector3(0.12, 0.012, 0.08)
+    _add_cabin_detail(cabin, "GearPatternPlate", gear_pattern, Vector3(0.0, 0.985, 0.12), chrome if false else trim_mat)
+
 func _build_car_body() -> void:
     var body_material := _material(Color(0.72, 0.08, 0.06))
     var glass_material := _material(Color(0.10, 0.17, 0.22))
