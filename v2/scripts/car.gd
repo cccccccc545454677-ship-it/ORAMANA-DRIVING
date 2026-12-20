@@ -1021,8 +1021,11 @@ func _build_car_body() -> void:
     for side: float in [-1.0, 1.0]:
         _add_box("FrontSideWindow", Vector3(0.035, 0.39, 0.72), Vector3(side * 0.785, 1.43, -0.48), glass_material)
         _add_box("RearSideWindow", Vector3(0.035, 0.37, 0.58), Vector3(side * 0.785, 1.43, 0.34), glass_material)
-        _add_box("FrontWindowSeal", Vector3(0.045, 0.43, 0.76), Vector3(side * 0.807, 1.43, -0.48), window_seal)
-        _add_box("RearWindowSeal", Vector3(0.045, 0.41, 0.62), Vector3(side * 0.807, 1.43, 0.34), window_seal)
+        _add_box("FrontWindowUpperSeal", Vector3(0.035, 0.025, 0.74), Vector3(side * 0.812, 1.635, -0.48), window_seal)
+        _add_box("FrontWindowLowerSeal", Vector3(0.035, 0.025, 0.74), Vector3(side * 0.812, 1.225, -0.48), window_seal)
+        _add_box("RearWindowUpperSeal", Vector3(0.035, 0.025, 0.60), Vector3(side * 0.812, 1.625, 0.34), window_seal)
+        _add_box("RearWindowLowerSeal", Vector3(0.035, 0.025, 0.60), Vector3(side * 0.812, 1.235, 0.34), window_seal)
+        _add_box("WindowCenterPillar", Vector3(0.045, 0.40, 0.045), Vector3(side * 0.817, 1.43, -0.06), window_seal)
         _add_box("WindowBeltTrim", Vector3(0.045, 0.035, 1.42), Vector3(side * 0.814, 1.205, -0.06), trim_material)
         _add_box("MirrorMount", Vector3(0.10, 0.075, 0.18), Vector3(side * 0.91, 1.30, -0.88), window_seal)
         _add_box("MirrorHousing", Vector3(0.20, 0.15, 0.27), Vector3(side * 1.015, 1.36, -0.91), mirror_shell)
