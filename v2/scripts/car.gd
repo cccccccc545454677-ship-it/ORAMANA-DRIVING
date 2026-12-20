@@ -1660,10 +1660,34 @@ func _make_lamp(node_name: String, local_position: Vector3, size: Vector3, color
 func _build_lights() -> void:
     _headlight_beams.clear()
     _brake_glow_lights.clear()
-    for x in [-0.66, 0.66]:
-        var headlamp := _make_lamp("Headlight", Vector3(x, 0.91, -1.84), Vector3(0.42, 0.22, 0.055), Color(1.0, 0.94, 0.72))
+    var lamp_width := 0.42
+    var lamp_height := 0.22
+    var lamp_spacing := 0.66
+    match vehicle_model_name:
+        "پژو ۲۰۶", "پژو 206", "۲۰۶", "206":
+            lamp_width = 0.48
+            lamp_height = 0.18
+            lamp_spacing = 0.68
+        "پژو ۴۰۵", "پژو 405", "۴۰۵", "405", "سمند":
+            lamp_width = 0.50
+            lamp_height = 0.20
+            lamp_spacing = 0.70
+        "دنا", "دنا پلاس":
+            lamp_width = 0.52
+            lamp_height = 0.18
+            lamp_spacing = 0.69
+        "تیبا", "تیبا ۱":
+            lamp_width = 0.40
+            lamp_height = 0.19
+            lamp_spacing = 0.65
+        "پیکان وانت":
+            lamp_width = 0.44
+            lamp_height = 0.24
+            lamp_spacing = 0.67
+    for x in [-lamp_spacing, lamp_spacing]:
+        var headlamp := _make_lamp("Headlight", Vector3(x, 0.91, -1.84), Vector3(lamp_width, lamp_height, 0.055), Color(1.0, 0.94, 0.72))
         _headlamp_nodes.append(headlamp)
-        _add_box("HeadlightInnerReflector", Vector3(0.31, 0.14, 0.018), Vector3(x, 0.91, -1.878), _material(Color(0.82, 0.84, 0.80)))
+        _add_box("HeadlightInnerReflector", Vector3(lamp_width * 0.72, lamp_height * 0.64, 0.018), Vector3(x, 0.91, -1.878), _material(Color(0.82, 0.84, 0.80)))
         _add_box("HeadlightAmberCorner", Vector3(0.075, 0.15, 0.02), Vector3(x + (0.17 if x > 0.0 else -0.17), 0.91, -1.88), _material(Color(1.0, 0.34, 0.015)))
         _add_box("HeadlightLowerTrim", Vector3(0.40, 0.025, 0.025), Vector3(x, 0.79, -1.88), _material(Color(0.16, 0.17, 0.17)))
         var beam := SpotLight3D.new()
@@ -1678,7 +1702,7 @@ func _build_lights() -> void:
         add_child(beam)
         _headlight_beams.append(beam)
 
-        _tail_lamp_nodes.append(_make_lamp("TailLight", Vector3(x, 0.91, 1.84), Vector3(0.42, 0.22, 0.055), Color(0.65, 0.015, 0.01)))
+        _tail_lamp_nodes.append(_make_lamp("TailLight", Vector3(x, 0.91, 1.84), Vector3(lamp_width, lamp_height, 0.055), Color(0.65, 0.015, 0.01)))
         _add_box("TailLightReverseSection", Vector3(0.11, 0.075, 0.025), Vector3(x, 0.84, 1.88), _material(Color(0.82, 0.86, 0.84)))
         _add_box("TailLightUpperRedSection", Vector3(0.30, 0.055, 0.025), Vector3(x, 1.025, 1.88), _material(Color(0.52, 0.012, 0.008)))
         _add_box("TailLightAmberSection", Vector3(0.09, 0.10, 0.025), Vector3(x + (0.16 if x > 0.0 else -0.16), 0.91, 1.88), _material(Color(1.0, 0.28, 0.012)))
