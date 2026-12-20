@@ -649,6 +649,44 @@ func _build_detailed_cabin() -> void:
         cushion_seam.size = Vector3(0.012, 0.012, 0.42)
         _add_cabin_detail(cabin, "SeatCushionSeam" + str(seat_index), cushion_seam, Vector3(x_pos, 0.425, -0.02), seat_stitch)
 
+
+    # Refined steering wheel and manual gear selector details.
+    var wheel_rubber := _material(Color(0.035, 0.04, 0.043))
+    var wheel_trim := _material(Color(0.32, 0.34, 0.35))
+    var wheel_ring := TorusMesh.new()
+    wheel_ring.inner_radius = 0.018
+    wheel_ring.outer_radius = 0.038
+    wheel_ring.rings = 12
+    wheel_ring.ring_segments = 24
+    var wheel := _add_cabin_detail(cabin, "DetailedSteeringWheelRim", wheel_ring, Vector3(-0.43, 1.27, -0.765), wheel_rubber)
+    wheel.rotation.x = deg_to_rad(90.0)
+    var wheel_hub := CylinderMesh.new()
+    wheel_hub.top_radius = 0.075
+    wheel_hub.bottom_radius = 0.075
+    wheel_hub.height = 0.045
+    var hub := _add_cabin_detail(cabin, "SteeringWheelHub", wheel_hub, Vector3(-0.43, 1.27, -0.765), wheel_trim)
+    hub.rotation.x = deg_to_rad(90.0)
+    for spoke_index in range(3):
+        var spoke := BoxMesh.new()
+        spoke.size = Vector3(0.035, 0.22, 0.035)
+        var spoke_part := _add_cabin_detail(cabin, "SteeringWheelSpoke" + str(spoke_index), spoke, Vector3(-0.43, 1.27, -0.765), wheel_trim)
+        spoke_part.rotation.z = deg_to_rad(float(spoke_index) * 120.0)
+    var gear_boot := BoxMesh.new()
+    gear_boot.size = Vector3(0.16, 0.10, 0.15)
+    _add_cabin_detail(cabin, "GearLeverRubberBoot", gear_boot, Vector3(0.0, 0.995, 0.12), wheel_rubber)
+    var gear_shaft := CylinderMesh.new()
+    gear_shaft.top_radius = 0.012
+    gear_shaft.bottom_radius = 0.018
+    gear_shaft.height = 0.20
+    _add_cabin_detail(cabin, "ManualGearLeverShaft", gear_shaft, Vector3(0.0, 1.13, 0.12), wheel_trim)
+    var gear_knob := SphereMesh.new()
+    gear_knob.radius = 0.052
+    gear_knob.height = 0.10
+    _add_cabin_detail(cabin, "ManualGearLeverKnob", gear_knob, Vector3(0.0, 1.25, 0.12), wheel_rubber)
+    var shift_mark := BoxMesh.new()
+    shift_mark.size = Vector3(0.025, 0.008, 0.025)
+    _add_cabin_detail(cabin, "GearKnobShiftMark", shift_mark, Vector3(0.0, 1.295, 0.12), wheel_trim)
+
 func _build_car_body() -> void:
     var body_material := _material(Color(0.72, 0.08, 0.06))
     var glass_material := _material(Color(0.10, 0.17, 0.22))
