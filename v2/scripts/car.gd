@@ -600,6 +600,19 @@ func _build_car_body() -> void:
     _add_box("FrontWiperLeft", Vector3(0.035, 0.025, 0.48), Vector3(-0.34, 1.20, -1.17), trim_material)
     _add_box("FrontWiperRight", Vector3(0.035, 0.025, 0.48), Vector3(0.18, 1.20, -1.17), trim_material)
     _add_box("RearWiper", Vector3(0.38, 0.025, 0.035), Vector3(0.0, 1.19, 0.82), trim_material)
+    # Subtle windshield reflection bands and detailed wiper pivots.
+    var glass_glint := _material(Color(0.48, 0.61, 0.67))
+    var glint_surface := glass_glint as StandardMaterial3D
+    glint_surface.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    glint_surface.albedo_color.a = 0.32
+    glint_surface.roughness = 0.12
+    _add_box("WindshieldReflectionLeft", Vector3(0.025, 0.36, 0.012), Vector3(-0.56, 1.45, -1.158), glass_glint)
+    _add_box("WindshieldReflectionRight", Vector3(0.018, 0.29, 0.012), Vector3(0.48, 1.48, -1.158), glass_glint)
+    _add_box("RearGlassReflection", Vector3(0.62, 0.018, 0.012), Vector3(0.0, 1.58, 0.815), glass_glint)
+    var wiper_pivot := _material(Color(0.035, 0.04, 0.045))
+    _add_box("WiperPivotLeft", Vector3(0.075, 0.045, 0.045), Vector3(-0.34, 1.20, -1.19), wiper_pivot)
+    _add_box("WiperPivotRight", Vector3(0.075, 0.045, 0.045), Vector3(0.18, 1.20, -1.19), wiper_pivot)
+    _add_box("RearWiperPivot", Vector3(0.075, 0.045, 0.045), Vector3(0.0, 1.19, 0.80), wiper_pivot)
 
     # Basic visible cabin layout prototype: dashboard, steering wheel and seats.
     var dashboard_material := _material(Color(0.075, 0.085, 0.09))
@@ -965,6 +978,8 @@ func _build_pride_sedan_details(body_material: Material, glass_material: Materia
         _add_box("PrideWindowBeltTrim", Vector3(0.045, 0.045, 1.30), Vector3(side * 0.80, 1.34, -0.08), rubber_material)
         _add_box("PrideMirrorBase", Vector3(0.09, 0.10, 0.12), Vector3(side * 0.91, 1.30, -0.87), black)
         _add_box("PrideMirrorGlass", Vector3(0.045, 0.14, 0.20), Vector3(side * 0.99, 1.36, -0.87), chrome)
+        _add_box("PrideMirrorHousing", Vector3(0.12, 0.19, 0.25), Vector3(side * 1.015, 1.36, -0.87), black)
+        _add_box("PrideMirrorIndicator", Vector3(0.018, 0.035, 0.12), Vector3(side * 1.078, 1.31, -0.87), _material(Color(1.0, 0.34, 0.02)))
         _add_box("PrideMudguardEdge", Vector3(0.035, 0.045, 0.66), Vector3(side * 0.97, 0.24, 0.0), rubber_material)
     # Rear-window defroster strips and boot-lid panel line.
     for line_index in range(6):
