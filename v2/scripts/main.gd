@@ -502,15 +502,15 @@ func _setup_daylight() -> void:
 
     environment.sky = sky
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-    environment.ambient_light_energy = 0.82
-    environment.ambient_light_sky_contribution = 0.88
+    environment.ambient_light_energy = 0.90
+    environment.ambient_light_sky_contribution = 0.92
     environment.reflected_light_source = Environment.REFLECTION_SOURCE_BG
     environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-    environment.tonemap_exposure = 1.0
+    environment.tonemap_exposure = 1.04
     environment.tonemap_white = 1.1
     environment.adjustment_enabled = true
     environment.adjustment_brightness = 1.03
-    environment.adjustment_contrast = 1.04
+    environment.adjustment_contrast = 1.07
     environment.adjustment_saturation = 1.06
     world.environment = environment
     add_child(world)
@@ -519,13 +519,13 @@ func _setup_daylight() -> void:
     sun.name = "DaylightSunWithSoftShadows"
     sun.rotation_degrees = Vector3(-48.0, -28.0, 0.0)
     sun.light_color = Color(1.0, 0.96, 0.88)
-    sun.light_energy = 1.18
+    sun.light_energy = 1.24
     sun.light_indirect_energy = 1.0
     sun.shadow_enabled = true
-    sun.directional_shadow_max_distance = 90.0
+    sun.directional_shadow_max_distance = 105.0
     sun.directional_shadow_blend_splits = true
-    sun.shadow_bias = 0.045
-    sun.shadow_normal_bias = 1.1
+    sun.shadow_bias = 0.04
+    sun.shadow_normal_bias = 0.95
     sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
     add_child(sun)
 
