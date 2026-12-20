@@ -641,6 +641,17 @@ func _build_car_body() -> void:
                 rim.rotation.z = PI * 0.5
                 rim.material_override = rim_material
                 add_child(rim)
+                # Raised polished lip and dark inner barrel for a deeper alloy-wheel look.
+                var rim_lip := MeshInstance3D.new()
+                rim_lip.name = "AlloyRimOuterLip"
+                var lip_mesh := TorusMesh.new()
+                lip_mesh.inner_radius = 0.255
+                lip_mesh.outer_radius = 0.272
+                rim_lip.mesh = lip_mesh
+                rim_lip.position = Vector3(x + face_side * 0.124, 0.42, z)
+                rim_lip.rotation.z = PI * 0.5
+                rim_lip.material_override = rim_material
+                add_child(rim_lip)
                 var hub := MeshInstance3D.new()
                 hub.name = "WheelHub"
                 var hub_mesh := CylinderMesh.new()
@@ -652,6 +663,17 @@ func _build_car_body() -> void:
                 hub.rotation.z = PI * 0.5
                 hub.material_override = rim_dark_material
                 add_child(hub)
+                var center_cap := MeshInstance3D.new()
+                center_cap.name = "WheelCenterCap"
+                var cap_mesh := CylinderMesh.new()
+                cap_mesh.top_radius = 0.065
+                cap_mesh.bottom_radius = 0.065
+                cap_mesh.height = 0.045
+                center_cap.mesh = cap_mesh
+                center_cap.position = Vector3(x + face_side * 0.158, 0.42, z)
+                center_cap.rotation.z = PI * 0.5
+                center_cap.material_override = rim_material
+                add_child(center_cap)
                 for spoke_index in range(5):
                     var spoke_angle := TAU * float(spoke_index) / 5.0
                     var spoke := MeshInstance3D.new()
