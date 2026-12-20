@@ -1552,11 +1552,36 @@ func _add_facade_surface_details(parent: Node3D, dimensions: Vector3, facade_col
         block.material_override = light_material if block_index % 2 == 0 else dark_material
         parent.add_child(block)
 
+    # Window frames, sills and lintels give town facades stronger depth.
+    var frame_material := _city_material(Color(0.22, 0.24, 0.24))
+    var sill_material := _city_material(facade_color.lightened(0.22))
+    for window_index in range(2):
+        var wx := -dimensions.x * 0.22 + float(window_index) * dimensions.x * 0.44
+        var wy := minf(dimensions.y * 0.18, 1.0)
+        var frame := MeshInstance3D.new()
+        frame.name = "FacadeWindowFrame"
+        var frame_mesh := BoxMesh.new()
+        frame_mesh.size = Vector3(3.2, 2.45, 0.12)
+        frame.mesh = frame_mesh
+        frame.position = Vector3(wx, wy, front_z - 0.06)
+        frame.material_override = frame_material
+        parent.add_child(frame)
+        var sill := MeshInstance3D.new()
+        sill.name = "FacadeWindowSill"
+        var sill_mesh := BoxMesh.new()
+        sill_mesh.size = Vector3(3.55, 0.16, 0.30)
+        sill.mesh = sill_mesh
+        sill.position = Vector3(wx, wy - 1.28, front_z - 0.10)
+        sill.material_override = sill_material
+        parent.add_child(sill)
+
 
 func _city_material(color: Color) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
     material.albedo_color = color
-    material.roughness = 0.92
+    material.roughness = 0.94
+    material.metallic = 0.02
+    material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
     return material
 
 func _add_city_strip(center_a: Vector3, center_b: Vector3, width: float, material: Material) -> void:
