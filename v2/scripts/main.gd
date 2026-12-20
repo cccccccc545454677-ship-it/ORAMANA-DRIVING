@@ -4339,13 +4339,24 @@ func _process_traffic_lights(delta: float) -> void:
             material.emission = base_colors[lamp_index] if is_active else Color.BLACK
             material.emission_energy_multiplier = 1.8 if is_active else 0.0
 
+var ui_refresh_timer := 0.0
+var minimap_refresh_timer := 0.0
+
 func _process(delta: float) -> void:
-    _update_nature_audio(delta)
+    # Keep expensive decorative audio and UI redraws off the per-frame path on phones.
+    if not OS.has_feature("mobile"):
+        _update_nature_audio(delta)
     _process_traffic_lights(delta)
     _process_missions(delta)
     save_timer += delta
     if save_timer >= 30.0:
         save_timer = 0.0
         _save_game_progress()
-    _refresh_minimap()
-    _refresh_professional_hud()
+    ui_refresh_timer += delta
+    minimap_refresh_timer += delta
+    if ui_refresh_timer >= 0.10:
+        ui_refresh_timer = 0.0
+        _refresh_professional_hud()
+    if minimap_refresh_timer >= 0.25:
+        minimap_refresh_timer = 0.0
+        _refresh_minimap()
